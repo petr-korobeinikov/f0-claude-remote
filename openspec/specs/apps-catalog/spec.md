@@ -7,7 +7,7 @@ Gives the Flipper Apps Catalog its text from this repository.
 ## Requirements
 
 ### Requirement: Catalog text keeps to the catalog's Markdown
-`catalog/description.md` and `catalog/changelog.md` SHALL hold only what the catalog's filter accepts:
+`.catalog/description.md` and `.catalog/changelog.md` SHALL hold only what the catalog's filter accepts:
 paragraphs, `#` and `##` headers, bold, italic, `- ` lists and inline links.
 
 #### Scenario: No refused construct
@@ -16,11 +16,11 @@ paragraphs, `#` and `##` headers, bold, italic, `- ` lists and inline links.
 - **THEN** no line matches
 
 #### Scenario: Hooks pass
-- **WHEN** `mise exec -- prek run --files catalog/description.md catalog/changelog.md` runs
+- **WHEN** `mise exec -- prek run --files .catalog/description.md .catalog/changelog.md` runs
 - **THEN** it exits 0 and changes nothing
 
 ### Requirement: The description says what the app is
-`catalog/description.md` SHALL say what the app does and what each button sends,
+`.catalog/description.md` SHALL say what the app does and what each button sends,
 and link the site for pairing and keybindings.
 
 #### Scenario: Content
@@ -29,7 +29,7 @@ and link the site for pairing and keybindings.
   and links the site's `guide/pairing` and `guide/claude-code-setup` pages
 
 ### Requirement: The catalog changelog is generated
-The release commit SHALL put git-cliff's section for its release, from `catalog/cliff.toml`, on top of `catalog/changelog.md`,
+The release commit SHALL put git-cliff's section for its release, from `.catalog/cliff.toml`, on top of `.catalog/changelog.md`,
 and keep every section below it as committed.
 A section is `v<name>:`, a blank line,
 and one `- ` line per `feat` or `fix` commit in its range not scoped `release`, oldest first,
@@ -37,7 +37,7 @@ its subject with type, scope and backticks dropped,
 or `- Internal changes only` when there is none.
 
 #### Scenario: First release
-- **WHEN** the file is read at `v0.1`, written before `release`-scoped commits were left out
+- **WHEN** the file is read at `v0.1`, where it lay outside `.catalog/`, written before `release`-scoped commits were left out
 - **THEN** it is `v0.1:`, a blank line and one `- ` line per subject in the history matching `^(feat|fix)`
 
 #### Scenario: Next release
@@ -51,5 +51,5 @@ or `- Internal changes only` when there is none.
   followed by the file as `v0.2` left it
 
 #### Scenario: Rerun on a release commit
-- **WHEN** `mise exec -- git-cliff --config catalog/cliff.toml --current` runs with `v<name>` checked out
+- **WHEN** `mise exec -- git-cliff --config .catalog/cliff.toml --current` runs with `v<name>` checked out
 - **THEN** the file opens with exactly what it prints

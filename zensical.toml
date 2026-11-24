@@ -6,7 +6,7 @@ site_url = "https://petr-korobeinikov.github.io/f0-claude-remote/"
 site_dir = ".site"
 repo_url = "https://github.com/petr-korobeinikov/f0-claude-remote"
 copyright = """
-<a href="https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/LICENSE">GPL-3.0</a>.
+<a href="https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/LICENSE">GPL-3.0-only</a>.
 Copyright (C) 2026 Petr Korobeinikov.
 """
 

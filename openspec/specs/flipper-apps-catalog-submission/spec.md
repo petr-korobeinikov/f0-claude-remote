@@ -19,10 +19,10 @@ one commit ahead, adding or updating `applications/Bluetooth/f0_claude_remote/ma
   and that branch's commit reads `Add Claude Remote 0.1`
 
 #### Scenario: Manifest
-- **WHEN** the manifest of a release after `v0.1` is read
+- **WHEN** the manifest a release's run writes is read
 - **THEN** it holds `sourcecode` with `type: git`, `origin` `https://github.com/petr-korobeinikov/f0-claude-remote.git`
   and `commit_sha` equal to `git rev-parse` of its tag's commit,
-  `description: "@catalog/description.md"`, `changelog: "@catalog/changelog.md"`,
+  `description: "@.catalog/description.md"`, `changelog: "@.catalog/changelog.md"`,
   the screenshot `asset/screenshot/main.png`, and no field `application.fam` supplies
 
 #### Scenario: Open pull request

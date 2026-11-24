@@ -28,7 +28,8 @@ mise exec -- prek install           # wire both git hooks
 mise exec -- prek run --all-files   # every pre-commit hook over the whole tree
 ```
 
-Run `prek install` in a fresh clone and after a prek upgrade:
+`mise run setup` runs `prek install` in a fresh clone;
+run it again after a prek upgrade:
 the generated hooks pin the path of the prek binary they were installed from,
 and that path carries the version.
 

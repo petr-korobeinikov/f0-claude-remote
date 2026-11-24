@@ -7,7 +7,7 @@
         <option name="type" value="gdb" />
         <option name="name" value="Flipper" />
         <settings>
-          <option name="arguments" value="-nx -x debug/black_magic.gdb" />
+          <option name="arguments" value="-nx -x .debug/black_magic.gdb" />
           <option name="env">
             <map>
               <entry key="HOME" value="$PROJECT_DIR$/.ufbt" />

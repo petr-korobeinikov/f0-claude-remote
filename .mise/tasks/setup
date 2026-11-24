@@ -1,5 +1,5 @@
 #!/bin/sh
-#MISE description="Deploy the pinned Flipper SDK under a write-deny sandbox"
+#MISE description="Set up git-flow, the prek hooks and the pinned Flipper SDK, at the project's birth and in every fresh clone"
 set -eu
 
 if [ "$(uname -s)" != Darwin ]; then
@@ -7,6 +7,24 @@ if [ "$(uname -s)" != Darwin ]; then
     exit 1
 fi
 
+# A fresh clone holds only the branch it checked out, and `init` would lay the other base
+# branch down at HEAD and check it out: one that origin holds is taken from there first.
+for branch in main develop; do
+    if ! git show-ref --verify --quiet "refs/heads/$branch" &&
+        git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+        git branch --quiet --track "$branch" "origin/$branch"
+    fi
+done
+
+# `init --force` lays down main and develop and leaves .gitflow untouched;
+# `config sync` copies the committed model into .git/config, which a clone does not carry.
+git flow init --force --preset=classic --defaults
+git flow config sync
+
+# Wires the pre-commit and commit-msg hooks prek.toml names into .git/hooks.
+prek install
+
+# The SDK is deployed under a write-deny sandbox: writes land only in the project and temp.
 root=$(pwd -P)
 profile='(version 1)(allow default)(deny file-write*)
 (allow file-write* (subpath (param "root")) (subpath "/private/tmp")
@@ -17,7 +35,7 @@ contained() {
 }
 
 # A sandbox that stopped denying would let every check below pass.
-probe="$HOME/.f0_claude_remote_setup_probe"
+probe="$HOME/.ufbt_setup_probe"
 if contained /usr/bin/touch "$probe" 2>/dev/null; then
     rm -f "$probe"
     echo "setup: sandbox-exec no longer denies writes" >&2

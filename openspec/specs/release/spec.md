@@ -9,7 +9,7 @@ Cuts a release by one command on `develop` and publishes its GitHub Release from
 ### Requirement: The task cuts the release
 `mise run release <name>` on `develop` SHALL start `release/<name>`,
 write `fap_version="<name>"` into `application.fam`, regenerate `CHANGELOG.md`,
-put the release's section on top of `catalog/changelog.md`, build the app,
+put the release's section on top of `.catalog/changelog.md`, build the app,
 commit those three files alone as `chore: release <name>`,
 finish the branch, which tags `v<name>`, return to `develop`,
 and push `main`, `develop` and the tag to `origin` atomically.
@@ -28,12 +28,13 @@ and push `main`, `develop` and the tag to `origin` atomically.
 ### Requirement: A wrong or failed release changes nothing
 The task SHALL exit non-zero, branches, tags and worktree untouched,
 on a name not `MAJOR.MINOR` or not the latest tag's `MINOR` plus one (`0.1` with no tag),
-a branch not `develop` or an unclean worktree, each refused in a `release:` line,
+a branch not `develop`, an unclean worktree or no `.png` in `asset/screenshot/`, each refused in a `release:` line,
 and when a step before the release commit fails.
 After that commit it SHALL undo nothing: git-flow-next resumes the finish, and the push is rerun.
 
 #### Scenario: Nothing changed
-- **WHEN** it runs as `0.1.1`, as `0.3` after `v0.1`, on `main`, with a file edited, or over a commit that breaks the build
+- **WHEN** it runs as `0.1.1`, as `0.3` after `v0.1`, on `main`, with a file edited,
+  over a commit with no `.png` in `asset/screenshot/`, or over one that breaks the build
 - **THEN** each run exits non-zero, and HEAD, `git show-ref --heads --tags` and `git status --short` print as before
 
 #### Scenario: Push fails

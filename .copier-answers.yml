@@ -1,0 +1,12 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v2026.11.1
+_src_path: gh:petr-korobeinikov/copier-f0
+app_author: Petr Korobeinikov
+app_category: Bluetooth
+app_description: Drives Claude Code from the device's buttons over Bluetooth or USB
+app_id: f0_claude_remote
+app_name: Claude Remote
+app_weburl: https://github.com/petr-korobeinikov/f0-claude-remote
+copyright_year: '2026'
+docs_url: https://petr-korobeinikov.github.io/f0-claude-remote/
+license: GPL-3.0-only

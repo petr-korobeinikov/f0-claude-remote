@@ -72,7 +72,8 @@ however ufbt starts from its root.
 
 #### Scenario: Setup under denial
 - **WHEN** `mise run setup` runs on a fresh clone
-- **THEN** it exits 0 with writes denied outside the project and temp, a throwaway `HOME` left empty, and `~/.ufbt` absent
+- **THEN** it exits 0, the SDK deployed and the app built with writes denied outside the project and temp,
+  a throwaway `HOME` left empty, and `~/.ufbt` absent
 
 #### Scenario: Shared runtime untouched
 - **WHEN** a clean build follows a timestamp file

@@ -152,7 +152,7 @@ The tag is `v` followed by the name —
 `fap_version` in `application.fam` carries the name, never the `v`,
 and is set by that commit,
 which also regenerates `CHANGELOG.md` with git-cliff
-and puts the release's section on top of `catalog/changelog.md`;
+and puts the release's section on top of `.catalog/changelog.md`;
 nothing else writes either file.
 
 ## Generated files

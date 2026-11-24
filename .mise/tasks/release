@@ -28,6 +28,9 @@ branch=$(git symbolic-ref --short -q HEAD || true)
 # An untracked source would be built into the release, since application.fam globs *.c*.
 [ -z "$(git status --porcelain)" ] || refuse "the worktree is not clean"
 
+# The Flipper Apps Catalog takes no app without a screenshot.
+ls asset/screenshot/*.png > /dev/null 2>&1 || refuse "asset/screenshot/ holds no .png from qFlipper"
+
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 # Without these, an interrupted run would skip the EXIT trap and leave release/<name> behind.
@@ -38,7 +41,7 @@ undo() {
     status=$?
     rm -rf "$dir"
     git reset -q --hard
-    git clean -fq -- CHANGELOG.md catalog/changelog.md
+    git clean -fq -- CHANGELOG.md .catalog/changelog.md
     git checkout -q develop
     git branch -q -D "release/$name"
     exit "$status"
@@ -59,12 +62,14 @@ awk -v line="    fap_version=\"$name\"," '
 cat "$dir/application.fam" > application.fam
 
 git-cliff --tag "v$name" --output CHANGELOG.md
-git-cliff --config catalog/cliff.toml --unreleased --tag "v$name" --prepend catalog/changelog.md
+# --prepend fails on a missing file, as it is before the first release.
+touch .catalog/changelog.md
+git-cliff --config .catalog/cliff.toml --unreleased --tag "v$name" --prepend .catalog/changelog.md
 
 # The build is the one check the release commit can break.
 ufbt
 
-git add application.fam CHANGELOG.md catalog/changelog.md
+git add application.fam CHANGELOG.md .catalog/changelog.md
 git commit -m "chore: release $name"
 
 # From here on nothing is undone: `git flow finish --continue` resumes the finish, and the

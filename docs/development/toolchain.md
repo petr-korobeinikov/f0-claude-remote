@@ -30,7 +30,8 @@ and Python's bytecode lands there too.
 
 Project tasks are files in `.mise/tasks/`:
 
-- `setup` deploys the pinned SDK and builds once,
+- `setup` sets up git-flow, wires the [hooks](../contributing/hooks-and-ci.md#hooks),
+  and deploys the pinned SDK and builds once,
   under a sandbox that denies writes outside the project and temp.
   It runs on macOS only.
 - `check-workflow` runs the jobs of `.github/workflows/ci.yml` through `act`,
