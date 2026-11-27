@@ -29,7 +29,7 @@ adding nothing to that runtime.
 
 #### Scenario: Venv configuration
 - **WHEN** `pyvenv.cfg` is read
-- **THEN** `home` names `installs/python/3.14.10/bin` and `include-system-site-packages` is `false`
+- **THEN** `home` names `installs/python/3.15.2/bin` and `include-system-site-packages` is `false`
 
 #### Scenario: No package manager in the venv
 - **WHEN** the venv's `bin` is listed
