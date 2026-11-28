@@ -8,6 +8,7 @@
 static const uint32_t keymap_link_wait_ms = 60000;
 
 struct Keymap {
+    const Layout* layout;
     Mode mode;
     bool pressed[KeymapKeyMAX];
     Link link;
@@ -15,15 +16,6 @@ struct Keymap {
     KeymapWait wait;
     bool options[OptionMAX];
     Option cursor;
-};
-
-static const Action keymap_actions[KeymapKeyMAX][KeymapEventMAX] = {
-    [KeymapKeyUp] = {[KeymapEventShort] = ActionArrowUp, [KeymapEventLong] = ActionEffortHigh},
-    [KeymapKeyDown] = {[KeymapEventShort] = ActionArrowDown, [KeymapEventLong] = ActionEffortMax},
-    [KeymapKeyLeft] = {[KeymapEventShort] = ActionArrowLeft, [KeymapEventLong] = ActionClear},
-    [KeymapKeyRight] = {[KeymapEventShort] = ActionArrowRight, [KeymapEventLong] = ActionEsc},
-    [KeymapKeyOk] = {[KeymapEventShort] = ActionEnter, [KeymapEventLong] = ActionVoiceStart},
-    [KeymapKeyBack] = {[KeymapEventLong] = ActionExit},
 };
 
 static const Link keymap_other_links[LinkMAX] = {
@@ -81,6 +73,16 @@ static void keymap_set_mode(Keymap* keymap, Mode mode) {
     keymap_set_screen(keymap, mode, keymap->link);
 }
 
+static Action keymap_layout_action(const Keymap* keymap, KeymapKey key, KeymapEvent event) {
+    if(event == KeymapEventShort) {
+        return keymap->layout->actions[key][LayoutGestureTap];
+    }
+    if(event == KeymapEventLong) {
+        return keymap->layout->actions[key][LayoutGestureHold];
+    }
+    return ActionNone;
+}
+
 /* Each option has two values and the options two rows, so either key gives the other. */
 static void keymap_tap_options(Keymap* keymap, KeymapKey key, Mode closed) {
     if(key == KeymapKeyBack) {
@@ -92,8 +94,9 @@ static void keymap_tap_options(Keymap* keymap, KeymapKey key, Mode closed) {
     }
 }
 
-Keymap* keymap_alloc(void) {
+Keymap* keymap_alloc(const Layout* layout) {
     Keymap* keymap = malloc(sizeof(Keymap));
+    keymap->layout = layout;
     keymap->mode = ModeNoLink;
     keymap_forget_presses(keymap);
     keymap->link = LinkBluetooth;
@@ -115,7 +118,8 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
 
     bool ok_released = key == KeymapKeyOk && event == KeymapEventRelease;
     bool gesture = event == KeymapEventShort || event == KeymapEventLong;
-    Action action = keymap_actions[key][event];
+    bool leaving = key == KeymapKeyBack && event == KeymapEventLong;
+    Action action = keymap_layout_action(keymap, key, event);
 
     if(event == KeymapEventPress) {
         keymap->pressed[key] = true;
@@ -127,7 +131,7 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
      * begun on another screen would act here on a press meant for that one: starting over, then
      * Enter or voice on the main screen. Back's hold only leaves, which every screen but voice
      * allows. */
-    if(gesture && !keymap->pressed[key] && action != ActionExit) {
+    if(gesture && !keymap->pressed[key] && !leaving) {
         return ActionNone;
     }
 
@@ -136,10 +140,14 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
         if(event == KeymapEventPress) {
             keymap->legend = false;
         }
+        if(key == KeymapKeyBack) {
+            if(event == KeymapEventShort) {
+                keymap_set_mode(keymap, ModeOptions);
+            }
+            break;
+        }
         if(action == ActionVoiceStart) {
             keymap_set_mode(keymap, ModeVoice);
-        } else if(key == KeymapKeyBack && event == KeymapEventShort) {
-            keymap_set_mode(keymap, ModeOptions);
         }
         return action;
     case ModeVoice:
@@ -179,7 +187,7 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
         return ActionStartOver;
     }
 
-    return action == ActionExit ? ActionExit : ActionNone;
+    return leaving ? ActionExit : ActionNone;
 }
 
 /* ModeStopped stays: stopping waits for the radio to go idle (furi_hal_bt.c:261-267), and stopping

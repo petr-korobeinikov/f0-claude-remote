@@ -4,19 +4,11 @@
 #include <stdint.h>
 
 #include "action.h"
+#include "keymap_key.h"
+#include "layout.h"
 #include "link.h"
 #include "mode.h"
 #include "option.h"
-
-typedef enum {
-    KeymapKeyUp,
-    KeymapKeyDown,
-    KeymapKeyLeft,
-    KeymapKeyRight,
-    KeymapKeyOk,
-    KeymapKeyBack,
-    KeymapKeyMAX,
-} KeymapKey;
 
 typedef enum {
     KeymapEventPress,
@@ -35,7 +27,7 @@ typedef enum {
 
 typedef struct Keymap Keymap;
 
-Keymap* keymap_alloc(void);
+Keymap* keymap_alloc(const Layout* layout);
 
 void keymap_free(Keymap* keymap);
 

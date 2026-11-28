@@ -8,6 +8,7 @@
 #include "../core/deed.h"
 #include "../core/display.h"
 #include "../core/feedback.h"
+#include "../core/layout_builtin.h"
 #include "backlight.h"
 #include "battery.h"
 #include "keymap_input.h"
@@ -161,7 +162,7 @@ App* app_alloc(void) {
     app->wait_timer = furi_event_loop_timer_alloc(
         app->event_loop, app_wait_callback, FuriEventLoopTimerTypeOnce, app);
     app->notification = furi_record_open(RECORD_NOTIFICATION);
-    app->keymap = keymap_alloc();
+    app->keymap = keymap_alloc(&layout_builtin);
     app->options_file = options_file_alloc();
     for(Option option = OptionVibration; option < OptionMAX; option++) {
         bool fallback = keymap_option(app->keymap, option);

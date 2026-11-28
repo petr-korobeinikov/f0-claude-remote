@@ -1,8 +1,36 @@
 #include "keymap.h"
 #include "test.h"
 
+static const Layout keymap_test_layout = {
+    .actions =
+        {
+            [KeymapKeyUp] =
+                {[LayoutGestureTap] = ActionArrowUp, [LayoutGestureHold] = ActionEffortHigh},
+            [KeymapKeyDown] =
+                {[LayoutGestureTap] = ActionArrowDown, [LayoutGestureHold] = ActionEffortMax},
+            [KeymapKeyLeft] =
+                {[LayoutGestureTap] = ActionArrowLeft, [LayoutGestureHold] = ActionClear},
+            [KeymapKeyRight] =
+                {[LayoutGestureTap] = ActionArrowRight, [LayoutGestureHold] = ActionEsc},
+            [KeymapKeyOk] =
+                {[LayoutGestureTap] = ActionEnter, [LayoutGestureHold] = ActionVoiceStart},
+        },
+};
+
+static const Layout keymap_test_other_layout = {
+    .actions =
+        {
+            [KeymapKeyUp] = {[LayoutGestureTap] = ActionEsc, [LayoutGestureHold] = ActionEnter},
+            [KeymapKeyBack] = {[LayoutGestureTap] = ActionEnter, [LayoutGestureHold] = ActionClear},
+        },
+};
+
+static Keymap* keymap_test_alloc(void) {
+    return keymap_alloc(&keymap_test_layout);
+}
+
 static Keymap* keymap_test_alloc_connected(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     keymap_set_connected(keymap, true);
     return keymap;
 }
@@ -21,13 +49,13 @@ static Keymap* keymap_test_alloc_voice_cut(void) {
 }
 
 static Keymap* keymap_test_alloc_stopped(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     keymap_time_out(keymap);
     return keymap;
 }
 
 static Keymap* keymap_test_alloc_on_usb(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     keymap_handle(keymap, KeymapKeyRight, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyRight, KeymapEventLong);
     keymap_handle(keymap, KeymapKeyRight, KeymapEventRelease);
@@ -39,6 +67,19 @@ static Action keymap_test_tap(Keymap* keymap, KeymapKey key) {
     Action action = keymap_handle(keymap, key, KeymapEventShort);
     keymap_handle(keymap, key, KeymapEventRelease);
     return action;
+}
+
+static Action keymap_test_hold(Keymap* keymap, KeymapKey key) {
+    keymap_handle(keymap, key, KeymapEventPress);
+    Action action = keymap_handle(keymap, key, KeymapEventLong);
+    keymap_handle(keymap, key, KeymapEventRelease);
+    return action;
+}
+
+static Keymap* keymap_test_alloc_other_layout(void) {
+    Keymap* keymap = keymap_alloc(&keymap_test_other_layout);
+    keymap_set_connected(keymap, true);
+    return keymap;
 }
 
 static Keymap* keymap_test_alloc_options(void) {
@@ -88,6 +129,32 @@ static void test_hold_acts(void) {
     assert(keymap_test_fresh(KeymapKeyRight, KeymapEventLong) == ActionEsc);
     assert(keymap_test_fresh(KeymapKeyOk, KeymapEventLong) == ActionVoiceStart);
     assert(keymap_test_fresh(KeymapKeyBack, KeymapEventLong) == ActionExit);
+}
+
+static void test_tap_and_hold_answer_the_layout_handed(void) {
+    Keymap* keymap = keymap_test_alloc_other_layout();
+    assert(keymap_test_tap(keymap, KeymapKeyUp) == ActionEsc);
+    assert(keymap_test_hold(keymap, KeymapKeyUp) == ActionEnter);
+    keymap_free(keymap);
+}
+
+static void test_tap_and_hold_given_nothing_answer_nothing(void) {
+    Keymap* keymap = keymap_test_alloc_other_layout();
+    assert(keymap_test_tap(keymap, KeymapKeyDown) == ActionNone);
+    assert(keymap_test_hold(keymap, KeymapKeyDown) == ActionNone);
+    assert(keymap_test_tap(keymap, KeymapKeyOk) == ActionNone);
+    assert(keymap_test_hold(keymap, KeymapKeyOk) == ActionNone);
+    assert(keymap_mode(keymap) == ModeMain);
+    keymap_free(keymap);
+}
+
+static void test_back_stays_the_keymaps_in_any_layout(void) {
+    Keymap* keymap = keymap_test_alloc_other_layout();
+    assert(keymap_test_hold(keymap, KeymapKeyBack) == ActionExit);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_test_tap(keymap, KeymapKeyBack) == ActionNone);
+    assert(keymap_mode(keymap) == ModeOptions);
+    keymap_free(keymap);
 }
 
 static void test_press_never_acts(void) {
@@ -155,19 +222,19 @@ static void test_buttons_act_again_after_voice(void) {
 }
 
 static void test_fresh_keymap_has_no_link(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     assert(keymap_mode(keymap) == ModeNoLink);
     keymap_free(keymap);
 }
 
 static void test_fresh_keymap_is_on_bluetooth(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     assert(keymap_link(keymap) == LinkBluetooth);
     keymap_free(keymap);
 }
 
 static void test_link_up_ends_no_link(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     keymap_set_connected(keymap, true);
     assert(keymap_mode(keymap) == ModeMain);
     keymap_free(keymap);
@@ -207,7 +274,7 @@ static void test_repeated_link_up_changes_nothing(void) {
 }
 
 static void test_repeated_link_down_changes_nothing(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     keymap_set_connected(keymap, false);
     assert(keymap_mode(keymap) == ModeNoLink);
     keymap_free(keymap);
@@ -219,7 +286,7 @@ static void test_repeated_link_down_changes_nothing(void) {
 }
 
 static void test_no_link_acts_only_on_held_back_or_right(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
         for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
             bool right_held = key == KeymapKeyRight && event == KeymapEventLong;
@@ -235,7 +302,7 @@ static void test_no_link_acts_only_on_held_back_or_right(void) {
 }
 
 static void test_right_held_on_no_link_takes_usb_once(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventPress) == ActionNone);
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventLong) == ActionNone);
     assert(keymap_mode(keymap) == ModeNoLink);
@@ -246,7 +313,7 @@ static void test_right_held_on_no_link_takes_usb_once(void) {
 }
 
 static void test_right_held_again_switches_back_and_forth(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     keymap_handle(keymap, KeymapKeyRight, KeymapEventPress);
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventLong) == ActionNone);
     assert(keymap_link(keymap) == LinkUsb);
@@ -339,7 +406,7 @@ static void test_right_tapped_on_usb_no_link_does_nothing(void) {
 }
 
 static void test_right_tapped_on_no_link_does_nothing(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventPress) == ActionNone);
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventShort) == ActionNone);
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventRelease) == ActionNone);
@@ -349,7 +416,7 @@ static void test_right_tapped_on_no_link_does_nothing(void) {
 }
 
 static void test_right_long_with_no_press_does_nothing(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventLong) == ActionNone);
     assert(keymap_link(keymap) == LinkBluetooth);
     keymap_free(keymap);
@@ -389,7 +456,7 @@ static void test_right_held_elsewhere_takes_no_usb(void) {
 }
 
 static void test_wait_goes_on_after_usb_is_taken(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     keymap_handle(keymap, KeymapKeyRight, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyRight, KeymapEventLong);
     assert(keymap_wait_ms(keymap) == 60000);
@@ -439,7 +506,7 @@ static void test_hold_ok_after_cut_starts_voice_again(void) {
 }
 
 static void test_buttons_act_after_link_returns(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventShort);
     keymap_set_connected(keymap, true);
@@ -456,7 +523,7 @@ static void test_cut_answers_voice_stop_once(void) {
 }
 
 static void test_link_changes_without_voice_answer_none(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     assert(keymap_set_connected(keymap, false) == ActionNone);
     assert(keymap_set_connected(keymap, true) == ActionNone);
     assert(keymap_set_connected(keymap, true) == ActionNone);
@@ -477,7 +544,7 @@ static void test_link_up_after_cut_answers_none(void) {
 }
 
 static void test_wait_ends_no_link_with_give_up(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     assert(keymap_time_out(keymap) == ActionGiveUp);
     assert(keymap_mode(keymap) == ModeStopped);
     keymap_free(keymap);
@@ -581,7 +648,7 @@ static void test_starting_over_waits_again(void) {
 }
 
 static void test_wait_runs_only_while_offering_with_no_link(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     assert(keymap_wait_ms(keymap) == 60000);
     keymap_free(keymap);
 
@@ -603,7 +670,7 @@ static void test_wait_runs_only_while_offering_with_no_link(void) {
 }
 
 static void test_press_during_wait_changes_nothing(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventPress) == ActionNone);
     assert(keymap_wait_ms(keymap) == 60000);
     assert(keymap_time_out(keymap) == ActionGiveUp);
@@ -611,7 +678,7 @@ static void test_press_during_wait_changes_nothing(void) {
 }
 
 static void test_opening_starts_the_wait(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     assert(keymap_wait(keymap) == KeymapWaitStart);
     keymap_free(keymap);
 }
@@ -639,7 +706,7 @@ static void test_starting_over_starts_the_wait(void) {
 }
 
 static void test_each_switch_starts_the_wait_afresh(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     keymap_handle(keymap, KeymapKeyRight, KeymapEventPress);
     assert(keymap_wait(keymap) == KeymapWaitKeep);
     keymap_handle(keymap, KeymapKeyRight, KeymapEventLong);
@@ -654,7 +721,7 @@ static void test_each_switch_starts_the_wait_afresh(void) {
 }
 
 static void test_link_up_stops_the_wait(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     assert(keymap_wait(keymap) == KeymapWaitStart);
     keymap_set_connected(keymap, true);
     assert(keymap_wait(keymap) == KeymapWaitStop);
@@ -668,7 +735,7 @@ static void test_link_up_stops_the_wait(void) {
 }
 
 static void test_wait_end_stops_the_wait(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     assert(keymap_wait(keymap) == KeymapWaitStart);
     keymap_time_out(keymap);
     assert(keymap_wait(keymap) == KeymapWaitStop);
@@ -676,7 +743,7 @@ static void test_wait_end_stops_the_wait(void) {
 }
 
 static void test_presses_with_no_link_keep_the_wait(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     assert(keymap_wait(keymap) == KeymapWaitStart);
     for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
         for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
@@ -699,7 +766,7 @@ static void test_ok_released_after_cut_keeps_the_wait(void) {
 }
 
 static void test_repeated_link_down_keeps_the_wait(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     assert(keymap_wait(keymap) == KeymapWaitStart);
     keymap_set_connected(keymap, false);
     assert(keymap_wait(keymap) == KeymapWaitKeep);
@@ -762,7 +829,7 @@ static void test_started_over_on_a_cable_sends_nothing(void) {
 }
 
 static void test_tap_through_link_return_does_nothing(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_set_connected(keymap, true);
     assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventShort) == ActionNone);
@@ -792,7 +859,7 @@ static void test_tap_on_back_closes_the_options(void) {
 static void test_tap_on_back_opens_nothing_elsewhere(void) {
     Keymap* keymaps[] = {
         keymap_test_alloc_voice(),
-        keymap_alloc(),
+        keymap_test_alloc(),
         keymap_test_alloc_voice_cut(),
     };
     for(size_t i = 0; i < sizeof(keymaps) / sizeof(keymaps[0]); i++) {
@@ -804,7 +871,7 @@ static void test_tap_on_back_opens_nothing_elsewhere(void) {
 }
 
 static void test_back_tap_begun_elsewhere_opens_nothing(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     keymap_handle(keymap, KeymapKeyBack, KeymapEventPress);
     keymap_set_connected(keymap, true);
     assert(keymap_handle(keymap, KeymapKeyBack, KeymapEventShort) == ActionNone);
@@ -844,7 +911,7 @@ static void test_options_act_only_on_held_back(void) {
 }
 
 static void test_fresh_keymap_has_every_option_on(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     for(Option option = OptionVibration; option < OptionMAX; option++) {
         assert(keymap_option(keymap, option));
     }
@@ -852,14 +919,14 @@ static void test_fresh_keymap_has_every_option_on(void) {
 }
 
 static void test_fresh_keymap_has_the_cursor_on_vibration(void) {
-    Keymap* keymap = keymap_alloc();
+    Keymap* keymap = keymap_test_alloc();
     assert(keymap_cursor(keymap) == OptionVibration);
     keymap_free(keymap);
 }
 
 static void test_keymap_takes_each_saved_option(void) {
     for(Option option = OptionVibration; option < OptionMAX; option++) {
-        Keymap* keymap = keymap_alloc();
+        Keymap* keymap = keymap_test_alloc();
         keymap_set_option(keymap, option, false);
         for(Option other = OptionVibration; other < OptionMAX; other++) {
             assert(keymap_option(keymap, other) == (other != option));
@@ -927,7 +994,7 @@ static void test_nothing_else_switches_an_option(void) {
     Keymap* (*const allocs[])(void) = {
         keymap_test_alloc_connected,
         keymap_test_alloc_voice,
-        keymap_alloc,
+        keymap_test_alloc,
         keymap_test_alloc_voice_cut,
         keymap_test_alloc_stopped,
         keymap_test_alloc_options,
@@ -967,7 +1034,7 @@ static void test_nothing_else_moves_the_cursor(void) {
     Keymap* (*const allocs[])(void) = {
         keymap_test_alloc_connected,
         keymap_test_alloc_voice,
-        keymap_alloc,
+        keymap_test_alloc,
         keymap_test_alloc_voice_cut,
         keymap_test_alloc_stopped,
         keymap_test_alloc_options,
@@ -1114,7 +1181,7 @@ static void test_options_keep_the_wait_but_for_the_link(void) {
 }
 
 static void test_fresh_keymap_shows_the_legend(void) {
-    Keymap* (*const allocs[])(void) = {keymap_alloc, keymap_test_alloc_on_usb};
+    Keymap* (*const allocs[])(void) = {keymap_test_alloc, keymap_test_alloc_on_usb};
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
         Keymap* keymap = allocs[i]();
         assert(keymap_legend(keymap));
@@ -1126,7 +1193,7 @@ static void test_fresh_keymap_shows_the_legend(void) {
 }
 
 static void test_press_on_the_main_screen_ends_the_legend(void) {
-    Keymap* (*const allocs[])(void) = {keymap_alloc, keymap_test_alloc_on_usb};
+    Keymap* (*const allocs[])(void) = {keymap_test_alloc, keymap_test_alloc_on_usb};
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
         for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
             Keymap* keymap = allocs[i]();
@@ -1140,7 +1207,7 @@ static void test_press_on_the_main_screen_ends_the_legend(void) {
 
 static void test_nothing_else_ends_the_legend(void) {
     Keymap* (*const allocs[])(void) = {
-        keymap_alloc,
+        keymap_test_alloc,
         keymap_test_alloc_on_usb,
         keymap_test_alloc_stopped,
     };
@@ -1162,7 +1229,7 @@ static void test_nothing_else_ends_the_legend(void) {
     }
 
     for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
-        Keymap* keymap = keymap_alloc();
+        Keymap* keymap = keymap_test_alloc();
         keymap_handle(keymap, key, KeymapEventPress);
         keymap_set_connected(keymap, true);
         keymap_handle(keymap, key, KeymapEventShort);
@@ -1200,6 +1267,9 @@ int main(void) {
     test_run(test_tap_acts);
     test_run(test_tap_on_back_opens_the_options);
     test_run(test_hold_acts);
+    test_run(test_tap_and_hold_answer_the_layout_handed);
+    test_run(test_tap_and_hold_given_nothing_answer_nothing);
+    test_run(test_back_stays_the_keymaps_in_any_layout);
     test_run(test_press_never_acts);
     test_run(test_repeat_never_acts);
     test_run(test_release_without_voice_does_nothing);
