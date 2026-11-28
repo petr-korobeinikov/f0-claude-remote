@@ -66,7 +66,7 @@ since `locked = true` refuses a graph that does not exist yet.
 Change the pin, then restore the section once the new graph is locked:
 
 ```shell
-mise install uv python@<version>
+mise install aqua:astral-sh/uv python@<version>
 mise lock
 mise install
 ```
