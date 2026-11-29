@@ -1,6 +1,7 @@
 #pragma once
 
 #include "action.h"
+#include "key_sequence.h"
 #include "keymap_key.h"
 
 typedef enum {
@@ -10,5 +11,10 @@ typedef enum {
 } LayoutGesture;
 
 typedef struct {
-    Action actions[KeymapKeyMAX][LayoutGestureMAX];
+    Action action;
+    KeySequence keys;
+} LayoutCell;
+
+typedef struct {
+    LayoutCell cells[KeymapKeyMAX][LayoutGestureMAX];
 } Layout;

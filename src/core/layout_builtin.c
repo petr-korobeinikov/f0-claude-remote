@@ -1,17 +1,45 @@
 #include "layout_builtin.h"
 
+/* docs/guide/claude-code-setup.md binds the Ctrl+X chords on the Mac to `command:` lines, as typed
+ * text would come out garbled under a non-Latin keyboard layout, and its Enter would send the
+ * draft. Effort max's chord must not end in Ctrl+Q, which starts a recording even as a chord's
+ * second key. */
 const Layout layout_builtin = {
-    .actions =
+    .cells =
         {
             [KeymapKeyUp] =
-                {[LayoutGestureTap] = ActionArrowUp, [LayoutGestureHold] = ActionEffortHigh},
+                {
+                    [LayoutGestureTap] = {.action = ActionArrowUp, .keys = {{TransportKeyArrowUp}}},
+                    [LayoutGestureHold] =
+                        {.action = ActionEffortHigh,
+                         .keys = {{TransportKeyControlX, TransportKeyControlF}}},
+                },
             [KeymapKeyDown] =
-                {[LayoutGestureTap] = ActionArrowDown, [LayoutGestureHold] = ActionEffortMax},
+                {
+                    [LayoutGestureTap] =
+                        {.action = ActionArrowDown, .keys = {{TransportKeyArrowDown}}},
+                    [LayoutGestureHold] =
+                        {.action = ActionEffortMax,
+                         .keys = {{TransportKeyControlX, TransportKeyControlX}}},
+                },
             [KeymapKeyLeft] =
-                {[LayoutGestureTap] = ActionArrowLeft, [LayoutGestureHold] = ActionClear},
+                {
+                    [LayoutGestureTap] =
+                        {.action = ActionArrowLeft, .keys = {{TransportKeyArrowLeft}}},
+                    [LayoutGestureHold] =
+                        {.action = ActionClear,
+                         .keys = {{TransportKeyControlX, TransportKeyControlL}}},
+                },
             [KeymapKeyRight] =
-                {[LayoutGestureTap] = ActionArrowRight, [LayoutGestureHold] = ActionEsc},
+                {
+                    [LayoutGestureTap] =
+                        {.action = ActionArrowRight, .keys = {{TransportKeyArrowRight}}},
+                    [LayoutGestureHold] = {.action = ActionEsc, .keys = {{TransportKeyEsc}}},
+                },
             [KeymapKeyOk] =
-                {[LayoutGestureTap] = ActionEnter, [LayoutGestureHold] = ActionVoiceStart},
+                {
+                    [LayoutGestureTap] = {.action = ActionEnter, .keys = {{TransportKeyEnter}}},
+                    [LayoutGestureHold] = {.action = ActionVoiceStart},
+                },
         },
 };

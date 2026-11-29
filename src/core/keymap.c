@@ -16,7 +16,10 @@ struct Keymap {
     KeymapWait wait;
     bool options[OptionMAX];
     Option cursor;
+    const KeySequence* action_keys;
 };
+
+static const LayoutCell keymap_no_cell = {.action = ActionNone};
 
 static const Link keymap_other_links[LinkMAX] = {
     [LinkBluetooth] = LinkUsb,
@@ -73,14 +76,20 @@ static void keymap_set_mode(Keymap* keymap, Mode mode) {
     keymap_set_screen(keymap, mode, keymap->link);
 }
 
-static Action keymap_layout_action(const Keymap* keymap, KeymapKey key, KeymapEvent event) {
+static const LayoutCell*
+    keymap_layout_cell(const Keymap* keymap, KeymapKey key, KeymapEvent event) {
     if(event == KeymapEventShort) {
-        return keymap->layout->actions[key][LayoutGestureTap];
+        return &keymap->layout->cells[key][LayoutGestureTap];
     }
     if(event == KeymapEventLong) {
-        return keymap->layout->actions[key][LayoutGestureHold];
+        return &keymap->layout->cells[key][LayoutGestureHold];
     }
-    return ActionNone;
+    return &keymap_no_cell;
+}
+
+static void keymap_forget_answer(Keymap* keymap) {
+    keymap->wait = KeymapWaitKeep;
+    keymap->action_keys = &keymap_no_cell.keys;
 }
 
 /* Each option has two values and the options two rows, so either key gives the other. */
@@ -106,6 +115,7 @@ Keymap* keymap_alloc(const Layout* layout) {
         keymap->options[option] = true;
     }
     keymap->cursor = OptionVibration;
+    keymap->action_keys = &keymap_no_cell.keys;
     return keymap;
 }
 
@@ -114,12 +124,12 @@ void keymap_free(Keymap* keymap) {
 }
 
 Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
-    keymap->wait = KeymapWaitKeep;
+    keymap_forget_answer(keymap);
 
     bool ok_released = key == KeymapKeyOk && event == KeymapEventRelease;
     bool gesture = event == KeymapEventShort || event == KeymapEventLong;
     bool leaving = key == KeymapKeyBack && event == KeymapEventLong;
-    Action action = keymap_layout_action(keymap, key, event);
+    const LayoutCell* cell = keymap_layout_cell(keymap, key, event);
 
     if(event == KeymapEventPress) {
         keymap->pressed[key] = true;
@@ -146,10 +156,11 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
             }
             break;
         }
-        if(action == ActionVoiceStart) {
+        if(cell->action == ActionVoiceStart) {
             keymap_set_mode(keymap, ModeVoice);
         }
-        return action;
+        keymap->action_keys = &cell->keys;
+        return cell->action;
     case ModeVoice:
         if(!ok_released) {
             return ActionNone;
@@ -193,7 +204,7 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
 /* ModeStopped stays: stopping waits for the radio to go idle (furi_hal_bt.c:261-267), and stopping
  * reports a link down itself (bt.c:312), so a report read there is stale. */
 Action keymap_set_connected(Keymap* keymap, bool connected) {
-    keymap->wait = KeymapWaitKeep;
+    keymap_forget_answer(keymap);
 
     switch(keymap->mode) {
     case ModeMain:
@@ -230,7 +241,7 @@ Action keymap_set_connected(Keymap* keymap, bool connected) {
 }
 
 Action keymap_time_out(Keymap* keymap) {
-    keymap->wait = KeymapWaitKeep;
+    keymap_forget_answer(keymap);
 
     if(keymap_wait_ms(keymap) == 0) {
         return ActionNone;
@@ -241,6 +252,10 @@ Action keymap_time_out(Keymap* keymap) {
 
 void keymap_set_option(Keymap* keymap, Option option, bool on) {
     keymap->options[option] = on;
+}
+
+const KeySequence* keymap_action_keys(const Keymap* keymap) {
+    return keymap->action_keys;
 }
 
 KeymapWait keymap_wait(const Keymap* keymap) {

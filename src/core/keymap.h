@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 #include "action.h"
+#include "key_sequence.h"
 #include "keymap_key.h"
 #include "layout.h"
 #include "link.h"
@@ -38,6 +39,8 @@ Action keymap_set_connected(Keymap* keymap, bool connected);
 Action keymap_time_out(Keymap* keymap);
 
 void keymap_set_option(Keymap* keymap, Option option, bool on);
+
+const KeySequence* keymap_action_keys(const Keymap* keymap);
 
 KeymapWait keymap_wait(const Keymap* keymap);
 

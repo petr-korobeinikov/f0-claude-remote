@@ -13,7 +13,7 @@ description: The three layers of the source, each file's one task, and the files
 | `src/platform/` | What exists only in the firmware | Every folder |
 
 An include points down the layers only, relative to its file, as `"../core/action.h"`.
-The core names what it needs, as the keys of `transport.h`,
+The core names what it needs, as the keys of `transport_key.h`,
 and the platform supplies it, as `transport_hid.c` does.
 
 ## Files
@@ -25,6 +25,8 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/link.h` | Names the remote's links |
 | `src/core/option.h` | Names the remote's options |
 | `src/core/keymap_key.h` | Names the device's buttons |
+| `src/core/transport_key.h` | Names the keys the core sends |
+| `src/core/key_sequence.h` | Names the keys a tap or a hold sends, in their order |
 | `src/core/layout.h` | Names what a layout gives a button's tap or hold |
 | `src/core/layout_builtin.h`, `src/core/layout_builtin.c` | Holds the built-in layout |
 | `src/core/keymap.h`, `src/core/keymap.c` | Maps a button event, a link change or the wait's end to an action, given the mode, by its layout |
@@ -33,7 +35,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/display.h`, `src/core/display.c` | Says what light a mode gives the display, given Backlight |
 | `src/core/charge.h`, `src/core/charge.c` | Says how many of the battery's cells a charge fills |
 | `src/core/charging.h`, `src/core/charging.c` | Says whether the device charges, as the firmware's status bar counts it |
-| `src/core/actions.h`, `src/core/actions.c` | Turns an action into calls on the transport |
+| `src/core/actions.h`, `src/core/actions.c` | Turns an action, with its keys, into calls on the transport |
 | `src/core/transport.h` | Names what the core needs of a link |
 | `src/ui/view_state.h` | Names what a frame shows |
 | `src/ui/view.h`, `src/ui/view.c` | Draws a mode's board |
@@ -57,7 +59,7 @@ and the platform supplies it, as `transport_hid.c` does.
 1. `screen.c`, on the GUI thread: the view port's input callback puts the `InputEvent` on the input queue.
 2. `app.c`, on the event loop's thread: takes the event off the input queue.
 3. `keymap_input.c`: translates the firmware's key and type into the keymap's own.
-4. `keymap.c`: answers the action the layout gives the tap or hold, given the mode, and moves the mode.
+4. `keymap.c`: answers the action the layout gives the tap or hold, with its keys, given the mode, and moves the mode.
 5. `actions.c`: presses and releases the action's keys through `transport.h`.
 6. `transport_hid.c`: turns each key into its code, for the link in use.
 7. `transport_bluetooth.c` or `transport_usb.c`: puts the code into the link's report.

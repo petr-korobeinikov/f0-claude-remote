@@ -1,18 +1,6 @@
 #pragma once
 
-typedef enum {
-    TransportKeyArrowDown,
-    TransportKeyArrowLeft,
-    TransportKeyArrowRight,
-    TransportKeyArrowUp,
-    TransportKeyControlF,
-    TransportKeyControlL,
-    TransportKeyControlQ,
-    TransportKeyControlX,
-    TransportKeyEnter,
-    TransportKeyEsc,
-    TransportKeyMAX,
-} TransportKey;
+#include "transport_key.h"
 
 typedef struct Transport Transport;
 

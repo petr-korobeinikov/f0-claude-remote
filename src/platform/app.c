@@ -39,7 +39,7 @@ static const DolphinDeed app_dolphin_deeds[DeedMAX] = {
 };
 
 static void app_perform(App* app, Action action) {
-    actions_perform(app->transport, action);
+    actions_perform(app->transport, action, keymap_action_keys(app->keymap));
     Deed deed = deed_earned(action);
     if(deed != DeedNone) {
         dolphin_deed(app_dolphin_deeds[deed]);

@@ -2,26 +2,39 @@
 #include "test.h"
 
 static const Layout keymap_test_layout = {
-    .actions =
+    .cells =
         {
             [KeymapKeyUp] =
-                {[LayoutGestureTap] = ActionArrowUp, [LayoutGestureHold] = ActionEffortHigh},
+                {[LayoutGestureTap] = {.action = ActionArrowUp},
+                 [LayoutGestureHold] = {.action = ActionEffortHigh}},
             [KeymapKeyDown] =
-                {[LayoutGestureTap] = ActionArrowDown, [LayoutGestureHold] = ActionEffortMax},
+                {[LayoutGestureTap] = {.action = ActionArrowDown},
+                 [LayoutGestureHold] = {.action = ActionEffortMax}},
             [KeymapKeyLeft] =
-                {[LayoutGestureTap] = ActionArrowLeft, [LayoutGestureHold] = ActionClear},
+                {[LayoutGestureTap] = {.action = ActionArrowLeft},
+                 [LayoutGestureHold] = {.action = ActionClear}},
             [KeymapKeyRight] =
-                {[LayoutGestureTap] = ActionArrowRight, [LayoutGestureHold] = ActionEsc},
+                {[LayoutGestureTap] = {.action = ActionArrowRight},
+                 [LayoutGestureHold] = {.action = ActionEsc}},
             [KeymapKeyOk] =
-                {[LayoutGestureTap] = ActionEnter, [LayoutGestureHold] = ActionVoiceStart},
+                {[LayoutGestureTap] = {.action = ActionEnter},
+                 [LayoutGestureHold] = {.action = ActionVoiceStart}},
         },
 };
 
 static const Layout keymap_test_other_layout = {
-    .actions =
+    .cells =
         {
-            [KeymapKeyUp] = {[LayoutGestureTap] = ActionEsc, [LayoutGestureHold] = ActionEnter},
-            [KeymapKeyBack] = {[LayoutGestureTap] = ActionEnter, [LayoutGestureHold] = ActionClear},
+            [KeymapKeyUp] =
+                {[LayoutGestureTap] = {.action = ActionEsc, .keys = {{TransportKeyControlL}}},
+                 [LayoutGestureHold] =
+                     {.action = ActionEnter,
+                      .keys = {{TransportKeyArrowDown, TransportKeyControlF}}}},
+            [KeymapKeyBack] =
+                {[LayoutGestureTap] = {.action = ActionEnter, .keys = {{TransportKeyEnter}}},
+                 [LayoutGestureHold] =
+                     {.action = ActionClear,
+                      .keys = {{TransportKeyControlX, TransportKeyControlL}}}},
         },
 };
 
@@ -154,6 +167,76 @@ static void test_back_stays_the_keymaps_in_any_layout(void) {
     assert(keymap_mode(keymap) == ModeMain);
     assert(keymap_test_tap(keymap, KeymapKeyBack) == ActionNone);
     assert(keymap_mode(keymap) == ModeOptions);
+    keymap_free(keymap);
+}
+
+static void assert_keys(const Keymap* keymap, TransportKey first, TransportKey second) {
+    const KeySequence* sequence = keymap_action_keys(keymap);
+    assert(sequence->keys[0] == first);
+    assert(sequence->keys[1] == second);
+}
+
+static void assert_no_keys(const Keymap* keymap) {
+    assert_keys(keymap, TransportKeyNone, TransportKeyNone);
+}
+
+static void test_tap_and_hold_answer_their_cells_keys(void) {
+    Keymap* keymap = keymap_test_alloc_other_layout();
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
+    assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventShort) == ActionEsc);
+    assert_keys(keymap, TransportKeyControlL, TransportKeyNone);
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventRelease);
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
+    assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventLong) == ActionEnter);
+    assert_keys(keymap, TransportKeyArrowDown, TransportKeyControlF);
+    keymap_free(keymap);
+}
+
+static Keymap* keymap_test_alloc_answered(void) {
+    Keymap* keymap = keymap_test_alloc_other_layout();
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventLong);
+    assert_keys(keymap, TransportKeyArrowDown, TransportKeyControlF);
+    return keymap;
+}
+
+static void test_keys_last_until_the_next_event(void) {
+    Keymap* keymap = keymap_test_alloc_answered();
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventRelease);
+    assert_no_keys(keymap);
+    keymap_free(keymap);
+
+    keymap = keymap_test_alloc_answered();
+    keymap_set_connected(keymap, true);
+    assert_no_keys(keymap);
+    keymap_free(keymap);
+
+    keymap = keymap_test_alloc_answered();
+    keymap_time_out(keymap);
+    assert_no_keys(keymap);
+    keymap_free(keymap);
+}
+
+static void test_nothing_else_answers_keys(void) {
+    Keymap* keymap = keymap_alloc(&keymap_test_other_layout);
+    assert_no_keys(keymap);
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
+    keymap_set_connected(keymap, true);
+    assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventShort) == ActionNone);
+    assert_no_keys(keymap);
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventRelease);
+    keymap_handle(keymap, KeymapKeyBack, KeymapEventPress);
+    assert(keymap_handle(keymap, KeymapKeyBack, KeymapEventLong) == ActionExit);
+    assert_no_keys(keymap);
+    keymap_handle(keymap, KeymapKeyBack, KeymapEventRelease);
+    keymap_handle(keymap, KeymapKeyBack, KeymapEventPress);
+    assert(keymap_handle(keymap, KeymapKeyBack, KeymapEventShort) == ActionNone);
+    assert_no_keys(keymap);
+    keymap_handle(keymap, KeymapKeyBack, KeymapEventRelease);
+    assert(keymap_mode(keymap) == ModeOptions);
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
+    assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventShort) == ActionNone);
+    assert_no_keys(keymap);
     keymap_free(keymap);
 }
 
@@ -1270,6 +1353,9 @@ int main(void) {
     test_run(test_tap_and_hold_answer_the_layout_handed);
     test_run(test_tap_and_hold_given_nothing_answer_nothing);
     test_run(test_back_stays_the_keymaps_in_any_layout);
+    test_run(test_tap_and_hold_answer_their_cells_keys);
+    test_run(test_keys_last_until_the_next_event);
+    test_run(test_nothing_else_answers_keys);
     test_run(test_press_never_acts);
     test_run(test_repeat_never_acts);
     test_run(test_release_without_voice_does_nothing);
