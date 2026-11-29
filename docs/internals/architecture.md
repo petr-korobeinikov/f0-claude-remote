@@ -25,7 +25,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/link.h` | Names the remote's links |
 | `src/core/option.h` | Names the remote's options |
 | `src/core/keymap_key.h` | Names the device's buttons |
-| `src/core/transport_key.h` | Names the keys the core sends |
+| `src/core/transport_key.h` | Names the keys the core can send |
 | `src/core/key_sequence.h` | Names the keys a tap or a hold sends, in their order |
 | `src/core/layout.h` | Names what a layout gives a button's tap or hold |
 | `src/core/layout_builtin.h`, `src/core/layout_builtin.c` | Holds the built-in layout |
