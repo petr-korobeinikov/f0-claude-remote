@@ -273,7 +273,7 @@ and the platform SHALL hand the core the keys of the cell the keymap answers.
 - **THEN** the core answers a cell that holds no key
 
 #### Scenario: Sent as handed
-- **WHEN** the core performs Enter, an arrow, Esc, effort high, effort max or clear,
+- **WHEN** the core performs the action that sends its cell's keys,
   handed a sequence of one key, of two, or one that opens with no key
 - **THEN** it presses and releases each key in order, each released before the next is pressed,
   and sends nothing for the last
