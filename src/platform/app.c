@@ -39,7 +39,8 @@ static const DolphinDeed app_dolphin_deeds[DeedMAX] = {
 };
 
 static void app_perform(App* app, Action action) {
-    actions_perform(app->transport, action, keymap_action_keys(app->keymap));
+    const LayoutCell* cell = keymap_action_cell(app->keymap);
+    actions_perform(app->transport, action, &cell->keys);
     Deed deed = deed_earned(action);
     if(deed != DeedNone) {
         dolphin_deed(app_dolphin_deeds[deed]);
@@ -47,7 +48,7 @@ static void app_perform(App* app, Action action) {
     if(feedback_vibrates(action, keymap_option(app->keymap, OptionVibration))) {
         notification_message(app->notification, &sequence_single_vibro);
     }
-    screen_confirm(app->screen, action, feedback_flash_ms(action), feedback_sent_ms(action));
+    screen_confirm(app->screen, cell, feedback_flash_ms(action), feedback_sent_ms(action));
     if(action == ActionExit) {
         furi_event_loop_stop(app->event_loop);
     }
@@ -68,6 +69,7 @@ static void app_follow_wait(App* app) {
 }
 
 static void app_follow_keymap(App* app, ViewState* state) {
+    state->layout = keymap_layout(app->keymap);
     state->mode = keymap_mode(app->keymap);
     state->link = keymap_link(app->keymap);
     state->legend = keymap_legend(app->keymap);
@@ -171,7 +173,7 @@ App* app_alloc(void) {
     }
     app->backlight = backlight_alloc(
         display_light(keymap_mode(app->keymap), keymap_option(app->keymap, OptionBacklight)));
-    ViewState state = {.flash = ActionNone, .sent = ActionNone};
+    ViewState state = {.flash = NULL, .sent = NULL};
     app_follow_keymap(app, &state);
     app->screen = screen_alloc(app->event_loop, app->input_queue, &state);
     /* Ahead of the transport: the loop serves the first reading before any link report

@@ -29,14 +29,14 @@ static void screen_input_callback(InputEvent* event, void* context) {
 static void screen_flash_callback(void* context) {
     Screen* screen = context;
     ViewState state = screen_state(screen);
-    state.flash = ActionNone;
+    state.flash = NULL;
     screen_set_state(screen, &state);
 }
 
 static void screen_sent_callback(void* context) {
     Screen* screen = context;
     ViewState state = screen_state(screen);
-    state.sent = ActionNone;
+    state.sent = NULL;
     screen_set_state(screen, &state);
 }
 
@@ -99,10 +99,10 @@ static void screen_set_timer(FuriEventLoopTimer* timer, uint32_t duration_ms) {
 }
 
 /* One set asks for one frame (screen_set_state): two would flash under `Connected` first. */
-void screen_confirm(Screen* screen, Action action, uint32_t flash_ms, uint32_t sent_ms) {
+void screen_confirm(Screen* screen, const LayoutCell* cell, uint32_t flash_ms, uint32_t sent_ms) {
     ViewState state = screen_state(screen);
-    state.flash = flash_ms > 0 ? action : ActionNone;
-    state.sent = sent_ms > 0 ? action : ActionNone;
+    state.flash = flash_ms > 0 ? cell : NULL;
+    state.sent = sent_ms > 0 ? cell : NULL;
     screen_set_state(screen, &state);
     screen_set_timer(screen->flash_timer, flash_ms);
     screen_set_timer(screen->sent_timer, sent_ms);

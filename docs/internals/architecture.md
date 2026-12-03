@@ -59,18 +59,18 @@ and the platform supplies it, as `transport_hid.c` does.
 1. `screen.c`, on the GUI thread: the view port's input callback puts the `InputEvent` on the input queue.
 2. `app.c`, on the event loop's thread: takes the event off the input queue.
 3. `keymap_input.c`: translates the firmware's key and type into the keymap's own.
-4. `keymap.c`: answers the action the layout gives the tap or hold, with its keys, given the mode, and moves the mode.
-5. `actions.c`: presses and releases the action's keys through `transport.h`.
+4. `keymap.c`: answers the action the layout gives the tap or hold, with the cell it comes from, given the mode, and moves the mode.
+5. `actions.c`: presses and releases that cell's keys through `transport.h`.
 6. `transport_hid.c`: turns each key into its code, for the link in use.
 7. `transport_bluetooth.c` or `transport_usb.c`: puts the code into the link's report.
 
-Before step 5, `app.c` writes the mode, the link, the legend, each option and the cursor `keymap.c` holds
+Before step 5, `app.c` writes the layout, the mode, the link, the legend, each option and the cursor `keymap.c` holds
 into the `ViewState` `screen.c` shows and sets it whole,
 hands `options_file.c` each option, which writes the options to the SD card unless it is the one held,
 then `transport_hid.c` that link, which switches to it unless it is the one in use.
 After step 7, it hands the firmware's dolphin the deed `deed.c` names,
 buzzes as `feedback.c` says of the action and Vibration,
-and has `screen.c` flash the action and name it, each for `feedback.c`'s time.
+and has `screen.c` flash that cell and name it, each for `feedback.c`'s time.
 Then, after every event, `backlight.c` takes the light `display.c` gives the mode and Backlight.
 
 The link takes a second queue:

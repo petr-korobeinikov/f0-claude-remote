@@ -10,9 +10,26 @@ typedef enum {
     LayoutGestureMAX,
 } LayoutGesture;
 
+typedef enum {
+    LayoutMarkNone,
+    LayoutMarkArrowUp,
+    LayoutMarkArrowDown,
+    LayoutMarkArrowLeft,
+    LayoutMarkArrowRight,
+    LayoutMarkEnter,
+    LayoutMarkCommand,
+    LayoutMarkVoice,
+} LayoutMark;
+
+typedef struct {
+    LayoutMark mark;
+    const char* text;
+} LayoutLabel;
+
 typedef struct {
     Action action;
     KeySequence keys;
+    LayoutLabel label;
 } LayoutCell;
 
 typedef struct {

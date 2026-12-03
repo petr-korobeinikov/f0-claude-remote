@@ -4,7 +4,6 @@
 #include <stdint.h>
 
 #include "action.h"
-#include "key_sequence.h"
 #include "keymap_key.h"
 #include "layout.h"
 #include "link.h"
@@ -40,11 +39,13 @@ Action keymap_time_out(Keymap* keymap);
 
 void keymap_set_option(Keymap* keymap, Option option, bool on);
 
-const KeySequence* keymap_action_keys(const Keymap* keymap);
+const LayoutCell* keymap_action_cell(const Keymap* keymap);
 
 KeymapWait keymap_wait(const Keymap* keymap);
 
 uint32_t keymap_wait_ms(const Keymap* keymap);
+
+const Layout* keymap_layout(const Keymap* keymap);
 
 Mode keymap_mode(const Keymap* keymap);
 

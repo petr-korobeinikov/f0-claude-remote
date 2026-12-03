@@ -16,7 +16,7 @@ struct Keymap {
     KeymapWait wait;
     bool options[OptionMAX];
     Option cursor;
-    const KeySequence* action_keys;
+    const LayoutCell* action_cell;
 };
 
 static const LayoutCell keymap_no_cell = {.action = ActionNone};
@@ -89,7 +89,7 @@ static const LayoutCell*
 
 static void keymap_forget_answer(Keymap* keymap) {
     keymap->wait = KeymapWaitKeep;
-    keymap->action_keys = &keymap_no_cell.keys;
+    keymap->action_cell = &keymap_no_cell;
 }
 
 /* Each option has two values and the options two rows, so either key gives the other. */
@@ -115,7 +115,7 @@ Keymap* keymap_alloc(const Layout* layout) {
         keymap->options[option] = true;
     }
     keymap->cursor = OptionVibration;
-    keymap->action_keys = &keymap_no_cell.keys;
+    keymap->action_cell = &keymap_no_cell;
     return keymap;
 }
 
@@ -159,7 +159,7 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
         if(cell->action == ActionVoiceStart) {
             keymap_set_mode(keymap, ModeVoice);
         }
-        keymap->action_keys = &cell->keys;
+        keymap->action_cell = cell;
         return cell->action;
     case ModeVoice:
         if(!ok_released) {
@@ -254,8 +254,8 @@ void keymap_set_option(Keymap* keymap, Option option, bool on) {
     keymap->options[option] = on;
 }
 
-const KeySequence* keymap_action_keys(const Keymap* keymap) {
-    return keymap->action_keys;
+const LayoutCell* keymap_action_cell(const Keymap* keymap) {
+    return keymap->action_cell;
 }
 
 KeymapWait keymap_wait(const Keymap* keymap) {
@@ -264,6 +264,10 @@ KeymapWait keymap_wait(const Keymap* keymap) {
 
 uint32_t keymap_wait_ms(const Keymap* keymap) {
     return keymap_mode_wait_ms(keymap->mode);
+}
+
+const Layout* keymap_layout(const Keymap* keymap) {
+    return keymap->layout;
 }
 
 Mode keymap_mode(const Keymap* keymap) {

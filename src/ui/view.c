@@ -87,9 +87,7 @@ void view_draw(Canvas* canvas, const ViewState* state) {
     switch(state->mode) {
     case ModeMain:
         view_draw_title_row(
-            canvas,
-            view_links[state->link].mark,
-            state->sent == ActionNone ? "Connected" : "Sent:");
+            canvas, view_links[state->link].mark, state->sent == NULL ? "Connected" : "Sent:");
         view_main_draw(canvas, state);
         break;
     case ModeVoice:
