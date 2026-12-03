@@ -17,16 +17,20 @@ and holds each against its board outside the battery's box, x 99..124 of rows 1.
 
 ## 1. The halves
 
-- [ ] 1.1 Note `mise run test`'s `ok` lines, 134 expected, and what the two greps print, `src/ui/view_main.c:15` and `:9` expected. Give `view_main.c` its types, plates and components, per the design. Check: 134 `ok` lines; the two greps print nothing and `:1`, the delta's other three as their scenarios say; build, lint and clang-tidy exit 0.
+- [x] 1.1 Note `mise run test`'s `ok` lines, 134 expected, and what the two greps print, `src/ui/view_main.c:15` and `:9` expected. Give `view_main.c` its types, plates and components, per the design. Check: 134 `ok` lines; the two greps print nothing and `:1`, the delta's other three as their scenarios say; build, lint and clang-tidy exit 0.
+  Before: 134 `ok`, `:15`, `:9`; after: 134 `ok`, nothing, `:1`; `Named by the layout alone` `:7`, `app.c` two lines.
 
 ## 2. On the device
 
-- [ ] 2.1 Run `mise run launch`, then `walk.py walk`. Observe: a frame 0 cells from `D_Main`, and after Back's two taps one 0 cells from `D_main_battery`.
-- [ ] 2.2 With frames logged by `walk.py log flash up enter max esc`, the owner taps Up, taps OK, holds Down and holds Right. Observe: per press its `D_sent_*`, then the same with its flash gone, each 0 cells apart; no frame logged `UNKNOWN`; `D_main_battery` last.
+- [x] 2.1 Run `mise run launch`, then `walk.py walk`. Observe: a frame 0 cells from `D_Main`, and after Back's two taps one 0 cells from `D_main_battery`.
+  `launched` 0 cells from `D_Main`, `main-battery` 0 from `D_main_battery`.
+- [x] 2.2 With frames logged by `walk.py log flash up enter max esc`, the owner taps Up, taps OK, holds Down and holds Right. Observe: per press its `D_sent_*`, then the same with its flash gone, each 0 cells apart; no frame logged `UNKNOWN`; `D_main_battery` last.
+  Each board then its flash gone, 83, 383, 380 and 379 ms apart; three voice runs of OK's hold before them, each a known board.
 
 ## 3. Close
 
-- [ ] 3.1 Check: `mise run test`, build, lint, clang-tidy, docs-build, `mise exec -- prek run --all-files` and `mise exec -- openspec validate flash-from-the-layout --strict` exit 0; `git status --short` lists `src/ui/view_main.c` and this change's files alone; `wc -w` holds the budgets.
+- [x] 3.1 Check: `mise run test`, build, lint, clang-tidy, docs-build, `mise exec -- prek run --all-files` and `mise exec -- openspec validate flash-from-the-layout --strict` exit 0; `git status --short` lists `src/ui/view_main.c` and this change's files alone; `wc -w` holds the budgets.
+  All exit 0, 134 `ok`; `wc -w`: proposal 587, design 876, spec 456, tasks 484 with the notes.
 
 ## Workflow follow-up
 

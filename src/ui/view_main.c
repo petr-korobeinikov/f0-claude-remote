@@ -7,6 +7,59 @@
 
 static const uint8_t view_main_battery_cells = 20;
 static const uint8_t view_main_label_rows = 7;
+static const int32_t view_main_label_inset = 2;
+
+typedef struct {
+    int32_t x;
+    size_t width;
+    int32_t label_y;
+} ViewMainHalf;
+
+typedef struct {
+    KeymapKey key;
+    int32_t y;
+    ViewMainHalf halves[LayoutGestureMAX];
+} ViewMainPlate;
+
+static const ViewMainPlate view_main_up_plate = {
+    .key = KeymapKeyUp,
+    .y = 14,
+    .halves =
+        {
+            [LayoutGestureTap] = {.x = 56, .width = 11, .label_y = 15},
+            [LayoutGestureHold] = {.x = 4, .width = 51, .label_y = 15},
+        },
+};
+
+static const ViewMainPlate view_main_down_plate = {
+    .key = KeymapKeyDown,
+    .y = 52,
+    .halves =
+        {
+            [LayoutGestureTap] = {.x = 56, .width = 11, .label_y = 53},
+            [LayoutGestureHold] = {.x = 3, .width = 52, .label_y = 54},
+        },
+};
+
+static const ViewMainPlate view_main_left_plate = {
+    .key = KeymapKeyLeft,
+    .y = 33,
+    .halves =
+        {
+            [LayoutGestureTap] = {.x = 34, .width = 8, .label_y = 35},
+            [LayoutGestureHold] = {.x = 4, .width = 29, .label_y = 35},
+        },
+};
+
+static const ViewMainPlate view_main_right_plate = {
+    .key = KeymapKeyRight,
+    .y = 33,
+    .halves =
+        {
+            [LayoutGestureTap] = {.x = 81, .width = 8, .label_y = 35},
+            [LayoutGestureHold] = {.x = 90, .width = 19, .label_y = 35},
+        },
+};
 
 static void view_main_draw_legend(Canvas* canvas) {
     view_plate_draw_outline(canvas, 74, 0, 53);
@@ -78,96 +131,76 @@ static void view_main_draw_battery(Canvas* canvas, uint8_t charge, bool charging
     }
 }
 
-static void view_main_draw_ring(Canvas* canvas, const Layout* layout) {
+/* A plate stands three upright lines apart from its halves: the outline's sides, a column before
+ * the left half and one after the right, and the fill's edge between the halves. */
+static void view_main_draw_plate(
+    Canvas* canvas,
+    const ViewMainPlate* plate,
+    const Layout* layout,
+    const LayoutCell* flash) {
+    const ViewMainHalf* tap = &plate->halves[LayoutGestureTap];
+    const ViewMainHalf* hold = &plate->halves[LayoutGestureHold];
+    const ViewMainHalf* left = tap->x < hold->x ? tap : hold;
+    view_plate_draw_outline(canvas, left->x - 1, plate->y, tap->width + hold->width + 3);
+    view_plate_draw_fill(canvas, hold->x - 1, plate->y, hold->width + 2);
+    for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
+        const ViewMainHalf* half = &plate->halves[gesture];
+        const LayoutCell* cell = &layout->cells[plate->key][gesture];
+        Color color = gesture == LayoutGestureHold ? ColorWhite : ColorBlack;
+        view_main_draw_label(
+            canvas, half->x + view_main_label_inset, half->label_y, &cell->label, color);
+        if(cell == flash) {
+            canvas_set_color(canvas, ColorXOR);
+            view_plate_draw_fill(canvas, half->x, plate->y, half->width);
+            canvas_set_color(canvas, ColorBlack);
+        }
+    }
+}
+
+static void view_main_draw_ring(Canvas* canvas, const Layout* layout, const LayoutCell* flash) {
     /* Comes first: an icon paints its whole box, the clear cells too. */
     canvas_draw_icon(canvas, 38, 15, &I_recess);
-    view_plate_draw_outline(canvas, 3, 14, 65);
-    view_plate_draw_fill(canvas, 3, 14, 53);
-    view_main_draw_label(
-        canvas, 6, 15, &layout->cells[KeymapKeyUp][LayoutGestureHold].label, ColorWhite);
-    view_main_draw_label(
-        canvas, 58, 15, &layout->cells[KeymapKeyUp][LayoutGestureTap].label, ColorBlack);
-    view_plate_draw_outline(canvas, 2, 52, 66);
-    view_plate_draw_fill(canvas, 2, 52, 54);
-    view_main_draw_label(
-        canvas, 5, 54, &layout->cells[KeymapKeyDown][LayoutGestureHold].label, ColorWhite);
-    view_main_draw_label(
-        canvas, 58, 53, &layout->cells[KeymapKeyDown][LayoutGestureTap].label, ColorBlack);
+    view_main_draw_plate(canvas, &view_main_up_plate, layout, flash);
+    view_main_draw_plate(canvas, &view_main_down_plate, layout, flash);
 }
 
 /* The canvas fills no triangle, so both halves of the diagonal go row by row. */
-static void view_main_draw_ok_button(Canvas* canvas, const Layout* layout) {
-    canvas_draw_rframe(canvas, 46, 28, 30, 21, 2);
+static void view_main_draw_ok_half(Canvas* canvas, LayoutGesture gesture, Color color) {
+    canvas_set_color(canvas, color);
     for(int32_t y = 29; y <= 47; y++) {
-        canvas_draw_line(canvas, 47, y, 101 - y, y);
+        if(gesture == LayoutGestureHold) {
+            canvas_draw_line(canvas, 47, y, 101 - y, y);
+        } else {
+            canvas_draw_line(canvas, 102 - y, y, 74, y);
+        }
     }
+    canvas_set_color(canvas, ColorBlack);
+}
+
+static void
+    view_main_draw_ok_button(Canvas* canvas, const Layout* layout, const LayoutCell* flash) {
+    canvas_draw_rframe(canvas, 46, 28, 30, 21, 2);
+    view_main_draw_ok_half(canvas, LayoutGestureHold, ColorBlack);
     view_main_draw_label(
         canvas, 49, 30, &layout->cells[KeymapKeyOk][LayoutGestureHold].label, ColorWhite);
     view_main_draw_label(
         canvas, 64, 39, &layout->cells[KeymapKeyOk][LayoutGestureTap].label, ColorBlack);
+    for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
+        if(&layout->cells[KeymapKeyOk][gesture] == flash) {
+            view_main_draw_ok_half(canvas, gesture, ColorXOR);
+        }
+    }
 }
 
-static void view_main_draw_side_actions(Canvas* canvas, const Layout* layout) {
-    view_plate_draw_outline(canvas, 3, 33, 40);
-    view_plate_draw_fill(canvas, 3, 33, 31);
-    view_main_draw_label(
-        canvas, 6, 35, &layout->cells[KeymapKeyLeft][LayoutGestureHold].label, ColorWhite);
-    view_main_draw_label(
-        canvas, 36, 35, &layout->cells[KeymapKeyLeft][LayoutGestureTap].label, ColorBlack);
-    view_plate_draw_outline(canvas, 80, 33, 30);
-    view_plate_draw_fill(canvas, 89, 33, 21);
-    view_main_draw_label(
-        canvas, 83, 35, &layout->cells[KeymapKeyRight][LayoutGestureTap].label, ColorBlack);
-    view_main_draw_label(
-        canvas, 92, 35, &layout->cells[KeymapKeyRight][LayoutGestureHold].label, ColorWhite);
+static void
+    view_main_draw_side_actions(Canvas* canvas, const Layout* layout, const LayoutCell* flash) {
+    view_main_draw_plate(canvas, &view_main_left_plate, layout, flash);
+    view_main_draw_plate(canvas, &view_main_right_plate, layout, flash);
     view_plate_draw_outline(canvas, 78, 46, 45);
     view_plate_draw_fill(canvas, 78, 46, 33);
     view_plate_draw_white_icon(canvas, 81, 48, &I_back);
     view_plate_draw_white_str(canvas, 92, 55, "exit");
     canvas_draw_icon(canvas, 113, 48, &I_options);
-}
-
-static void view_main_draw_flash(Canvas* canvas, const LayoutCell* flash) {
-    canvas_set_color(canvas, ColorXOR);
-    switch(flash->action) {
-    case ActionArrowUp:
-        canvas_draw_box(canvas, 56, 15, 11, 9);
-        break;
-    case ActionArrowDown:
-        canvas_draw_box(canvas, 56, 53, 11, 9);
-        break;
-    case ActionArrowLeft:
-        canvas_draw_box(canvas, 34, 34, 8, 9);
-        break;
-    case ActionArrowRight:
-        canvas_draw_box(canvas, 81, 34, 8, 9);
-        break;
-    case ActionEnter:
-        for(int32_t y = 29; y <= 47; y++) {
-            canvas_draw_line(canvas, 102 - y, y, 74, y);
-        }
-        break;
-    case ActionEffortHigh:
-        canvas_draw_box(canvas, 4, 15, 51, 9);
-        break;
-    case ActionEffortMax:
-        canvas_draw_box(canvas, 3, 53, 52, 9);
-        break;
-    case ActionClear:
-        canvas_draw_box(canvas, 4, 34, 29, 9);
-        break;
-    case ActionEsc:
-        canvas_draw_box(canvas, 90, 34, 19, 9);
-        break;
-    case ActionNone:
-    case ActionVoiceStart:
-    case ActionVoiceStop:
-    case ActionExit:
-    case ActionGiveUp:
-    case ActionStartOver:
-        break;
-    }
-    canvas_set_color(canvas, ColorBlack);
 }
 
 void view_main_draw(Canvas* canvas, const ViewState* state) {
@@ -180,10 +213,7 @@ void view_main_draw(Canvas* canvas, const ViewState* state) {
     } else {
         view_main_draw_battery(canvas, state->charge, state->charging);
     }
-    view_main_draw_ring(canvas, state->layout);
-    view_main_draw_ok_button(canvas, state->layout);
-    view_main_draw_side_actions(canvas, state->layout);
-    if(state->flash != NULL) {
-        view_main_draw_flash(canvas, state->flash);
-    }
+    view_main_draw_ring(canvas, state->layout, state->flash);
+    view_main_draw_ok_button(canvas, state->layout, state->flash);
+    view_main_draw_side_actions(canvas, state->layout, state->flash);
 }

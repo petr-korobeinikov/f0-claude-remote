@@ -328,9 +328,10 @@ The built-in layout's suite SHALL pin every cell's label.
   Right's gives `Esc` with no mark, OK's gives voice's mark with no text,
   and Back gives no mark and no text
 
-### Requirement: The main screen draws the labels it is handed
+### Requirement: The main screen draws the cells it is handed
 The UI SHALL draw the ring's labels from the layout of the buttons it is handed, and `Sent:`'s from the cell that acted,
 naming no text of that layout's and each mark's picture once.
+It SHALL flash the half that cell's label stands in, reading no action and drawing no box of the flash's own.
 The keymap's suite SHALL pin that the keymap answers the layout it holds,
 and the platform SHALL hand the screen that layout and the cell the keymap answers.
 
@@ -343,9 +344,13 @@ and the platform SHALL hand the screen that layout and the cell the keymap answe
   then `git grep -c -E '&I_(up|down|left|right|enter|slash|microphone_9x13)' -- src/ui/view_main.c`
 - **THEN** the first prints nothing, and the second `src/ui/view_main.c:7`, a picture for each mark
 
-#### Scenario: An action read for the flash alone
+#### Scenario: No action read
 - **WHEN** `git grep -c 'Action' -- src/ui` runs
-- **THEN** it prints `src/ui/view_main.c:15` alone, the cases of the flash's switch
+- **THEN** it prints nothing
+
+#### Scenario: No box of the flash's own
+- **WHEN** `git grep -c 'canvas_draw_box' -- src/ui/view_main.c` runs
+- **THEN** it prints `src/ui/view_main.c:1`, the battery's bar
 
 #### Scenario: The platform hands them over
 - **WHEN** `git grep -n -E 'keymap_layout|screen_confirm' -- src/platform/app.c` runs
@@ -356,8 +361,9 @@ and the platform SHALL hand the screen that layout and the cell the keymap answe
 - **WHEN** the main screen is read off the device before a press, and after Back's two taps
 - **THEN** the frames equal `D_Main` and, the battery's box aside, `D_main_battery`
 
-#### Scenario: A label of each shape
+#### Scenario: A label and a flash of each shape
 - **WHEN** Up is tapped, OK tapped, Down held and Right held
 - **THEN** a frame equals `D_sent_up`, `D_sent_enter`, `D_sent_max` and `D_sent_esc`, the battery's box aside,
   each with its flash and then without:
-  a mark of 4 rows, one of 7, a mark with its text, and a text alone
+  a mark of 4 rows, one of 7, a mark with its text, and a text alone,
+  flashed in a plate's tap, in OK's, in a hold left of its tap and in one right of it
