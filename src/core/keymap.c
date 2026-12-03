@@ -11,6 +11,7 @@ struct Keymap {
     const Layout* layout;
     Mode mode;
     bool pressed[KeymapKeyMAX];
+    KeymapKey voice_key;
     Link link;
     bool legend;
     KeymapWait wait;
@@ -20,6 +21,8 @@ struct Keymap {
 };
 
 static const LayoutCell keymap_no_cell = {.action = ActionNone};
+
+static const KeymapKey keymap_no_voice_key = KeymapKeyMAX;
 
 static const Link keymap_other_links[LinkMAX] = {
     [LinkBluetooth] = LinkUsb,
@@ -108,6 +111,7 @@ Keymap* keymap_alloc(const Layout* layout) {
     keymap->layout = layout;
     keymap->mode = ModeNoLink;
     keymap_forget_presses(keymap);
+    keymap->voice_key = keymap_no_voice_key;
     keymap->link = LinkBluetooth;
     keymap->legend = true;
     keymap->wait = KeymapWaitStart;
@@ -126,7 +130,7 @@ void keymap_free(Keymap* keymap) {
 Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
     keymap_forget_answer(keymap);
 
-    bool ok_released = key == KeymapKeyOk && event == KeymapEventRelease;
+    bool voice_key_released = key == keymap->voice_key && event == KeymapEventRelease;
     bool gesture = event == KeymapEventShort || event == KeymapEventLong;
     bool leaving = key == KeymapKeyBack && event == KeymapEventLong;
     const LayoutCell* cell = keymap_layout_cell(keymap, key, event);
@@ -157,12 +161,13 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
             break;
         }
         if(cell->action == ActionVoiceStart) {
+            keymap->voice_key = key;
             keymap_set_mode(keymap, ModeVoice);
         }
         keymap->action_cell = cell;
         return cell->action;
     case ModeVoice:
-        if(!ok_released) {
+        if(!voice_key_released) {
             return ActionNone;
         }
         keymap_set_mode(keymap, ModeMain);
@@ -173,7 +178,7 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
         }
         break;
     case ModeVoiceCut:
-        if(ok_released) {
+        if(voice_key_released) {
             keymap_set_mode(keymap, ModeNoLink);
         }
         break;

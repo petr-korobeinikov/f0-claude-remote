@@ -38,6 +38,14 @@ static const Layout keymap_test_other_layout = {
         },
 };
 
+static const Layout keymap_test_voice_layout = {
+    .cells =
+        {
+            [KeymapKeyUp] = {[LayoutGestureHold] = {.action = ActionVoiceStart}},
+            [KeymapKeyDown] = {[LayoutGestureHold] = {.action = ActionVoiceStart}},
+        },
+};
+
 static Keymap* keymap_test_alloc(void) {
     return keymap_alloc(&keymap_test_layout);
 }
@@ -91,6 +99,12 @@ static Action keymap_test_hold(Keymap* keymap, KeymapKey key) {
 
 static Keymap* keymap_test_alloc_other_layout(void) {
     Keymap* keymap = keymap_alloc(&keymap_test_other_layout);
+    keymap_set_connected(keymap, true);
+    return keymap;
+}
+
+static Keymap* keymap_test_alloc_voice_layout(void) {
+    Keymap* keymap = keymap_alloc(&keymap_test_voice_layout);
     keymap_set_connected(keymap, true);
     return keymap;
 }
@@ -312,6 +326,20 @@ static void test_release_ok_stops_voice_once(void) {
     keymap_free(keymap);
 }
 
+static void test_voice_ends_on_its_buttons_release(void) {
+    KeymapKey keys[] = {KeymapKeyUp, KeymapKeyDown};
+    for(size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
+        Keymap* keymap = keymap_test_alloc_voice_layout();
+        keymap_handle(keymap, keys[i], KeymapEventPress);
+        assert(keymap_handle(keymap, keys[i], KeymapEventLong) == ActionVoiceStart);
+        assert(keymap_mode(keymap) == ModeVoice);
+        assert(keymap_handle(keymap, keys[i], KeymapEventRelease) == ActionVoiceStop);
+        assert(keymap_mode(keymap) == ModeMain);
+        assert(keymap_handle(keymap, keys[i], KeymapEventRelease) == ActionNone);
+        keymap_free(keymap);
+    }
+}
+
 static void test_tap_ok_leaves_voice_off(void) {
     Keymap* keymap = keymap_test_alloc_connected();
     keymap_handle(keymap, KeymapKeyOk, KeymapEventPress);
@@ -331,6 +359,26 @@ static void test_voice_ignores_every_other_event(void) {
             }
         }
     }
+    keymap_free(keymap);
+}
+
+static void test_voice_ignores_every_event_but_its_buttons_release(void) {
+    Keymap* keymap = keymap_test_alloc_voice_layout();
+    keymap_handle(keymap, KeymapKeyDown, KeymapEventPress);
+    keymap_handle(keymap, KeymapKeyDown, KeymapEventLong);
+    keymap_set_connected(keymap, false);
+    keymap_set_connected(keymap, true);
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventLong);
+    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
+        for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
+            if(key != KeymapKeyUp || event != KeymapEventRelease) {
+                assert(keymap_handle(keymap, key, event) == ActionNone);
+                assert(keymap_mode(keymap) == ModeVoice);
+            }
+        }
+    }
+    assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventRelease) == ActionVoiceStop);
     keymap_free(keymap);
 }
 
@@ -597,6 +645,26 @@ static void test_voice_cut_acts_only_on_held_back(void) {
             }
         }
     }
+    keymap_free(keymap);
+}
+
+static void test_voice_cut_ends_on_its_buttons_release(void) {
+    Keymap* keymap = keymap_test_alloc_voice_layout();
+    keymap_handle(keymap, KeymapKeyDown, KeymapEventPress);
+    keymap_handle(keymap, KeymapKeyDown, KeymapEventLong);
+    keymap_set_connected(keymap, false);
+    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
+        for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
+            if(key != KeymapKeyDown || event != KeymapEventRelease) {
+                Action expected = key == KeymapKeyBack && event == KeymapEventLong ? ActionExit :
+                                                                                     ActionNone;
+                assert(keymap_handle(keymap, key, event) == expected);
+                assert(keymap_mode(keymap) == ModeVoiceCut);
+            }
+        }
+    }
+    assert(keymap_handle(keymap, KeymapKeyDown, KeymapEventRelease) == ActionNone);
+    assert(keymap_mode(keymap) == ModeNoLink);
     keymap_free(keymap);
 }
 
@@ -1400,8 +1468,10 @@ int main(void) {
     test_run(test_release_without_voice_does_nothing);
     test_run(test_hold_ok_turns_voice_on);
     test_run(test_release_ok_stops_voice_once);
+    test_run(test_voice_ends_on_its_buttons_release);
     test_run(test_tap_ok_leaves_voice_off);
     test_run(test_voice_ignores_every_other_event);
+    test_run(test_voice_ignores_every_event_but_its_buttons_release);
     test_run(test_buttons_act_again_after_voice);
     test_run(test_fresh_keymap_has_no_link);
     test_run(test_fresh_keymap_is_on_bluetooth);
@@ -1426,6 +1496,7 @@ int main(void) {
     test_run(test_right_held_elsewhere_takes_no_usb);
     test_run(test_wait_goes_on_after_usb_is_taken);
     test_run(test_voice_cut_acts_only_on_held_back);
+    test_run(test_voice_cut_ends_on_its_buttons_release);
     test_run(test_release_ok_after_cut_stops_nothing);
     test_run(test_release_ok_after_link_returned_stops_nothing);
     test_run(test_hold_ok_after_cut_starts_voice_again);
