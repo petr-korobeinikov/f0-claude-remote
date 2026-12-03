@@ -40,7 +40,8 @@ const Layout layout_builtin = {
                     [LayoutGestureHold] =
                         {.action = ActionClear,
                          .keys = {{TransportKeyControlX, TransportKeyControlL}},
-                         .label = {LayoutMarkCommand, "clear"}},
+                         .label = {LayoutMarkCommand, "clear"},
+                         .clears = true},
                 },
             [KeymapKeyRight] =
                 {

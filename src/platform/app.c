@@ -41,14 +41,15 @@ static const DolphinDeed app_dolphin_deeds[DeedMAX] = {
 static void app_perform(App* app, Action action) {
     const LayoutCell* cell = keymap_action_cell(app->keymap);
     actions_perform(app->transport, action, &cell->keys);
-    Deed deed = deed_earned(action);
+    Deed deed = deed_earned(action, cell->clears);
     if(deed != DeedNone) {
         dolphin_deed(app_dolphin_deeds[deed]);
     }
     if(feedback_vibrates(action, keymap_option(app->keymap, OptionVibration))) {
         notification_message(app->notification, &sequence_single_vibro);
     }
-    screen_confirm(app->screen, cell, feedback_flash_ms(action), feedback_sent_ms(action));
+    screen_confirm(
+        app->screen, cell, feedback_flash_ms(action, &cell->keys), feedback_sent_ms(action));
     if(action == ActionExit) {
         furi_event_loop_stop(app->event_loop);
     }

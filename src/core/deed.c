@@ -1,12 +1,9 @@
 #include "deed.h"
 
-Deed deed_earned(Action action) {
+Deed deed_earned(Action action, bool clears) {
     switch(action) {
     case ActionVoiceStart:
         return DeedDictation;
-    case ActionClear:
-        return DeedClear;
-    case ActionNone:
     case ActionEnter:
     case ActionArrowUp:
     case ActionArrowDown:
@@ -15,6 +12,9 @@ Deed deed_earned(Action action) {
     case ActionEsc:
     case ActionEffortHigh:
     case ActionEffortMax:
+    case ActionClear:
+        return clears ? DeedClear : DeedNone;
+    case ActionNone:
     case ActionVoiceStop:
     case ActionExit:
     case ActionGiveUp:

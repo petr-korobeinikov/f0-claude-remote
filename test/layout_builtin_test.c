@@ -77,6 +77,16 @@ static void test_back_gets_nothing(void) {
     assert_label(KeymapKeyBack, LayoutGestureHold, LayoutMarkNone, NULL);
 }
 
+static void test_left_hold_alone_clears(void) {
+    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
+        for(LayoutGesture gesture = LayoutGestureTap; gesture < LayoutGestureMAX; gesture++) {
+            assert(
+                layout_builtin.cells[key][gesture].clears ==
+                (key == KeymapKeyLeft && gesture == LayoutGestureHold));
+        }
+    }
+}
+
 int main(void) {
     test_run(test_taps_are_the_arrows_and_enter);
     test_run(test_holds_are_the_commands_esc_and_voice);
@@ -85,5 +95,6 @@ int main(void) {
     test_run(test_taps_show_a_mark_alone);
     test_run(test_holds_show_their_labels);
     test_run(test_back_gets_nothing);
+    test_run(test_left_hold_alone_clears);
     return 0;
 }

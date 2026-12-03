@@ -1,6 +1,41 @@
 #include "feedback.h"
 #include "test.h"
 
+static const Action feedback_test_sent[] = {
+    ActionEnter,
+    ActionArrowUp,
+    ActionArrowDown,
+    ActionArrowLeft,
+    ActionArrowRight,
+    ActionEsc,
+    ActionEffortHigh,
+    ActionEffortMax,
+    ActionClear,
+};
+
+static const Action feedback_test_rest[] = {
+    ActionNone,
+    ActionVoiceStart,
+    ActionVoiceStop,
+    ActionExit,
+    ActionGiveUp,
+    ActionStartOver,
+};
+
+static const KeySequence feedback_test_arrows[] = {
+    {{TransportKeyArrowUp}},
+    {{TransportKeyArrowDown}},
+    {{TransportKeyArrowLeft}},
+    {{TransportKeyArrowRight}},
+};
+
+static const KeySequence feedback_test_others[] = {
+    {{TransportKeyEnter}},
+    {{TransportKeyEsc}},
+    {{TransportKeyControlX, TransportKeyControlL}},
+    {{TransportKeyArrowUp, TransportKeyArrowDown}},
+};
+
 static void test_sent_actions_vibrate(void) {
     assert(feedback_vibrates(ActionEnter, true));
     assert(feedback_vibrates(ActionArrowUp, true));
@@ -40,28 +75,28 @@ static void test_nothing_vibrates_with_vibration_off(void) {
     assert(!feedback_vibrates(ActionStartOver, false));
 }
 
-static void test_arrows_flash_for_100_ms(void) {
-    assert(feedback_flash_ms(ActionArrowUp) == 100);
-    assert(feedback_flash_ms(ActionArrowDown) == 100);
-    assert(feedback_flash_ms(ActionArrowLeft) == 100);
-    assert(feedback_flash_ms(ActionArrowRight) == 100);
+static void assert_sent_flash_ms(const KeySequence* sequence, uint32_t ms) {
+    for(size_t i = 0; i < sizeof(feedback_test_sent) / sizeof(feedback_test_sent[0]); i++) {
+        assert(feedback_flash_ms(feedback_test_sent[i], sequence) == ms);
+    }
 }
 
-static void test_enter_and_commands_flash_for_400_ms(void) {
-    assert(feedback_flash_ms(ActionEnter) == 400);
-    assert(feedback_flash_ms(ActionEsc) == 400);
-    assert(feedback_flash_ms(ActionEffortHigh) == 400);
-    assert(feedback_flash_ms(ActionEffortMax) == 400);
-    assert(feedback_flash_ms(ActionClear) == 400);
+static void test_an_arrow_alone_flashes_for_100_ms(void) {
+    for(size_t i = 0; i < sizeof(feedback_test_arrows) / sizeof(feedback_test_arrows[0]); i++) {
+        assert_sent_flash_ms(&feedback_test_arrows[i], 100);
+    }
+}
+
+static void test_other_keys_flash_for_400_ms(void) {
+    for(size_t i = 0; i < sizeof(feedback_test_others) / sizeof(feedback_test_others[0]); i++) {
+        assert_sent_flash_ms(&feedback_test_others[i], 400);
+    }
 }
 
 static void test_the_rest_do_not_flash(void) {
-    assert(feedback_flash_ms(ActionNone) == 0);
-    assert(feedback_flash_ms(ActionVoiceStart) == 0);
-    assert(feedback_flash_ms(ActionVoiceStop) == 0);
-    assert(feedback_flash_ms(ActionExit) == 0);
-    assert(feedback_flash_ms(ActionGiveUp) == 0);
-    assert(feedback_flash_ms(ActionStartOver) == 0);
+    for(size_t i = 0; i < sizeof(feedback_test_rest) / sizeof(feedback_test_rest[0]); i++) {
+        assert(feedback_flash_ms(feedback_test_rest[i], &feedback_test_arrows[0]) == 0);
+    }
 }
 
 static void test_what_flashes_stays_named_for_3_s(void) {
@@ -89,8 +124,8 @@ int main(void) {
     test_run(test_sent_actions_vibrate);
     test_run(test_the_rest_stay_silent);
     test_run(test_nothing_vibrates_with_vibration_off);
-    test_run(test_arrows_flash_for_100_ms);
-    test_run(test_enter_and_commands_flash_for_400_ms);
+    test_run(test_an_arrow_alone_flashes_for_100_ms);
+    test_run(test_other_keys_flash_for_400_ms);
     test_run(test_the_rest_do_not_flash);
     test_run(test_what_flashes_stays_named_for_3_s);
     test_run(test_the_rest_are_not_named);

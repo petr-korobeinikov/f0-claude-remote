@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdbool.h>
+
 #include "action.h"
 #include "key_sequence.h"
 #include "keymap_key.h"
@@ -30,6 +32,7 @@ typedef struct {
     Action action;
     KeySequence keys;
     LayoutLabel label;
+    bool clears;
 } LayoutCell;
 
 typedef struct {
