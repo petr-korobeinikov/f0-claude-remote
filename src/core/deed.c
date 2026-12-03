@@ -4,15 +4,7 @@ Deed deed_earned(Action action, bool clears) {
     switch(action) {
     case ActionVoiceStart:
         return DeedDictation;
-    case ActionEnter:
-    case ActionArrowUp:
-    case ActionArrowDown:
-    case ActionArrowLeft:
-    case ActionArrowRight:
-    case ActionEsc:
-    case ActionEffortHigh:
-    case ActionEffortMax:
-    case ActionClear:
+    case ActionSend:
         return clears ? DeedClear : DeedNone;
     case ActionNone:
     case ActionVoiceStop:

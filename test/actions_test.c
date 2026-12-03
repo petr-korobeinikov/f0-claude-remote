@@ -2,18 +2,6 @@
 #include "test.h"
 #include "transport_fake.h"
 
-static const Action actions_test_sent[] = {
-    ActionEnter,
-    ActionArrowUp,
-    ActionArrowDown,
-    ActionArrowLeft,
-    ActionArrowRight,
-    ActionEsc,
-    ActionEffortHigh,
-    ActionEffortMax,
-    ActionClear,
-};
-
 static const KeySequence actions_test_one_key = {{TransportKeyControlL}};
 
 static const KeySequence actions_test_two_keys = {{TransportKeyControlX, TransportKeyControlF}};
@@ -27,43 +15,37 @@ static void
     assert(event.pressed == pressed);
 }
 
-static void test_sent_actions_tap_one_key_handed(void) {
-    for(size_t i = 0; i < sizeof(actions_test_sent) / sizeof(actions_test_sent[0]); i++) {
-        Transport* transport = transport_fake_alloc();
+static void test_a_sent_action_taps_one_key_handed(void) {
+    Transport* transport = transport_fake_alloc();
 
-        actions_perform(transport, actions_test_sent[i], &actions_test_one_key);
+    actions_perform(transport, ActionSend, &actions_test_one_key);
 
-        assert(transport_fake_count(transport) == 2);
-        assert_event(transport, 0, TransportKeyControlL, true);
-        assert_event(transport, 1, TransportKeyControlL, false);
-        transport_fake_free(transport);
-    }
+    assert(transport_fake_count(transport) == 2);
+    assert_event(transport, 0, TransportKeyControlL, true);
+    assert_event(transport, 1, TransportKeyControlL, false);
+    transport_fake_free(transport);
 }
 
-static void test_sent_actions_tap_two_keys_in_order(void) {
-    for(size_t i = 0; i < sizeof(actions_test_sent) / sizeof(actions_test_sent[0]); i++) {
-        Transport* transport = transport_fake_alloc();
+static void test_a_sent_action_taps_two_keys_in_order(void) {
+    Transport* transport = transport_fake_alloc();
 
-        actions_perform(transport, actions_test_sent[i], &actions_test_two_keys);
+    actions_perform(transport, ActionSend, &actions_test_two_keys);
 
-        assert(transport_fake_count(transport) == 4);
-        assert_event(transport, 0, TransportKeyControlX, true);
-        assert_event(transport, 1, TransportKeyControlX, false);
-        assert_event(transport, 2, TransportKeyControlF, true);
-        assert_event(transport, 3, TransportKeyControlF, false);
-        transport_fake_free(transport);
-    }
+    assert(transport_fake_count(transport) == 4);
+    assert_event(transport, 0, TransportKeyControlX, true);
+    assert_event(transport, 1, TransportKeyControlX, false);
+    assert_event(transport, 2, TransportKeyControlF, true);
+    assert_event(transport, 3, TransportKeyControlF, false);
+    transport_fake_free(transport);
 }
 
-static void test_sent_actions_stop_at_no_key(void) {
-    for(size_t i = 0; i < sizeof(actions_test_sent) / sizeof(actions_test_sent[0]); i++) {
-        Transport* transport = transport_fake_alloc();
+static void test_a_sent_action_stops_at_no_key(void) {
+    Transport* transport = transport_fake_alloc();
 
-        actions_perform(transport, actions_test_sent[i], &actions_test_no_key_first);
+    actions_perform(transport, ActionSend, &actions_test_no_key_first);
 
-        assert(transport_fake_count(transport) == 0);
-        transport_fake_free(transport);
-    }
+    assert(transport_fake_count(transport) == 0);
+    transport_fake_free(transport);
 }
 
 static void test_voice_start_leaves_ctrl_q_down(void) {
@@ -119,9 +101,9 @@ static void test_start_over_offers_sending_nothing(void) {
 }
 
 int main(void) {
-    test_run(test_sent_actions_tap_one_key_handed);
-    test_run(test_sent_actions_tap_two_keys_in_order);
-    test_run(test_sent_actions_stop_at_no_key);
+    test_run(test_a_sent_action_taps_one_key_handed);
+    test_run(test_a_sent_action_taps_two_keys_in_order);
+    test_run(test_a_sent_action_stops_at_no_key);
     test_run(test_voice_start_leaves_ctrl_q_down);
     test_run(test_voice_stop_releases_ctrl_q);
     test_run(test_none_and_exit_send_nothing);

@@ -16,15 +16,7 @@ static void actions_tap(Transport* transport, const KeySequence* sequence) {
 
 void actions_perform(Transport* transport, Action action, const KeySequence* sequence) {
     switch(action) {
-    case ActionEnter:
-    case ActionArrowUp:
-    case ActionArrowDown:
-    case ActionArrowLeft:
-    case ActionArrowRight:
-    case ActionEsc:
-    case ActionEffortHigh:
-    case ActionEffortMax:
-    case ActionClear:
+    case ActionSend:
         actions_tap(transport, sequence);
         break;
     case ActionVoiceStart:

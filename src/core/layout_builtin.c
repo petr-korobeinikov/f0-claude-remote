@@ -12,33 +12,33 @@ const Layout layout_builtin = {
             [KeymapKeyUp] =
                 {
                     [LayoutGestureTap] =
-                        {.action = ActionArrowUp,
+                        {.action = ActionSend,
                          .keys = {{TransportKeyArrowUp}},
                          .label = {LayoutMarkArrowUp, NULL}},
                     [LayoutGestureHold] =
-                        {.action = ActionEffortHigh,
+                        {.action = ActionSend,
                          .keys = {{TransportKeyControlX, TransportKeyControlF}},
                          .label = {LayoutMarkCommand, "effort high"}},
                 },
             [KeymapKeyDown] =
                 {
                     [LayoutGestureTap] =
-                        {.action = ActionArrowDown,
+                        {.action = ActionSend,
                          .keys = {{TransportKeyArrowDown}},
                          .label = {LayoutMarkArrowDown, NULL}},
                     [LayoutGestureHold] =
-                        {.action = ActionEffortMax,
+                        {.action = ActionSend,
                          .keys = {{TransportKeyControlX, TransportKeyControlX}},
                          .label = {LayoutMarkCommand, "effort max"}},
                 },
             [KeymapKeyLeft] =
                 {
                     [LayoutGestureTap] =
-                        {.action = ActionArrowLeft,
+                        {.action = ActionSend,
                          .keys = {{TransportKeyArrowLeft}},
                          .label = {LayoutMarkArrowLeft, NULL}},
                     [LayoutGestureHold] =
-                        {.action = ActionClear,
+                        {.action = ActionSend,
                          .keys = {{TransportKeyControlX, TransportKeyControlL}},
                          .label = {LayoutMarkCommand, "clear"},
                          .clears = true},
@@ -46,18 +46,18 @@ const Layout layout_builtin = {
             [KeymapKeyRight] =
                 {
                     [LayoutGestureTap] =
-                        {.action = ActionArrowRight,
+                        {.action = ActionSend,
                          .keys = {{TransportKeyArrowRight}},
                          .label = {LayoutMarkArrowRight, NULL}},
                     [LayoutGestureHold] =
-                        {.action = ActionEsc,
+                        {.action = ActionSend,
                          .keys = {{TransportKeyEsc}},
                          .label = {LayoutMarkNone, "Esc"}},
                 },
             [KeymapKeyOk] =
                 {
                     [LayoutGestureTap] =
-                        {.action = ActionEnter,
+                        {.action = ActionSend,
                          .keys = {{TransportKeyEnter}},
                          .label = {LayoutMarkEnter, NULL}},
                     [LayoutGestureHold] =

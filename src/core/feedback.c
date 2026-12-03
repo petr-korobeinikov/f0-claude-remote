@@ -2,15 +2,7 @@
 
 bool feedback_vibrates(Action action, bool vibration) {
     switch(action) {
-    case ActionEnter:
-    case ActionArrowUp:
-    case ActionArrowDown:
-    case ActionArrowLeft:
-    case ActionArrowRight:
-    case ActionEsc:
-    case ActionEffortHigh:
-    case ActionEffortMax:
-    case ActionClear:
+    case ActionSend:
     case ActionVoiceStart:
         return vibration;
     case ActionNone:
@@ -26,15 +18,7 @@ bool feedback_vibrates(Action action, bool vibration) {
 /* The label names what flashed, so one list holds both. */
 static bool feedback_flashes(Action action) {
     switch(action) {
-    case ActionEnter:
-    case ActionArrowUp:
-    case ActionArrowDown:
-    case ActionArrowLeft:
-    case ActionArrowRight:
-    case ActionEsc:
-    case ActionEffortHigh:
-    case ActionEffortMax:
-    case ActionClear:
+    case ActionSend:
         return true;
     case ActionNone:
     case ActionVoiceStart:

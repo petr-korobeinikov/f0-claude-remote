@@ -5,19 +5,19 @@ static const Layout keymap_test_layout = {
     .cells =
         {
             [KeymapKeyUp] =
-                {[LayoutGestureTap] = {.action = ActionArrowUp},
-                 [LayoutGestureHold] = {.action = ActionEffortHigh}},
+                {[LayoutGestureTap] = {.action = ActionSend},
+                 [LayoutGestureHold] = {.action = ActionSend}},
             [KeymapKeyDown] =
-                {[LayoutGestureTap] = {.action = ActionArrowDown},
-                 [LayoutGestureHold] = {.action = ActionEffortMax}},
+                {[LayoutGestureTap] = {.action = ActionSend},
+                 [LayoutGestureHold] = {.action = ActionSend}},
             [KeymapKeyLeft] =
-                {[LayoutGestureTap] = {.action = ActionArrowLeft},
-                 [LayoutGestureHold] = {.action = ActionClear}},
+                {[LayoutGestureTap] = {.action = ActionSend},
+                 [LayoutGestureHold] = {.action = ActionSend}},
             [KeymapKeyRight] =
-                {[LayoutGestureTap] = {.action = ActionArrowRight},
-                 [LayoutGestureHold] = {.action = ActionEsc}},
+                {[LayoutGestureTap] = {.action = ActionSend},
+                 [LayoutGestureHold] = {.action = ActionSend}},
             [KeymapKeyOk] =
-                {[LayoutGestureTap] = {.action = ActionEnter},
+                {[LayoutGestureTap] = {.action = ActionSend},
                  [LayoutGestureHold] = {.action = ActionVoiceStart}},
         },
 };
@@ -26,14 +26,14 @@ static const Layout keymap_test_other_layout = {
     .cells =
         {
             [KeymapKeyUp] =
-                {[LayoutGestureTap] = {.action = ActionEsc, .keys = {{TransportKeyControlL}}},
+                {[LayoutGestureTap] = {.action = ActionSend, .keys = {{TransportKeyControlL}}},
                  [LayoutGestureHold] =
-                     {.action = ActionEnter,
+                     {.action = ActionSend,
                       .keys = {{TransportKeyArrowDown, TransportKeyControlF}}}},
             [KeymapKeyBack] =
-                {[LayoutGestureTap] = {.action = ActionEnter, .keys = {{TransportKeyEnter}}},
+                {[LayoutGestureTap] = {.action = ActionSend, .keys = {{TransportKeyEnter}}},
                  [LayoutGestureHold] =
-                     {.action = ActionClear,
+                     {.action = ActionSend,
                       .keys = {{TransportKeyControlX, TransportKeyControlL}}}},
         },
 };
@@ -118,11 +118,11 @@ static Action keymap_test_fresh(KeymapKey key, KeymapEvent event) {
 }
 
 static void test_tap_acts(void) {
-    assert(keymap_test_fresh(KeymapKeyUp, KeymapEventShort) == ActionArrowUp);
-    assert(keymap_test_fresh(KeymapKeyDown, KeymapEventShort) == ActionArrowDown);
-    assert(keymap_test_fresh(KeymapKeyLeft, KeymapEventShort) == ActionArrowLeft);
-    assert(keymap_test_fresh(KeymapKeyRight, KeymapEventShort) == ActionArrowRight);
-    assert(keymap_test_fresh(KeymapKeyOk, KeymapEventShort) == ActionEnter);
+    assert(keymap_test_fresh(KeymapKeyUp, KeymapEventShort) == ActionSend);
+    assert(keymap_test_fresh(KeymapKeyDown, KeymapEventShort) == ActionSend);
+    assert(keymap_test_fresh(KeymapKeyLeft, KeymapEventShort) == ActionSend);
+    assert(keymap_test_fresh(KeymapKeyRight, KeymapEventShort) == ActionSend);
+    assert(keymap_test_fresh(KeymapKeyOk, KeymapEventShort) == ActionSend);
 }
 
 static void test_tap_on_back_opens_the_options(void) {
@@ -136,18 +136,18 @@ static void test_tap_on_back_opens_the_options(void) {
 }
 
 static void test_hold_acts(void) {
-    assert(keymap_test_fresh(KeymapKeyUp, KeymapEventLong) == ActionEffortHigh);
-    assert(keymap_test_fresh(KeymapKeyDown, KeymapEventLong) == ActionEffortMax);
-    assert(keymap_test_fresh(KeymapKeyLeft, KeymapEventLong) == ActionClear);
-    assert(keymap_test_fresh(KeymapKeyRight, KeymapEventLong) == ActionEsc);
+    assert(keymap_test_fresh(KeymapKeyUp, KeymapEventLong) == ActionSend);
+    assert(keymap_test_fresh(KeymapKeyDown, KeymapEventLong) == ActionSend);
+    assert(keymap_test_fresh(KeymapKeyLeft, KeymapEventLong) == ActionSend);
+    assert(keymap_test_fresh(KeymapKeyRight, KeymapEventLong) == ActionSend);
     assert(keymap_test_fresh(KeymapKeyOk, KeymapEventLong) == ActionVoiceStart);
     assert(keymap_test_fresh(KeymapKeyBack, KeymapEventLong) == ActionExit);
 }
 
 static void test_tap_and_hold_answer_the_layout_handed(void) {
     Keymap* keymap = keymap_test_alloc_other_layout();
-    assert(keymap_test_tap(keymap, KeymapKeyUp) == ActionEsc);
-    assert(keymap_test_hold(keymap, KeymapKeyUp) == ActionEnter);
+    assert(keymap_test_tap(keymap, KeymapKeyUp) == ActionSend);
+    assert(keymap_test_hold(keymap, KeymapKeyUp) == ActionSend);
     keymap_free(keymap);
 }
 
@@ -180,6 +180,18 @@ static void test_layout_is_the_one_handed(void) {
 }
 
 static void test_tap_and_hold_answer_their_own_cell(void) {
+    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyBack; key++) {
+        Keymap* keymap = keymap_test_alloc_connected();
+        keymap_handle(keymap, key, KeymapEventPress);
+        keymap_handle(keymap, key, KeymapEventShort);
+        assert(keymap_action_cell(keymap) == &keymap_test_layout.cells[key][LayoutGestureTap]);
+        keymap_handle(keymap, key, KeymapEventRelease);
+        keymap_handle(keymap, key, KeymapEventPress);
+        keymap_handle(keymap, key, KeymapEventLong);
+        assert(keymap_action_cell(keymap) == &keymap_test_layout.cells[key][LayoutGestureHold]);
+        keymap_free(keymap);
+    }
+
     Keymap* keymap = keymap_test_alloc_other_layout();
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventShort);
@@ -208,11 +220,11 @@ static void assert_no_keys(const Keymap* keymap) {
 static void test_tap_and_hold_answer_their_cells_keys(void) {
     Keymap* keymap = keymap_test_alloc_other_layout();
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
-    assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventShort) == ActionEsc);
+    assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventShort) == ActionSend);
     assert_keys(keymap, TransportKeyControlL, TransportKeyNone);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventRelease);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
-    assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventLong) == ActionEnter);
+    assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventLong) == ActionSend);
     assert_keys(keymap, TransportKeyArrowDown, TransportKeyControlF);
     keymap_free(keymap);
 }
@@ -484,7 +496,7 @@ static void test_right_held_elsewhere_on_usb_keeps_usb(void) {
     Keymap* main_screen = keymap_test_alloc_on_usb();
     keymap_set_connected(main_screen, true);
     keymap_handle(main_screen, KeymapKeyRight, KeymapEventPress);
-    assert(keymap_handle(main_screen, KeymapKeyRight, KeymapEventLong) == ActionEsc);
+    assert(keymap_handle(main_screen, KeymapKeyRight, KeymapEventLong) == ActionSend);
     assert(keymap_link(main_screen) == LinkUsb);
     keymap_free(main_screen);
 
@@ -619,7 +631,7 @@ static void test_buttons_act_after_link_returns(void) {
     keymap_handle(keymap, KeymapKeyUp, KeymapEventShort);
     keymap_set_connected(keymap, true);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
-    assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventShort) == ActionArrowUp);
+    assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventShort) == ActionSend);
     keymap_free(keymap);
 }
 
@@ -1183,7 +1195,7 @@ static void test_every_option_outlasts_the_options(void) {
     keymap_test_tap(keymap, KeymapKeyRight);
     keymap_test_tap(keymap, KeymapKeyBack);
     assert(keymap_mode(keymap) == ModeMain);
-    assert(keymap_test_tap(keymap, KeymapKeyUp) == ActionArrowUp);
+    assert(keymap_test_tap(keymap, KeymapKeyUp) == ActionSend);
     keymap_set_connected(keymap, false);
     keymap_time_out(keymap);
     assert(keymap_mode(keymap) == ModeStopped);
@@ -1203,7 +1215,7 @@ static void test_cursor_outlasts_the_options(void) {
     keymap_test_tap(keymap, KeymapKeyBack);
     assert(keymap_mode(keymap) == ModeMain);
     assert(keymap_cursor(keymap) == OptionBacklight);
-    assert(keymap_test_tap(keymap, KeymapKeyDown) == ActionArrowDown);
+    assert(keymap_test_tap(keymap, KeymapKeyDown) == ActionSend);
     assert(keymap_cursor(keymap) == OptionBacklight);
     keymap_set_connected(keymap, false);
     assert(keymap_cursor(keymap) == OptionBacklight);

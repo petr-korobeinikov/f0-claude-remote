@@ -1,18 +1,6 @@
 #include "deed.h"
 #include "test.h"
 
-static const Action deed_test_sent[] = {
-    ActionEnter,
-    ActionArrowUp,
-    ActionArrowDown,
-    ActionArrowLeft,
-    ActionArrowRight,
-    ActionEsc,
-    ActionEffortHigh,
-    ActionEffortMax,
-    ActionClear,
-};
-
 static const Action deed_test_rest[] = {
     ActionNone,
     ActionVoiceStop,
@@ -27,15 +15,11 @@ static void test_voice_start_earns_a_dictation(void) {
 }
 
 static void test_a_sent_action_that_clears_earns_a_clear(void) {
-    for(size_t i = 0; i < sizeof(deed_test_sent) / sizeof(deed_test_sent[0]); i++) {
-        assert(deed_earned(deed_test_sent[i], true) == DeedClear);
-    }
+    assert(deed_earned(ActionSend, true) == DeedClear);
 }
 
 static void test_a_sent_action_that_does_not_clear_earns_nothing(void) {
-    for(size_t i = 0; i < sizeof(deed_test_sent) / sizeof(deed_test_sent[0]); i++) {
-        assert(deed_earned(deed_test_sent[i], false) == DeedNone);
-    }
+    assert(deed_earned(ActionSend, false) == DeedNone);
 }
 
 static void test_the_rest_earn_nothing(void) {
