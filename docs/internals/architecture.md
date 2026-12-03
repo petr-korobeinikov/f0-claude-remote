@@ -42,6 +42,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/ui/view_main.h`, `src/ui/view_main.c` | Draws what only the main board shows |
 | `src/ui/view_options.h`, `src/ui/view_options.c` | Draws the options board's controls |
 | `src/ui/view_plate.h`, `src/ui/view_plate.c` | Draws the parts of a plate |
+| `src/ui/view_line.h`, `src/ui/view_line.c` | Places a picture or a text on a line of the small font |
 | `src/platform/main.c` | Hands the firmware's entry point to `app` |
 | `src/platform/app.h`, `src/platform/app.c` | Runs the application's event loop |
 | `src/platform/backlight.h`, `src/platform/backlight.c` | Gives the display the light asked for |
@@ -64,7 +65,8 @@ and the platform supplies it, as `transport_hid.c` does.
 6. `transport_hid.c`: turns each key into its code, for the link in use.
 7. `transport_bluetooth.c` or `transport_usb.c`: puts the code into the link's report.
 
-Before step 5, `app.c` writes the layout, the mode, the link, the legend, each option and the cursor `keymap.c` holds
+Before step 5, `app.c` writes the layout, the mode, the button whose hold started voice,
+the link, the legend, each option and the cursor `keymap.c` holds
 into the `ViewState` `screen.c` shows and sets it whole,
 hands `options_file.c` each option, which writes the options to the SD card unless it is the one held,
 then `transport_hid.c` that link, which switches to it unless it is the one in use.

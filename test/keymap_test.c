@@ -340,6 +340,29 @@ static void test_voice_ends_on_its_buttons_release(void) {
     }
 }
 
+static void test_voice_key_answers_its_button(void) {
+    KeymapKey keys[] = {KeymapKeyUp, KeymapKeyDown};
+    for(size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
+        Keymap* keymap = keymap_test_alloc_voice_layout();
+        keymap_handle(keymap, keys[i], KeymapEventPress);
+        keymap_handle(keymap, keys[i], KeymapEventLong);
+        assert(keymap_mode(keymap) == ModeVoice);
+        assert(keymap_voice_key(keymap) == keys[i]);
+        keymap_set_connected(keymap, false);
+        assert(keymap_mode(keymap) == ModeVoiceCut);
+        assert(keymap_voice_key(keymap) == keys[i]);
+        keymap_free(keymap);
+    }
+
+    Keymap* keymap = keymap_test_alloc_voice();
+    assert(keymap_mode(keymap) == ModeVoice);
+    assert(keymap_voice_key(keymap) == KeymapKeyOk);
+    keymap_set_connected(keymap, false);
+    assert(keymap_mode(keymap) == ModeVoiceCut);
+    assert(keymap_voice_key(keymap) == KeymapKeyOk);
+    keymap_free(keymap);
+}
+
 static void test_tap_ok_leaves_voice_off(void) {
     Keymap* keymap = keymap_test_alloc_connected();
     keymap_handle(keymap, KeymapKeyOk, KeymapEventPress);
@@ -1469,6 +1492,7 @@ int main(void) {
     test_run(test_hold_ok_turns_voice_on);
     test_run(test_release_ok_stops_voice_once);
     test_run(test_voice_ends_on_its_buttons_release);
+    test_run(test_voice_key_answers_its_button);
     test_run(test_tap_ok_leaves_voice_off);
     test_run(test_voice_ignores_every_other_event);
     test_run(test_voice_ignores_every_event_but_its_buttons_release);

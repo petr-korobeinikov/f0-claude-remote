@@ -279,6 +279,10 @@ Mode keymap_mode(const Keymap* keymap) {
     return keymap->mode;
 }
 
+KeymapKey keymap_voice_key(const Keymap* keymap) {
+    return keymap->voice_key;
+}
+
 Link keymap_link(const Keymap* keymap) {
     return keymap->link;
 }

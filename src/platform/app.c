@@ -72,6 +72,7 @@ static void app_follow_wait(App* app) {
 static void app_follow_keymap(App* app, ViewState* state) {
     state->layout = keymap_layout(app->keymap);
     state->mode = keymap_mode(app->keymap);
+    state->voice_key = keymap_voice_key(app->keymap);
     state->link = keymap_link(app->keymap);
     state->legend = keymap_legend(app->keymap);
     for(Option option = OptionVibration; option < OptionMAX; option++) {

@@ -3,10 +3,10 @@
 #include <f0_claude_remote_icons.h>
 
 #include "../core/charge.h"
+#include "view_line.h"
 #include "view_plate.h"
 
 static const uint8_t view_main_battery_cells = 20;
-static const uint8_t view_main_label_rows = 7;
 static const int32_t view_main_label_inset = 2;
 
 typedef struct {
@@ -90,8 +90,6 @@ static const Icon* view_main_mark_icon(LayoutMark mark) {
     return NULL;
 }
 
-/* A text's baseline lies a label's rows below its point, and a shorter picture sits on those rows
- * with its spare row above, as the boards place the arrows. */
 static void view_main_draw_label(
     Canvas* canvas,
     int32_t x,
@@ -102,13 +100,11 @@ static void view_main_draw_label(
     const Icon* icon = view_main_mark_icon(label->mark);
     int32_t text_x = x;
     if(icon != NULL) {
-        uint8_t height = icon_get_height(icon);
-        int32_t drop = height < view_main_label_rows ? (view_main_label_rows - height + 1) / 2 : 0;
-        canvas_draw_icon(canvas, x, y + drop, icon);
+        view_line_draw_mark(canvas, x, y, icon);
         text_x = x + icon_get_width(icon) + 1;
     }
     if(label->text != NULL) {
-        canvas_draw_str(canvas, text_x, y + view_main_label_rows, label->text);
+        view_line_draw_str(canvas, text_x, y, label->text);
     }
     canvas_set_color(canvas, ColorBlack);
 }

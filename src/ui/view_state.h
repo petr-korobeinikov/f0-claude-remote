@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "../core/keymap_key.h"
 #include "../core/layout.h"
 #include "../core/link.h"
 #include "../core/mode.h"
@@ -10,6 +11,7 @@
 
 typedef struct {
     Mode mode;
+    KeymapKey voice_key;
     Link link;
     bool legend;
     uint8_t charge;

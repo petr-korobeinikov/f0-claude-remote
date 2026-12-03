@@ -49,6 +49,8 @@ const Layout* keymap_layout(const Keymap* keymap);
 
 Mode keymap_mode(const Keymap* keymap);
 
+KeymapKey keymap_voice_key(const Keymap* keymap);
+
 Link keymap_link(const Keymap* keymap);
 
 bool keymap_legend(const Keymap* keymap);
