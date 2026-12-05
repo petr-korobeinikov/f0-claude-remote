@@ -16,6 +16,15 @@ context: |
   it as a decision and ask, or say plainly that the change cannot be
   specified until that decision is made.
 
+  Memory is not a source. A question of how a tool, a library or a platform
+  behaves is settled by its official documentation, cited by link. A question
+  of pattern or practice is settled by a practice an authority confirms - the
+  vendor's guide, the maintainers, an expert recognized in the field - cited
+  by link; anyone else's opinion is not evidence. A neighbor project's code is
+  not an authority either: its choice is checked against the same sources
+  before it is reused. Where none of them settles the question, say so and
+  ask.
+
   ## Scope
 
   A change fits in one head and is checked in one sitting. Content that will
@@ -55,12 +64,25 @@ context: |
   `mise.lock` is written only by mise - never deleted, never recreated by
   hand.
 
+  ## Tooling
+
+  The project is worked on in CLion, and the agent works through CLion's MCP
+  server. If that server is off, the agent proposes turning it on; if
+  `.mcp.json` has no entry for it, the agent proposes adding one. Once it is
+  reachable, the agent uses it wherever the IDE knows more than the text: a
+  rename goes through its refactoring, a symbol is found by its index, a
+  file's problems come from its inspections, and a build or a run
+  configuration is run through it.
+
   ## Engineering
 
   Canonical TDD, and it binds the business logic: write the failing test,
   watch it fail for the right reason, write the minimum code that passes,
   then refactor with the suite green. A task is never marked complete while
-  a test is failing or skipped; report the failure instead.
+  a test is failing or skipped; report the failure instead. A test never
+  swaps the value it expects for the value it checks: an `assert` puts the
+  value it checks on the left and the value it expects on the right
+  (`assert(counter_count(counter) == 3)`).
 
   The code is idiomatic C at the level of nginx as Igor Sysoev wrote it:
   strict, tidy and uniform, read left to right and top to bottom. The style
@@ -186,6 +208,7 @@ rules:
     - "A screen is assembled from UI components that each do one thing and are named for it; a screen written as a single component keeps its seams inside it."
     - "State how each component is tested and name the seam that makes it possible; a design with no test seam is not done."
     - "Name each file's one task in a sentence with no \"and\"; needing one means the design holds two files."
+    - "Check each new file's, type's and function's name against the naming rules under Engineering before it enters the design - a file's name prefixes its content (`keymap.h` holds `Keymap` and `keymap_*`), an implementation puts what it rests on after its header's name (`transport_bluetooth.c`), a test's double puts `fake` there; a name recorded among the owner's decisions is checked all the same."
     - "Record a decision only where there was a real alternative; a design with none says so in one line instead of filling its sections."
     - "A risk is one line: the risk, an arrow, the mitigation."
   tasks:
