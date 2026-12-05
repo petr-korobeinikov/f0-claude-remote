@@ -3,9 +3,20 @@
 #include "layout_builtin.h"
 #include "test.h"
 
-static void
-    assert_keys(KeymapKey key, LayoutGesture gesture, TransportKey first, TransportKey second) {
+static void assert_no_keys(KeymapKey key, LayoutGesture gesture) {
+    assert(layout_builtin.cells[key][gesture].keys.count == 0);
+}
+
+static void assert_one_key(KeymapKey key, LayoutGesture gesture, TransportKey first) {
     const KeySequence* sequence = &layout_builtin.cells[key][gesture].keys;
+    assert(sequence->count == 1);
+    assert(sequence->keys[0] == first);
+}
+
+static void
+    assert_two_keys(KeymapKey key, LayoutGesture gesture, TransportKey first, TransportKey second) {
+    const KeySequence* sequence = &layout_builtin.cells[key][gesture].keys;
+    assert(sequence->count == 2);
     assert(sequence->keys[0] == first);
     assert(sequence->keys[1] == second);
 }
@@ -37,19 +48,19 @@ static void test_holds_are_sent_actions_and_voice(void) {
 }
 
 static void test_taps_send_one_key(void) {
-    assert_keys(KeymapKeyUp, LayoutGestureTap, TransportKeyArrowUp, TransportKeyNone);
-    assert_keys(KeymapKeyDown, LayoutGestureTap, TransportKeyArrowDown, TransportKeyNone);
-    assert_keys(KeymapKeyLeft, LayoutGestureTap, TransportKeyArrowLeft, TransportKeyNone);
-    assert_keys(KeymapKeyRight, LayoutGestureTap, TransportKeyArrowRight, TransportKeyNone);
-    assert_keys(KeymapKeyOk, LayoutGestureTap, TransportKeyEnter, TransportKeyNone);
+    assert_one_key(KeymapKeyUp, LayoutGestureTap, TransportKeyArrowUp);
+    assert_one_key(KeymapKeyDown, LayoutGestureTap, TransportKeyArrowDown);
+    assert_one_key(KeymapKeyLeft, LayoutGestureTap, TransportKeyArrowLeft);
+    assert_one_key(KeymapKeyRight, LayoutGestureTap, TransportKeyArrowRight);
+    assert_one_key(KeymapKeyOk, LayoutGestureTap, TransportKeyEnter);
 }
 
 static void test_holds_send_their_keys(void) {
-    assert_keys(KeymapKeyUp, LayoutGestureHold, TransportKeyControlX, TransportKeyControlF);
-    assert_keys(KeymapKeyDown, LayoutGestureHold, TransportKeyControlX, TransportKeyControlX);
-    assert_keys(KeymapKeyLeft, LayoutGestureHold, TransportKeyControlX, TransportKeyControlL);
-    assert_keys(KeymapKeyRight, LayoutGestureHold, TransportKeyEsc, TransportKeyNone);
-    assert_keys(KeymapKeyOk, LayoutGestureHold, TransportKeyNone, TransportKeyNone);
+    assert_two_keys(KeymapKeyUp, LayoutGestureHold, TransportKeyControlX, TransportKeyControlF);
+    assert_two_keys(KeymapKeyDown, LayoutGestureHold, TransportKeyControlX, TransportKeyControlX);
+    assert_two_keys(KeymapKeyLeft, LayoutGestureHold, TransportKeyControlX, TransportKeyControlL);
+    assert_one_key(KeymapKeyRight, LayoutGestureHold, TransportKeyEsc);
+    assert_no_keys(KeymapKeyOk, LayoutGestureHold);
 }
 
 static void test_taps_show_a_mark_alone(void) {
@@ -71,8 +82,8 @@ static void test_holds_show_their_labels(void) {
 static void test_back_gets_nothing(void) {
     assert(layout_builtin.cells[KeymapKeyBack][LayoutGestureTap].action == ActionNone);
     assert(layout_builtin.cells[KeymapKeyBack][LayoutGestureHold].action == ActionNone);
-    assert_keys(KeymapKeyBack, LayoutGestureTap, TransportKeyNone, TransportKeyNone);
-    assert_keys(KeymapKeyBack, LayoutGestureHold, TransportKeyNone, TransportKeyNone);
+    assert_no_keys(KeymapKeyBack, LayoutGestureTap);
+    assert_no_keys(KeymapKeyBack, LayoutGestureHold);
     assert_label(KeymapKeyBack, LayoutGestureTap, LayoutMarkNone, NULL);
     assert_label(KeymapKeyBack, LayoutGestureHold, LayoutMarkNone, NULL);
 }

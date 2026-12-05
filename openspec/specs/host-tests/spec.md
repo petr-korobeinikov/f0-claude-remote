@@ -249,9 +249,9 @@ and the platform SHALL hand the keymap the built-in layout.
 - **THEN** it prints two lines of `app.c`: the include, and the one that opens the keymap
 
 ### Requirement: The keys a tap or a hold sends come from the layout
-Which keys a tap or a hold sends SHALL be data, voice's key aside: its layout's cell holds them beside the action.
+Which keys a tap or a hold sends SHALL be data, voice's key aside: its layout's cell holds them beside the action, however many.
 The built-in layout's suite SHALL pin every cell's keys,
-and the keymap's suite that the keymap answers, with an action, the cell that gave it, and with it that cell's keys and no others.
+and the keymap's suite that the keymap answers, with an action, the cell that gave it, with that cell's keys and no others.
 The actions' suite SHALL pin that the core sends the keys it is handed, naming none of its own but voice's,
 and the platform SHALL hand the core the keys of the cell the keymap answers.
 
@@ -262,7 +262,7 @@ and the platform SHALL hand the core the keys of the cell the keymap answers.
   and OK's hold and Back give no key
 
 #### Scenario: Answered with the action
-- **WHEN** a keymap opens with a layout unlike the built-in one, whose cells hold one key or two,
+- **WHEN** a keymap opens with a layout unlike the built-in one, whose cells hold one key, two or three,
   and a button is tapped and held on the main screen
 - **THEN** with each action the core answers that layout's own cell of the tap or the hold, its keys in their order
 
@@ -274,9 +274,9 @@ and the platform SHALL hand the core the keys of the cell the keymap answers.
 
 #### Scenario: Sent as handed
 - **WHEN** the core performs the action that sends its cell's keys,
-  handed a sequence of one key, of two, or one that opens with no key
-- **THEN** it presses and releases each key in order, each released before the next is pressed,
-  and sends nothing for the last
+  handed a sequence of no key, of one, of two or of three
+- **THEN** it sends nothing for the first,
+  and for each of the others presses and releases each key in order, each released before the next is pressed
 
 #### Scenario: Not sent by the rest
 - **WHEN** the core performs any other action, handed two keys

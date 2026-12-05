@@ -8,7 +8,7 @@
 static const TransportKey actions_voice_key = TransportKeyControlQ;
 
 static void actions_tap(Transport* transport, const KeySequence* sequence) {
-    for(size_t i = 0; i < KEY_SEQUENCE_KEYS && sequence->keys[i] != TransportKeyNone; i++) {
+    for(size_t i = 0; i < sequence->count; i++) {
         transport_press(transport, sequence->keys[i]);
         transport_release(transport, sequence->keys[i]);
     }

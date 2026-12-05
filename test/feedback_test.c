@@ -11,17 +11,18 @@ static const Action feedback_test_rest[] = {
 };
 
 static const KeySequence feedback_test_arrows[] = {
-    {{TransportKeyArrowUp}},
-    {{TransportKeyArrowDown}},
-    {{TransportKeyArrowLeft}},
-    {{TransportKeyArrowRight}},
+    KEY_SEQUENCE(TransportKeyArrowUp),
+    KEY_SEQUENCE(TransportKeyArrowDown),
+    KEY_SEQUENCE(TransportKeyArrowLeft),
+    KEY_SEQUENCE(TransportKeyArrowRight),
 };
 
 static const KeySequence feedback_test_others[] = {
-    {{TransportKeyEnter}},
-    {{TransportKeyEsc}},
-    {{TransportKeyControlX, TransportKeyControlL}},
-    {{TransportKeyArrowUp, TransportKeyArrowDown}},
+    KEY_SEQUENCE(TransportKeyEnter),
+    KEY_SEQUENCE(TransportKeyEsc),
+    KEY_SEQUENCE(TransportKeyControlX, TransportKeyControlL),
+    KEY_SEQUENCE(TransportKeyArrowUp, TransportKeyArrowDown),
+    {0},
 };
 
 static void test_a_sent_action_and_voice_start_vibrate(void) {

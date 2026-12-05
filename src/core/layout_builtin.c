@@ -13,33 +13,33 @@ const Layout layout_builtin = {
                 {
                     [LayoutGestureTap] =
                         {.action = ActionSend,
-                         .keys = {{TransportKeyArrowUp}},
+                         .keys = KEY_SEQUENCE(TransportKeyArrowUp),
                          .label = {LayoutMarkArrowUp, NULL}},
                     [LayoutGestureHold] =
                         {.action = ActionSend,
-                         .keys = {{TransportKeyControlX, TransportKeyControlF}},
+                         .keys = KEY_SEQUENCE(TransportKeyControlX, TransportKeyControlF),
                          .label = {LayoutMarkCommand, "effort high"}},
                 },
             [KeymapKeyDown] =
                 {
                     [LayoutGestureTap] =
                         {.action = ActionSend,
-                         .keys = {{TransportKeyArrowDown}},
+                         .keys = KEY_SEQUENCE(TransportKeyArrowDown),
                          .label = {LayoutMarkArrowDown, NULL}},
                     [LayoutGestureHold] =
                         {.action = ActionSend,
-                         .keys = {{TransportKeyControlX, TransportKeyControlX}},
+                         .keys = KEY_SEQUENCE(TransportKeyControlX, TransportKeyControlX),
                          .label = {LayoutMarkCommand, "effort max"}},
                 },
             [KeymapKeyLeft] =
                 {
                     [LayoutGestureTap] =
                         {.action = ActionSend,
-                         .keys = {{TransportKeyArrowLeft}},
+                         .keys = KEY_SEQUENCE(TransportKeyArrowLeft),
                          .label = {LayoutMarkArrowLeft, NULL}},
                     [LayoutGestureHold] =
                         {.action = ActionSend,
-                         .keys = {{TransportKeyControlX, TransportKeyControlL}},
+                         .keys = KEY_SEQUENCE(TransportKeyControlX, TransportKeyControlL),
                          .label = {LayoutMarkCommand, "clear"},
                          .clears = true},
                 },
@@ -47,18 +47,18 @@ const Layout layout_builtin = {
                 {
                     [LayoutGestureTap] =
                         {.action = ActionSend,
-                         .keys = {{TransportKeyArrowRight}},
+                         .keys = KEY_SEQUENCE(TransportKeyArrowRight),
                          .label = {LayoutMarkArrowRight, NULL}},
                     [LayoutGestureHold] =
                         {.action = ActionSend,
-                         .keys = {{TransportKeyEsc}},
+                         .keys = KEY_SEQUENCE(TransportKeyEsc),
                          .label = {LayoutMarkNone, "Esc"}},
                 },
             [KeymapKeyOk] =
                 {
                     [LayoutGestureTap] =
                         {.action = ActionSend,
-                         .keys = {{TransportKeyEnter}},
+                         .keys = KEY_SEQUENCE(TransportKeyEnter),
                          .label = {LayoutMarkEnter, NULL}},
                     [LayoutGestureHold] =
                         {.action = ActionVoiceStart, .label = {LayoutMarkVoice, NULL}},

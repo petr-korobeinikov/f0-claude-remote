@@ -168,7 +168,7 @@ and SHALL leave the worktree as it found it.
   and a closing `return;` typed into `keymap_free` is marked `readability-redundant-control-flow`
 
 ### Requirement: Every key has its code
-The keys the core names SHALL include every Ctrl letter, A to Z.
+The keys the core names SHALL include every Ctrl letter, A to Z, and SHALL include none that stands for no key.
 The platform's table of codes SHALL hold one row for each key the core names,
 a Ctrl letter's row pairing it with the code of the same letter,
 so no package ships a key with no code, or a letter with another's.
@@ -184,4 +184,4 @@ so no package ships a key with no code, or a letter with another's.
 #### Scenario: A row for every key
 - **WHEN** `git grep -c 'TransportKey[A-Z][a-z]' -- src/core/transport_key.h` runs,
   then `git grep -c '\[TransportKey[A-Z][a-z]' -- src/platform/transport_hid.c`
-- **THEN** each prints its file with 33: no key, the four arrows, the 26 letters, Enter and Esc
+- **THEN** each prints its file with 32: the four arrows, the 26 letters, Enter and Esc

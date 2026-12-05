@@ -12,7 +12,6 @@ struct Transport {
 };
 
 static const uint16_t transport_hid_keys[TransportKeyMAX] = {
-    [TransportKeyNone] = HID_KEYBOARD_NONE,
     [TransportKeyArrowDown] = HID_KEYBOARD_DOWN_ARROW,
     [TransportKeyArrowLeft] = HID_KEYBOARD_LEFT_ARROW,
     [TransportKeyArrowRight] = HID_KEYBOARD_RIGHT_ARROW,

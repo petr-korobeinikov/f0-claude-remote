@@ -26,15 +26,20 @@ static const Layout keymap_test_other_layout = {
     .cells =
         {
             [KeymapKeyUp] =
-                {[LayoutGestureTap] = {.action = ActionSend, .keys = {{TransportKeyControlL}}},
+                {[LayoutGestureTap] =
+                     {.action = ActionSend, .keys = KEY_SEQUENCE(TransportKeyControlL)},
                  [LayoutGestureHold] =
                      {.action = ActionSend,
-                      .keys = {{TransportKeyArrowDown, TransportKeyControlF}}}},
+                      .keys = KEY_SEQUENCE(
+                          TransportKeyControlX,
+                          TransportKeyControlO,
+                          TransportKeyControlP)}},
             [KeymapKeyBack] =
-                {[LayoutGestureTap] = {.action = ActionSend, .keys = {{TransportKeyEnter}}},
+                {[LayoutGestureTap] =
+                     {.action = ActionSend, .keys = KEY_SEQUENCE(TransportKeyEnter)},
                  [LayoutGestureHold] =
                      {.action = ActionSend,
-                      .keys = {{TransportKeyControlX, TransportKeyControlL}}}},
+                      .keys = KEY_SEQUENCE(TransportKeyControlX, TransportKeyControlL)}},
         },
 };
 
@@ -221,25 +226,37 @@ static void test_tap_and_hold_answer_their_own_cell(void) {
     keymap_free(keymap);
 }
 
-static void assert_keys(const Keymap* keymap, TransportKey first, TransportKey second) {
-    const KeySequence* sequence = &keymap_action_cell(keymap)->keys;
-    assert(sequence->keys[0] == first);
-    assert(sequence->keys[1] == second);
+static void assert_no_keys(const Keymap* keymap) {
+    assert(keymap_action_cell(keymap)->keys.count == 0);
 }
 
-static void assert_no_keys(const Keymap* keymap) {
-    assert_keys(keymap, TransportKeyNone, TransportKeyNone);
+static void assert_one_key(const Keymap* keymap, TransportKey first) {
+    const KeySequence* sequence = &keymap_action_cell(keymap)->keys;
+    assert(sequence->count == 1);
+    assert(sequence->keys[0] == first);
+}
+
+static void assert_three_keys(
+    const Keymap* keymap,
+    TransportKey first,
+    TransportKey second,
+    TransportKey third) {
+    const KeySequence* sequence = &keymap_action_cell(keymap)->keys;
+    assert(sequence->count == 3);
+    assert(sequence->keys[0] == first);
+    assert(sequence->keys[1] == second);
+    assert(sequence->keys[2] == third);
 }
 
 static void test_tap_and_hold_answer_their_cells_keys(void) {
     Keymap* keymap = keymap_test_alloc_other_layout();
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventShort) == ActionSend);
-    assert_keys(keymap, TransportKeyControlL, TransportKeyNone);
+    assert_one_key(keymap, TransportKeyControlL);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventRelease);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventLong) == ActionSend);
-    assert_keys(keymap, TransportKeyArrowDown, TransportKeyControlF);
+    assert_three_keys(keymap, TransportKeyControlX, TransportKeyControlO, TransportKeyControlP);
     keymap_free(keymap);
 }
 
@@ -247,7 +264,7 @@ static Keymap* keymap_test_alloc_answered(void) {
     Keymap* keymap = keymap_test_alloc_other_layout();
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventLong);
-    assert_keys(keymap, TransportKeyArrowDown, TransportKeyControlF);
+    assert_three_keys(keymap, TransportKeyControlX, TransportKeyControlO, TransportKeyControlP);
     return keymap;
 }
 

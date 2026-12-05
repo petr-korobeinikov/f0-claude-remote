@@ -2,11 +2,15 @@
 #include "test.h"
 #include "transport_fake.h"
 
-static const KeySequence actions_test_one_key = {{TransportKeyControlL}};
+static const KeySequence actions_test_one_key = KEY_SEQUENCE(TransportKeyControlL);
 
-static const KeySequence actions_test_two_keys = {{TransportKeyControlX, TransportKeyControlF}};
+static const KeySequence actions_test_two_keys =
+    KEY_SEQUENCE(TransportKeyControlX, TransportKeyControlF);
 
-static const KeySequence actions_test_no_key_first = {{TransportKeyNone, TransportKeyControlF}};
+static const KeySequence actions_test_three_keys =
+    KEY_SEQUENCE(TransportKeyControlX, TransportKeyControlO, TransportKeyControlP);
+
+static const KeySequence actions_test_no_key = {0};
 
 static void
     assert_event(const Transport* transport, size_t index, TransportKey key, bool pressed) {
@@ -39,10 +43,25 @@ static void test_a_sent_action_taps_two_keys_in_order(void) {
     transport_fake_free(transport);
 }
 
-static void test_a_sent_action_stops_at_no_key(void) {
+static void test_a_sent_action_taps_three_keys_in_order(void) {
     Transport* transport = transport_fake_alloc();
 
-    actions_perform(transport, ActionSend, &actions_test_no_key_first);
+    actions_perform(transport, ActionSend, &actions_test_three_keys);
+
+    assert(transport_fake_count(transport) == 6);
+    assert_event(transport, 0, TransportKeyControlX, true);
+    assert_event(transport, 1, TransportKeyControlX, false);
+    assert_event(transport, 2, TransportKeyControlO, true);
+    assert_event(transport, 3, TransportKeyControlO, false);
+    assert_event(transport, 4, TransportKeyControlP, true);
+    assert_event(transport, 5, TransportKeyControlP, false);
+    transport_fake_free(transport);
+}
+
+static void test_a_sent_action_handed_no_key_sends_nothing(void) {
+    Transport* transport = transport_fake_alloc();
+
+    actions_perform(transport, ActionSend, &actions_test_no_key);
 
     assert(transport_fake_count(transport) == 0);
     transport_fake_free(transport);
@@ -103,7 +122,8 @@ static void test_start_over_offers_sending_nothing(void) {
 int main(void) {
     test_run(test_a_sent_action_taps_one_key_handed);
     test_run(test_a_sent_action_taps_two_keys_in_order);
-    test_run(test_a_sent_action_stops_at_no_key);
+    test_run(test_a_sent_action_taps_three_keys_in_order);
+    test_run(test_a_sent_action_handed_no_key_sends_nothing);
     test_run(test_voice_start_leaves_ctrl_q_down);
     test_run(test_voice_stop_releases_ctrl_q);
     test_run(test_none_and_exit_send_nothing);

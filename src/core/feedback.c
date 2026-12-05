@@ -32,10 +32,12 @@ static bool feedback_flashes(Action action) {
 }
 
 static bool feedback_arrow_alone(const KeySequence* sequence) {
+    if(sequence->count != 1) {
+        return false;
+    }
     TransportKey key = sequence->keys[0];
-    bool arrow = key == TransportKeyArrowUp || key == TransportKeyArrowDown ||
-                 key == TransportKeyArrowLeft || key == TransportKeyArrowRight;
-    return arrow && sequence->keys[1] == TransportKeyNone;
+    return key == TransportKeyArrowUp || key == TransportKeyArrowDown ||
+           key == TransportKeyArrowLeft || key == TransportKeyArrowRight;
 }
 
 /* Arrows come in series, and a flash longer than the gap between taps would merge them. */

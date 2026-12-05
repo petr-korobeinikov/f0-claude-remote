@@ -1,7 +1,6 @@
 #pragma once
 
 typedef enum {
-    TransportKeyNone,
     TransportKeyArrowDown,
     TransportKeyArrowLeft,
     TransportKeyArrowRight,
