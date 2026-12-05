@@ -1,0 +1,784 @@
+#include <stdbool.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "layout_reader.h"
+#include "layout_source_fake.h"
+#include "test.h"
+
+#define LAYOUT_READER_TEST_COUNT(fields) (sizeof(fields) / sizeof((fields)[0]))
+
+static const LayoutSourceFakeField layout_reader_test_opening[] = {
+    {"Filetype", "Claude Remote Layout"},
+    {"Version", "1"},
+    {"Name", "My layout"},
+};
+
+static LayoutSource*
+    layout_reader_test_source_alloc(const LayoutSourceFakeField* blocks, size_t count) {
+    size_t opening = LAYOUT_READER_TEST_COUNT(layout_reader_test_opening);
+    LayoutSourceFakeField* fields = malloc((opening + count) * sizeof(LayoutSourceFakeField));
+    assert(fields);
+    memcpy(fields, layout_reader_test_opening, sizeof(layout_reader_test_opening));
+    memcpy(fields + opening, blocks, count * sizeof(LayoutSourceFakeField));
+    LayoutSource* source = layout_source_fake_alloc(fields, opening + count);
+    free(fields);
+    return source;
+}
+
+static const Layout* layout_reader_test_read(
+    LayoutReader* layout_reader,
+    const LayoutSourceFakeField* fields,
+    size_t count) {
+    LayoutSource* source = layout_source_fake_alloc(fields, count);
+    const Layout* layout = layout_reader_read(layout_reader, source);
+    layout_source_fake_free(source);
+    return layout;
+}
+
+static bool layout_reader_test_rejects(const LayoutSourceFakeField* fields, size_t count) {
+    LayoutReader* layout_reader = layout_reader_alloc();
+    bool rejected = layout_reader_test_read(layout_reader, fields, count) == NULL;
+    layout_reader_free(layout_reader);
+    return rejected;
+}
+
+static const Layout* layout_reader_test_read_blocks(
+    LayoutReader* layout_reader,
+    const LayoutSourceFakeField* blocks,
+    size_t count) {
+    LayoutSource* source = layout_reader_test_source_alloc(blocks, count);
+    const Layout* layout = layout_reader_read(layout_reader, source);
+    layout_source_fake_free(source);
+    return layout;
+}
+
+static bool layout_reader_test_rejects_blocks(const LayoutSourceFakeField* blocks, size_t count) {
+    LayoutReader* layout_reader = layout_reader_alloc();
+    bool rejected = layout_reader_test_read_blocks(layout_reader, blocks, count) == NULL;
+    layout_reader_free(layout_reader);
+    return rejected;
+}
+
+static void assert_keys(
+    const Layout* layout,
+    KeymapKey key,
+    LayoutGesture gesture,
+    const TransportKey* keys,
+    size_t count) {
+    const LayoutCell* cell = &layout->cells[key][gesture];
+    assert(cell->action == ActionSend);
+    assert(cell->keys.count == count);
+    for(size_t i = 0; i < count; i++) {
+        assert(cell->keys.keys[i] == keys[i]);
+    }
+}
+
+static void
+    assert_one_key(const Layout* layout, KeymapKey key, LayoutGesture gesture, TransportKey first) {
+    assert_keys(layout, key, gesture, &first, 1);
+}
+
+static void assert_voice(const Layout* layout, KeymapKey key) {
+    const LayoutCell* cell = &layout->cells[key][LayoutGestureHold];
+    assert(cell->action == ActionVoiceStart);
+    assert(cell->keys.count == 0);
+}
+
+static void assert_empty_cell(const Layout* layout, KeymapKey key, LayoutGesture gesture) {
+    const LayoutCell* cell = &layout->cells[key][gesture];
+    assert(cell->action == ActionNone);
+    assert(cell->keys.count == 0);
+    assert(cell->label.mark == LayoutMarkNone);
+    assert(cell->label.text == NULL);
+    assert(!cell->clears);
+}
+
+static void assert_label(
+    const Layout* layout,
+    KeymapKey key,
+    LayoutGesture gesture,
+    LayoutMark mark,
+    const char* text) {
+    const LayoutLabel* label = &layout->cells[key][gesture].label;
+    assert(label->mark == mark);
+    if(text == NULL) {
+        assert(label->text == NULL);
+    } else {
+        assert(label->text != NULL && strcmp(label->text, text) == 0);
+    }
+}
+
+/* Up's tap takes the fields after its gesture, beside Down's tap, a whole block. */
+static void assert_dropped(const LayoutSourceFakeField* fields, size_t count) {
+    const LayoutSourceFakeField up[] = {{"button", "Up"}, {"gesture", "tap"}};
+    const LayoutSourceFakeField down[] = {
+        {"button", "Down"}, {"gesture", "tap"}, {"action", "down"}};
+    size_t total = LAYOUT_READER_TEST_COUNT(up) + count + LAYOUT_READER_TEST_COUNT(down);
+    LayoutSourceFakeField* blocks = malloc(total * sizeof(LayoutSourceFakeField));
+    assert(blocks);
+    memcpy(blocks, up, sizeof(up));
+    memcpy(blocks + LAYOUT_READER_TEST_COUNT(up), fields, count * sizeof(LayoutSourceFakeField));
+    memcpy(blocks + LAYOUT_READER_TEST_COUNT(up) + count, down, sizeof(down));
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout = layout_reader_test_read_blocks(layout_reader, blocks, total);
+    free(blocks);
+    assert(layout != NULL);
+    assert_empty_cell(layout, KeymapKeyUp, LayoutGestureTap);
+    assert_one_key(layout, KeymapKeyDown, LayoutGestureTap, TransportKeyArrowDown);
+    layout_reader_free(layout_reader);
+}
+
+static void assert_dropped_action(const char* action) {
+    const LayoutSourceFakeField fields[] = {{"action", action}};
+    assert_dropped(fields, LAYOUT_READER_TEST_COUNT(fields));
+}
+
+static void test_the_opening_alone(void) {
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout = layout_reader_test_read(
+        layout_reader,
+        layout_reader_test_opening,
+        LAYOUT_READER_TEST_COUNT(layout_reader_test_opening));
+    assert(layout != NULL);
+    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
+        for(LayoutGesture gesture = LayoutGestureTap; gesture < LayoutGestureMAX; gesture++) {
+            assert_empty_cell(layout, key, gesture);
+        }
+    }
+    layout_reader_free(layout_reader);
+}
+
+static void test_another_type_or_version(void) {
+    const LayoutSourceFakeField options[] = {
+        {"Filetype", "Claude Remote Options"}, {"Version", "1"}, {"Name", "My layout"}};
+    const LayoutSourceFakeField lower[] = {
+        {"Filetype", "claude remote layout"}, {"Version", "1"}, {"Name", "My layout"}};
+    const LayoutSourceFakeField second[] = {
+        {"Filetype", "Claude Remote Layout"}, {"Version", "2"}, {"Name", "My layout"}};
+    assert(layout_reader_test_rejects(options, LAYOUT_READER_TEST_COUNT(options)));
+    assert(layout_reader_test_rejects(lower, LAYOUT_READER_TEST_COUNT(lower)));
+    assert(layout_reader_test_rejects(second, LAYOUT_READER_TEST_COUNT(second)));
+}
+
+static void test_no_name(void) {
+    const LayoutSourceFakeField ended[] = {{"Filetype", "Claude Remote Layout"}, {"Version", "1"}};
+    const LayoutSourceFakeField button[] = {
+        {"Filetype", "Claude Remote Layout"},
+        {"Version", "1"},
+        {"button", "Up"},
+        {"gesture", "tap"},
+        {"action", "up"}};
+    const LayoutSourceFakeField lower[] = {
+        {"Filetype", "Claude Remote Layout"}, {"Version", "1"}, {"name", "My layout"}};
+    assert(layout_reader_test_rejects(ended, LAYOUT_READER_TEST_COUNT(ended)));
+    assert(layout_reader_test_rejects(button, LAYOUT_READER_TEST_COUNT(button)));
+    assert(layout_reader_test_rejects(lower, LAYOUT_READER_TEST_COUNT(lower)));
+}
+
+static void test_a_name_outside_ascii(void) {
+    const char* const names[] = {"", "Раскладка", "My\tlayout", "My layout\x7f"};
+    for(size_t i = 0; i < LAYOUT_READER_TEST_COUNT(names); i++) {
+        const LayoutSourceFakeField fields[] = {
+            {"Filetype", "Claude Remote Layout"}, {"Version", "1"}, {"Name", names[i]}};
+        assert(layout_reader_test_rejects(fields, LAYOUT_READER_TEST_COUNT(fields)));
+    }
+    const LayoutSourceFakeField edges[] = {
+        {"Filetype", "Claude Remote Layout"}, {"Version", "1"}, {"Name", " ~"}};
+    assert(!layout_reader_test_rejects(edges, LAYOUT_READER_TEST_COUNT(edges)));
+}
+
+static void test_blocks(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "Right"},
+        {"gesture", "hold"},
+        {"action", "ctrl+x ctrl+o ctrl+p"},
+        {"button", "OK"},
+        {"gesture", "tap"},
+        {"action", "enter"},
+    };
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout =
+        layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
+    assert(layout != NULL);
+    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
+        for(LayoutGesture gesture = LayoutGestureTap; gesture < LayoutGestureMAX; gesture++) {
+            if(key == KeymapKeyRight && gesture == LayoutGestureHold) {
+                const TransportKey keys[] = {
+                    TransportKeyControlX, TransportKeyControlO, TransportKeyControlP};
+                assert_keys(layout, key, gesture, keys, LAYOUT_READER_TEST_COUNT(keys));
+            } else if(key == KeymapKeyOk && gesture == LayoutGestureTap) {
+                assert_one_key(layout, key, gesture, TransportKeyEnter);
+            } else {
+                assert_empty_cell(layout, key, gesture);
+            }
+        }
+    }
+    layout_reader_free(layout_reader);
+}
+
+static void test_named_in_either_case(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "right"},
+        {"gesture", "HOLD"},
+        {"action", "esc"},
+        {"button", "Ok"},
+        {"gesture", "Tap"},
+        {"action", "enter"},
+    };
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout =
+        layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
+    assert(layout != NULL);
+    assert_one_key(layout, KeymapKeyRight, LayoutGestureHold, TransportKeyEsc);
+    assert_one_key(layout, KeymapKeyOk, LayoutGestureTap, TransportKeyEnter);
+    layout_reader_free(layout_reader);
+}
+
+static void test_skipped(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "Up"},
+        {"gesture", "tap"},
+        {"action", "up"},
+        {"button", "Back"},
+        {"gesture", "tap"},
+        {"action", "esc"},
+        {"button", "Top"},
+        {"gesture", "tap"},
+        {"action", "esc"},
+        {"button", "Down"},
+        {"gesture", "press"},
+        {"action", "esc"},
+        {"button", "Left"},
+        {"action", "esc"},
+        {"button", "Right"},
+        {"gesture", "tap"},
+        {"action", "right"},
+    };
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout =
+        layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
+    assert(layout != NULL);
+    assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyArrowUp);
+    assert_one_key(layout, KeymapKeyRight, LayoutGestureTap, TransportKeyArrowRight);
+    for(LayoutGesture gesture = LayoutGestureTap; gesture < LayoutGestureMAX; gesture++) {
+        assert_empty_cell(layout, KeymapKeyBack, gesture);
+        assert_empty_cell(layout, KeymapKeyDown, gesture);
+        assert_empty_cell(layout, KeymapKeyLeft, gesture);
+    }
+    layout_reader_free(layout_reader);
+}
+
+static void test_keys(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "Right"},
+        {"gesture", "hold"},
+        {"action", "ctrl+x ctrl+o ctrl+p"},
+        {"button", "Up"},
+        {"gesture", "tap"},
+        {"action", "up"},
+    };
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout =
+        layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
+    assert(layout != NULL);
+    const TransportKey keys[] = {TransportKeyControlX, TransportKeyControlO, TransportKeyControlP};
+    assert_keys(layout, KeymapKeyRight, LayoutGestureHold, keys, LAYOUT_READER_TEST_COUNT(keys));
+    assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyArrowUp);
+    layout_reader_free(layout_reader);
+}
+
+static void test_voice(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "Down"},
+        {"gesture", "hold"},
+        {"action", "voice"},
+        {"button", "Up"},
+        {"gesture", "hold"},
+        {"action", "Voice"},
+    };
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout =
+        layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
+    assert(layout != NULL);
+    assert_voice(layout, KeymapKeyDown);
+    assert_voice(layout, KeymapKeyUp);
+    layout_reader_free(layout_reader);
+}
+
+static void test_no_action(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "Up"},
+        {"gesture", "tap"},
+        {"button", "Down"},
+        {"gesture", "tap"},
+        {"mark", "Command"},
+        {"text", "effort high"},
+        {"button", "Left"},
+        {"gesture", "tap"},
+        {"action", "left"},
+    };
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout =
+        layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
+    assert(layout != NULL);
+    assert_empty_cell(layout, KeymapKeyUp, LayoutGestureTap);
+    assert_empty_cell(layout, KeymapKeyDown, LayoutGestureTap);
+    assert_one_key(layout, KeymapKeyLeft, LayoutGestureTap, TransportKeyArrowLeft);
+    layout_reader_free(layout_reader);
+}
+
+static void test_voice_on_a_tap(void) {
+    assert_dropped_action("voice");
+}
+
+static void test_the_rest_stands(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "Up"},
+        {"gesture", "tap"},
+        {"action", "up"},
+        {"button", "Down"},
+        {"gesture", "tap"},
+        {"action", "escape"},
+        {"button", "Left"},
+        {"gesture", "tap"},
+        {"action", "left"},
+    };
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout =
+        layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
+    assert(layout != NULL);
+    assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyArrowUp);
+    assert_empty_cell(layout, KeymapKeyDown, LayoutGestureTap);
+    assert_one_key(layout, KeymapKeyLeft, LayoutGestureTap, TransportKeyArrowLeft);
+    layout_reader_free(layout_reader);
+}
+
+static void test_a_chord(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "Right"},
+        {"gesture", "hold"},
+        {"action", "ctrl+x ctrl+o ctrl+p"},
+        {"button", "Up"},
+        {"gesture", "tap"},
+        {"action", "esc"},
+    };
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout =
+        layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
+    assert(layout != NULL);
+    const TransportKey keys[] = {TransportKeyControlX, TransportKeyControlO, TransportKeyControlP};
+    assert_keys(layout, KeymapKeyRight, LayoutGestureHold, keys, LAYOUT_READER_TEST_COUNT(keys));
+    assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyEsc);
+    layout_reader_free(layout_reader);
+}
+
+typedef struct {
+    const char* name;
+    TransportKey key;
+} LayoutReaderTestKey;
+
+static const LayoutReaderTestKey layout_reader_test_keys[] = {
+    {"down", TransportKeyArrowDown},   {"left", TransportKeyArrowLeft},
+    {"right", TransportKeyArrowRight}, {"up", TransportKeyArrowUp},
+    {"ctrl+e", TransportKeyControlE},  {"ctrl+f", TransportKeyControlF},
+    {"ctrl+g", TransportKeyControlG},  {"ctrl+j", TransportKeyControlJ},
+    {"ctrl+k", TransportKeyControlK},  {"ctrl+l", TransportKeyControlL},
+    {"ctrl+n", TransportKeyControlN},  {"ctrl+o", TransportKeyControlO},
+    {"ctrl+p", TransportKeyControlP},  {"ctrl+q", TransportKeyControlQ},
+    {"ctrl+r", TransportKeyControlR},  {"ctrl+s", TransportKeyControlS},
+    {"ctrl+t", TransportKeyControlT},  {"ctrl+u", TransportKeyControlU},
+    {"ctrl+v", TransportKeyControlV},  {"ctrl+w", TransportKeyControlW},
+    {"ctrl+x", TransportKeyControlX},  {"ctrl+y", TransportKeyControlY},
+    {"enter", TransportKeyEnter},      {"esc", TransportKeyEsc},
+};
+
+static const char* const layout_reader_test_reserved[] =
+    {"ctrl+a", "ctrl+b", "ctrl+c", "ctrl+d", "ctrl+h", "ctrl+i", "ctrl+m", "ctrl+z"};
+
+static const TransportKey layout_reader_test_reserved_keys[] = {
+    TransportKeyControlA,
+    TransportKeyControlB,
+    TransportKeyControlC,
+    TransportKeyControlD,
+    TransportKeyControlH,
+    TransportKeyControlI,
+    TransportKeyControlM,
+    TransportKeyControlZ,
+};
+
+static size_t layout_reader_test_names(TransportKey key) {
+    size_t names = 0;
+    for(size_t i = 0; i < LAYOUT_READER_TEST_COUNT(layout_reader_test_keys); i++) {
+        names += layout_reader_test_keys[i].key == key;
+    }
+    for(size_t i = 0; i < LAYOUT_READER_TEST_COUNT(layout_reader_test_reserved_keys); i++) {
+        names += layout_reader_test_reserved_keys[i] == key;
+    }
+    return names;
+}
+
+static void test_every_key_by_its_name(void) {
+    for(TransportKey key = TransportKeyArrowDown; key < TransportKeyMAX; key++) {
+        assert(layout_reader_test_names(key) == 1);
+    }
+    assert(LAYOUT_READER_TEST_COUNT(layout_reader_test_keys) == 24);
+    LayoutReader* layout_reader = layout_reader_alloc();
+    for(size_t i = 0; i < LAYOUT_READER_TEST_COUNT(layout_reader_test_keys); i++) {
+        const LayoutSourceFakeField blocks[] = {
+            {"button", "Up"}, {"gesture", "tap"}, {"action", layout_reader_test_keys[i].name}};
+        const Layout* layout = layout_reader_test_read_blocks(
+            layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
+        assert(layout != NULL);
+        assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, layout_reader_test_keys[i].key);
+    }
+    layout_reader_free(layout_reader);
+}
+
+static void test_keys_in_either_case(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "Up"}, {"gesture", "tap"}, {"action", "CTRL+X Esc"}};
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout =
+        layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
+    assert(layout != NULL);
+    const TransportKey keys[] = {TransportKeyControlX, TransportKeyEsc};
+    assert_keys(layout, KeymapKeyUp, LayoutGestureTap, keys, LAYOUT_READER_TEST_COUNT(keys));
+    layout_reader_free(layout_reader);
+}
+
+static void test_another_name(void) {
+    const char* const actions[] = {
+        "escape", "return", "control+x", "shift+tab", "ctrl+1", "ctrl+xy", "up  down"};
+    for(size_t i = 0; i < LAYOUT_READER_TEST_COUNT(actions); i++) {
+        assert_dropped_action(actions[i]);
+    }
+}
+
+static void test_a_reserved_letter(void) {
+    char action[32];
+    for(size_t i = 0; i < LAYOUT_READER_TEST_COUNT(layout_reader_test_reserved); i++) {
+        assert_dropped_action(layout_reader_test_reserved[i]);
+        snprintf(action, sizeof(action), "ctrl+x %s", layout_reader_test_reserved[i]);
+        assert_dropped_action(action);
+    }
+    assert_dropped_action("CTRL+C");
+}
+
+static char* layout_reader_test_repeat(const char* word, size_t times) {
+    size_t length = strlen(word);
+    char* repeated = malloc(times * length + 1);
+    assert(repeated);
+    for(size_t i = 0; i < times; i++) {
+        memcpy(repeated + i * length, word, length);
+    }
+    repeated[times * length] = '\0';
+    return repeated;
+}
+
+/* 1338 times `up` fill a file of 4096 bytes whose name is one letter. */
+static const size_t layout_reader_test_long_action_keys = 1338;
+
+static void test_a_long_action(void) {
+    char* action = layout_reader_test_repeat("up ", layout_reader_test_long_action_keys);
+    action[strlen(action) - 1] = '\0';
+    const LayoutSourceFakeField fields[] = {
+        {"Filetype", "Claude Remote Layout"},
+        {"Version", "1"},
+        {"Name", "a"},
+        {"button", "Up"},
+        {"gesture", "tap"},
+        {"action", action},
+    };
+    LayoutSource* source = layout_source_fake_alloc(fields, LAYOUT_READER_TEST_COUNT(fields));
+    assert(layout_source_size(source) == 4096);
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout = layout_reader_read(layout_reader, source);
+    layout_source_fake_free(source);
+    free(action);
+    assert(layout != NULL);
+    const LayoutCell* cell = &layout->cells[KeymapKeyUp][LayoutGestureTap];
+    assert(cell->action == ActionSend);
+    assert(cell->keys.count == layout_reader_test_long_action_keys);
+    for(size_t i = 0; i < cell->keys.count; i++) {
+        assert(cell->keys.keys[i] == TransportKeyArrowUp);
+    }
+    layout_reader_free(layout_reader);
+}
+
+static void test_the_clear_chord(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "Left"}, {"gesture", "hold"}, {"action", "ctrl+x ctrl+l"}};
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout =
+        layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
+    assert(layout != NULL);
+    const TransportKey keys[] = {TransportKeyControlX, TransportKeyControlL};
+    assert_keys(layout, KeymapKeyLeft, LayoutGestureHold, keys, LAYOUT_READER_TEST_COUNT(keys));
+    assert(!layout->cells[KeymapKeyLeft][LayoutGestureHold].clears);
+    layout_reader_free(layout_reader);
+}
+
+static void test_labels(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "Up"},
+        {"gesture", "hold"},
+        {"action", "ctrl+x ctrl+f"},
+        {"mark", "Command"},
+        {"text", "effort high"},
+        {"button", "Right"},
+        {"gesture", "hold"},
+        {"action", "esc"},
+        {"text", "Esc"},
+        {"button", "Up"},
+        {"gesture", "tap"},
+        {"action", "up"},
+        {"mark", "Up"},
+        {"button", "Left"},
+        {"gesture", "tap"},
+        {"action", "left"},
+    };
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout =
+        layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
+    assert(layout != NULL);
+    assert_label(layout, KeymapKeyUp, LayoutGestureHold, LayoutMarkCommand, "effort high");
+    assert_label(layout, KeymapKeyRight, LayoutGestureHold, LayoutMarkNone, "Esc");
+    assert_label(layout, KeymapKeyUp, LayoutGestureTap, LayoutMarkArrowUp, NULL);
+    assert_label(layout, KeymapKeyLeft, LayoutGestureTap, LayoutMarkNone, NULL);
+    layout_reader_free(layout_reader);
+}
+
+typedef struct {
+    const char* name;
+    LayoutMark mark;
+} LayoutReaderTestMark;
+
+static const LayoutReaderTestMark layout_reader_test_marks[] = {
+    {"Up", LayoutMarkArrowUp},
+    {"Down", LayoutMarkArrowDown},
+    {"Left", LayoutMarkArrowLeft},
+    {"Right", LayoutMarkArrowRight},
+    {"Enter", LayoutMarkEnter},
+    {"Command", LayoutMarkCommand},
+    {"Voice", LayoutMarkVoice},
+    {"command", LayoutMarkCommand},
+    {"VOICE", LayoutMarkVoice},
+};
+
+static void test_every_mark_by_its_name(void) {
+    LayoutReader* layout_reader = layout_reader_alloc();
+    for(size_t i = 0; i < LAYOUT_READER_TEST_COUNT(layout_reader_test_marks); i++) {
+        const LayoutSourceFakeField blocks[] = {
+            {"button", "Up"},
+            {"gesture", "tap"},
+            {"action", "up"},
+            {"mark", layout_reader_test_marks[i].name},
+        };
+        const Layout* layout = layout_reader_test_read_blocks(
+            layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
+        assert(layout != NULL);
+        assert_label(
+            layout, KeymapKeyUp, LayoutGestureTap, layout_reader_test_marks[i].mark, NULL);
+    }
+    layout_reader_free(layout_reader);
+}
+
+static void test_a_bad_label(void) {
+    const LayoutSourceFakeField slash[] = {{"action", "up"}, {"mark", "Slash"}};
+    const LayoutSourceFakeField empty[] = {{"action", "up"}, {"text", ""}};
+    const LayoutSourceFakeField cyrillic[] = {{"action", "up"}, {"text", "вверх"}};
+    const LayoutSourceFakeField tab[] = {{"action", "up"}, {"text", "go\tup"}};
+    assert_dropped(slash, LAYOUT_READER_TEST_COUNT(slash));
+    assert_dropped(empty, LAYOUT_READER_TEST_COUNT(empty));
+    assert_dropped(cyrillic, LAYOUT_READER_TEST_COUNT(cyrillic));
+    assert_dropped(tab, LAYOUT_READER_TEST_COUNT(tab));
+}
+
+static void test_next_layout(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "OK"}, {"gesture", "tap"}, {"action", "Next Layout"}, {"text", "next"}};
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout =
+        layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
+    assert(layout != NULL);
+    assert(layout->cells[KeymapKeyOk][LayoutGestureTap].action == ActionNone);
+    assert(layout->cells[KeymapKeyOk][LayoutGestureTap].keys.count == 0);
+    assert_label(layout, KeymapKeyOk, LayoutGestureTap, LayoutMarkNone, "next");
+    layout_reader_free(layout_reader);
+}
+
+/* 4004 characters fill a file of 4096 bytes whose name is one letter, after Up's tap of `up`. */
+static const size_t layout_reader_test_long_text_length = 4004;
+
+static void test_a_long_label(void) {
+    char* text = layout_reader_test_repeat("a", layout_reader_test_long_text_length);
+    const LayoutSourceFakeField fields[] = {
+        {"Filetype", "Claude Remote Layout"},
+        {"Version", "1"},
+        {"Name", "a"},
+        {"button", "Up"},
+        {"gesture", "tap"},
+        {"action", "up"},
+        {"text", text},
+    };
+    LayoutSource* source = layout_source_fake_alloc(fields, LAYOUT_READER_TEST_COUNT(fields));
+    assert(layout_source_size(source) == 4096);
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout = layout_reader_read(layout_reader, source);
+    layout_source_fake_free(source);
+    assert(layout != NULL);
+    assert_label(layout, KeymapKeyUp, LayoutGestureTap, LayoutMarkNone, text);
+    free(text);
+    layout_reader_free(layout_reader);
+}
+
+static void test_past_the_room(void) {
+    char* action = layout_reader_test_repeat("up ", 4097);
+    action[strlen(action) - 1] = '\0';
+    char* text = layout_reader_test_repeat("a", 4097);
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "Up"},
+        {"gesture", "tap"},
+        {"action", "up"},
+        {"button", "Down"},
+        {"gesture", "tap"},
+        {"action", action},
+        {"button", "Down"},
+        {"gesture", "hold"},
+        {"action", "voice"},
+        {"text", text},
+    };
+    LayoutSource* source =
+        layout_reader_test_source_alloc(blocks, LAYOUT_READER_TEST_COUNT(blocks));
+    layout_source_fake_set_size(source, 4096);
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout = layout_reader_read(layout_reader, source);
+    layout_source_fake_free(source);
+    free(action);
+    free(text);
+    assert(layout != NULL);
+    assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyArrowUp);
+    assert_empty_cell(layout, KeymapKeyDown, LayoutGestureTap);
+    assert_empty_cell(layout, KeymapKeyDown, LayoutGestureHold);
+    layout_reader_free(layout_reader);
+}
+
+static void test_out_of_order(void) {
+    const LayoutSourceFakeField gesture[] = {
+        {"gesture", "tap"}, {"button", "Up"}, {"action", "up"}};
+    const LayoutSourceFakeField text[] = {
+        {"button", "Up"}, {"gesture", "tap"}, {"action", "up"}, {"text", "up"}, {"mark", "Up"}};
+    assert(layout_reader_test_rejects_blocks(gesture, LAYOUT_READER_TEST_COUNT(gesture)));
+    assert(layout_reader_test_rejects_blocks(text, LAYOUT_READER_TEST_COUNT(text)));
+}
+
+static void test_another_field(void) {
+    const LayoutSourceFakeField acton[] = {{"button", "Up"}, {"gesture", "tap"}, {"acton", "up"}};
+    const LayoutSourceFakeField capital[] = {
+        {"button", "Up"}, {"gesture", "tap"}, {"Action", "up"}};
+    const LayoutSourceFakeField color[] = {
+        {"button", "Up"}, {"gesture", "tap"}, {"action", "up"}, {"color", "black"}};
+    assert(layout_reader_test_rejects_blocks(acton, LAYOUT_READER_TEST_COUNT(acton)));
+    assert(layout_reader_test_rejects_blocks(capital, LAYOUT_READER_TEST_COUNT(capital)));
+    assert(layout_reader_test_rejects_blocks(color, LAYOUT_READER_TEST_COUNT(color)));
+}
+
+static void test_named_twice(void) {
+    const LayoutSourceFakeField whole[] = {
+        {"button", "Right"},
+        {"gesture", "hold"},
+        {"action", "esc"},
+        {"button", "Right"},
+        {"gesture", "hold"},
+        {"action", "enter"},
+    };
+    const LayoutSourceFakeField broken[] = {
+        {"button", "Right"},
+        {"gesture", "hold"},
+        {"action", "escape"},
+        {"button", "Right"},
+        {"gesture", "hold"},
+        {"action", "enter"},
+    };
+    assert(layout_reader_test_rejects_blocks(whole, LAYOUT_READER_TEST_COUNT(whole)));
+    assert(layout_reader_test_rejects_blocks(broken, LAYOUT_READER_TEST_COUNT(broken)));
+}
+
+static void test_at_the_cap(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "Up"}, {"gesture", "tap"}, {"action", "up"}};
+    LayoutReader* layout_reader = layout_reader_alloc();
+    LayoutSource* source =
+        layout_reader_test_source_alloc(blocks, LAYOUT_READER_TEST_COUNT(blocks));
+    layout_source_fake_set_size(source, 4096);
+    const Layout* layout = layout_reader_read(layout_reader, source);
+    layout_source_fake_free(source);
+    assert(layout != NULL);
+    assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyArrowUp);
+    source = layout_reader_test_source_alloc(blocks, LAYOUT_READER_TEST_COUNT(blocks));
+    layout_source_fake_set_size(source, 4097);
+    assert(layout_reader_read(layout_reader, source) == NULL);
+    layout_source_fake_free(source);
+    layout_reader_free(layout_reader);
+}
+
+static void test_read_again(void) {
+    const LayoutSourceFakeField rejected[] = {
+        {"button", "Up"},
+        {"gesture", "tap"},
+        {"action", "up"},
+        {"text", "first"},
+        {"button", "Down"},
+        {"gesture", "tap"},
+        {"action", "down"},
+        {"color", "black"},
+    };
+    const LayoutSourceFakeField second[] = {
+        {"button", "Up"}, {"gesture", "tap"}, {"action", "esc"}};
+    LayoutReader* layout_reader = layout_reader_alloc();
+    assert(
+        layout_reader_test_read_blocks(
+            layout_reader, rejected, LAYOUT_READER_TEST_COUNT(rejected)) == NULL);
+    const Layout* layout =
+        layout_reader_test_read_blocks(layout_reader, second, LAYOUT_READER_TEST_COUNT(second));
+    assert(layout != NULL);
+    assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyEsc);
+    assert_label(layout, KeymapKeyUp, LayoutGestureTap, LayoutMarkNone, NULL);
+    assert_empty_cell(layout, KeymapKeyDown, LayoutGestureTap);
+    layout_reader_free(layout_reader);
+}
+
+int main(void) {
+    test_run(test_the_opening_alone);
+    test_run(test_another_type_or_version);
+    test_run(test_no_name);
+    test_run(test_a_name_outside_ascii);
+    test_run(test_blocks);
+    test_run(test_named_in_either_case);
+    test_run(test_skipped);
+    test_run(test_keys);
+    test_run(test_voice);
+    test_run(test_no_action);
+    test_run(test_voice_on_a_tap);
+    test_run(test_the_rest_stands);
+    test_run(test_a_chord);
+    test_run(test_every_key_by_its_name);
+    test_run(test_keys_in_either_case);
+    test_run(test_another_name);
+    test_run(test_a_reserved_letter);
+    test_run(test_a_long_action);
+    test_run(test_the_clear_chord);
+    test_run(test_labels);
+    test_run(test_every_mark_by_its_name);
+    test_run(test_a_bad_label);
+    test_run(test_next_layout);
+    test_run(test_a_long_label);
+    test_run(test_past_the_room);
+    test_run(test_out_of_order);
+    test_run(test_another_field);
+    test_run(test_named_twice);
+    test_run(test_at_the_cap);
+    test_run(test_read_again);
+    return 0;
+}

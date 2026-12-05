@@ -29,7 +29,9 @@ and with every `*_fake.c` under `test/`:
 - each test is a `static void test_…(void)` function on `assert`;
 - `main` runs each through `test_run` from `test/test.h`, which prints `ok <name>`;
 - code that sends keys gets a `Transport` from `transport_fake_alloc` in `test/transport_fake.h`,
-  reads back each press and release with `transport_fake_count` and `transport_fake_event`.
+  reads back each press and release with `transport_fake_count` and `transport_fake_event`;
+- code that reads a layout file gets a `LayoutSource` from `layout_source_fake_alloc` in `test/layout_source_fake.h`,
+  which hands it the fields it is given.
 
 A `.c` file under `test/` builds into no package, and lint checks it.
 

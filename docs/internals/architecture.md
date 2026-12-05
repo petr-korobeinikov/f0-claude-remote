@@ -29,6 +29,8 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/key_sequence.h` | Names the keys a tap or a hold sends, in their order |
 | `src/core/layout.h` | Names what a layout gives a button's tap or hold |
 | `src/core/layout_builtin.h`, `src/core/layout_builtin.c` | Holds the built-in layout |
+| `src/core/layout_source.h` | Names what the core needs of a layout file |
+| `src/core/layout_reader.h`, `src/core/layout_reader.c` | Reads a layout file into a layout |
 | `src/core/keymap.h`, `src/core/keymap.c` | Maps a button event, a link change or the wait's end to an action, given the mode, by its layout |
 | `src/core/feedback.h`, `src/core/feedback.c` | Says how an action confirms itself |
 | `src/core/deed.h`, `src/core/deed.c` | Says which deed an action earns |
