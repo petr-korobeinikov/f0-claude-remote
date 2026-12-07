@@ -35,8 +35,8 @@ the application SHALL open with the built-in layout.
 With a layout file chosen, a tap and a hold of Up, Down, Left, Right and OK on the main screen
 SHALL act and be labeled as that file's cells give,
 and SHALL do nothing and show no label where the file gives no cell.
-What `button-actions`, `prompt-control`, `effort-control`, `voice-control`, `dolphin-deeds` and `app-screen`
-require of those taps and holds, they require of the built-in layout.
+What `button-actions`, `prompt-control`, `effort-control`, `voice-control`, `dolphin-deeds`, `app-screen`,
+`main-screen` and `status-row` require of those taps and holds, they require of the built-in layout.
 
 #### Scenario: The file's keys
 - **WHEN** `On the card`'s `10-first` is the folder's only file, the application is launched,

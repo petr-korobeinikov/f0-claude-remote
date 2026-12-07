@@ -72,7 +72,7 @@ void transport_hid_free(Transport* transport) {
     free(transport);
 }
 
-/* A Connected that one link left queued would read as the other's. */
+/* A report of a link up that one link left queued would read as the other's. */
 void transport_hid_set_link(Transport* transport, Link link) {
     if(transport_hid_links[link] == transport->link) {
         return;

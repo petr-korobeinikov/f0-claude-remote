@@ -98,6 +98,10 @@ static void test_left_hold_alone_clears(void) {
     }
 }
 
+static void test_the_built_in_name(void) {
+    assert(strcmp(layout_builtin.name, "Default") == 0);
+}
+
 int main(void) {
     test_run(test_taps_are_sent_actions);
     test_run(test_holds_are_sent_actions_and_voice);
@@ -107,5 +111,6 @@ int main(void) {
     test_run(test_holds_show_their_labels);
     test_run(test_back_gets_nothing);
     test_run(test_left_hold_alone_clears);
+    test_run(test_the_built_in_name);
     return 0;
 }

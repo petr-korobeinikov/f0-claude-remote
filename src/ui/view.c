@@ -2,6 +2,7 @@
 
 #include <f0_claude_remote_icons.h>
 
+#include "view_fit.h"
 #include "view_line.h"
 #include "view_main.h"
 #include "view_options.h"
@@ -30,6 +31,8 @@ static const ViewLink view_links[LinkMAX] = {
         },
 };
 
+static const size_t view_title_width = 60;
+
 static const int32_t view_voice_hint_top = 41;
 static const int32_t view_no_link_hint_top = 34;
 static const int32_t view_hint_gap = 3;
@@ -46,14 +49,14 @@ static const Icon* const view_voice_arrows[KeymapKeyMAX] = {
 static void view_draw_title_row(Canvas* canvas, const Icon* mark, const char* title) {
     canvas_draw_icon(canvas, 2, 1, mark);
     canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str(canvas, icon_get_width(mark) + 5, 9, title);
+    view_fit_draw_str(canvas, icon_get_width(mark) + 5, 9, view_title_width, title);
     canvas_draw_line(canvas, 0, 12, 127, 12);
 }
 
-static void view_draw_voice(Canvas* canvas, Link link, KeymapKey key) {
+static void view_draw_voice(Canvas* canvas, Link link, const char* name, KeymapKey key) {
     canvas_draw_box(canvas, 0, 0, 128, 64);
     canvas_set_color(canvas, ColorWhite);
-    view_draw_title_row(canvas, view_links[link].mark, "Connected");
+    view_draw_title_row(canvas, view_links[link].mark, name);
     canvas_draw_icon(canvas, 13, 27, &I_microphone_large);
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(canvas, 39, 37, "Listening");
@@ -118,11 +121,13 @@ void view_draw(Canvas* canvas, const ViewState* state) {
     switch(state->mode) {
     case ModeMain:
         view_draw_title_row(
-            canvas, view_links[state->link].mark, state->sent == NULL ? "Connected" : "Sent:");
+            canvas,
+            view_links[state->link].mark,
+            state->sent == NULL ? state->layout->name : "Sent:");
         view_main_draw(canvas, state);
         break;
     case ModeVoice:
-        view_draw_voice(canvas, state->link, state->voice_key);
+        view_draw_voice(canvas, state->link, state->layout->name, state->voice_key);
         break;
     case ModeOptions:
         view_draw_title_row(canvas, view_links[state->link].mark, "Options");

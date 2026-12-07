@@ -36,5 +36,6 @@ typedef struct {
 } LayoutCell;
 
 typedef struct {
+    const char* name;
     LayoutCell cells[KeymapKeyMAX][LayoutGestureMAX];
 } Layout;

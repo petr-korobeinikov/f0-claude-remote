@@ -20,14 +20,14 @@ and it neither buzzes nor flashes.
 
 The status row then carries the USB mark,
 `Connect the cable` until the cable is in,
-and `Connected` once it is.
+and the layout's name once it is.
 
 ## What the Mac asks
 
 A Mac laptop with Apple silicon asks before it trusts a new USB accessory,
 and it did for this keyboard, the first time.
 Allow it: declined, the Mac ignores the keyboard,
-though the screen may read `Connected`.
+though the main screen may come up.
 Keyboard Setup Assistant did not open.
 
 ## What USB changes

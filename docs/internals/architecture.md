@@ -27,7 +27,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/keymap_key.h` | Names the device's buttons |
 | `src/core/transport_key.h` | Names the keys the core can send |
 | `src/core/key_sequence.h` | Names the keys a tap or a hold sends, in their order |
-| `src/core/layout.h` | Names what a layout gives a button's tap or hold |
+| `src/core/layout.h` | Names what a layout holds |
 | `src/core/layout_builtin.h`, `src/core/layout_builtin.c` | Holds the built-in layout |
 | `src/core/layout_source.h` | Names what the core needs of a layout file |
 | `src/core/layout_reader.h`, `src/core/layout_reader.c` | Reads a layout file into a layout |
@@ -47,6 +47,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/ui/view_options.h`, `src/ui/view_options.c` | Draws the options board's controls |
 | `src/ui/view_plate.h`, `src/ui/view_plate.c` | Draws the parts of a plate |
 | `src/ui/view_line.h`, `src/ui/view_line.c` | Places a picture or a text on a line of the small font |
+| `src/ui/view_fit.h`, `src/ui/view_fit.c` | Draws a text cut to a width |
 | `src/platform/main.c` | Hands the firmware's entry point to `app` |
 | `src/platform/app.h`, `src/platform/app.c` | Runs the application's event loop |
 | `src/platform/backlight.h`, `src/platform/backlight.c` | Gives the display the light asked for |

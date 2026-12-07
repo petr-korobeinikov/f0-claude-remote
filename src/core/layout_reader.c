@@ -169,15 +169,16 @@ static bool layout_reader_take_mark(const char* value, LayoutLabel* label) {
     return false;
 }
 
-/* Like the keys, the text goes past the last cell's and stays only with a whole cell. */
+/* Like the keys, a text goes past the last one kept: a cell's stays only with a whole cell, the
+ * name at once. */
 static bool
-    layout_reader_take_text(LayoutReader* layout_reader, const char* value, LayoutLabel* label) {
+    layout_reader_take_text(LayoutReader* layout_reader, const char* value, const char** text) {
     size_t size = strlen(value) + 1;
     if(!layout_reader_is_text(value) ||
        size > layout_reader_size_max - layout_reader->text_count) {
         return false;
     }
-    label->text = memcpy(&layout_reader->texts[layout_reader->text_count], value, size);
+    *text = memcpy(&layout_reader->texts[layout_reader->text_count], value, size);
     return true;
 }
 
@@ -213,7 +214,7 @@ static bool
         whole = false;
     }
     if(layout_source_read(source, "text", &value) == LayoutSourceReadValue &&
-       !layout_reader_take_text(layout_reader, value, &cell.label)) {
+       !layout_reader_take_text(layout_reader, value, &cell.label.text)) {
         whole = false;
     }
     if(button == layout_reader_no_button || gesture == layout_reader_no_gesture) {
@@ -234,14 +235,18 @@ static bool
     return true;
 }
 
-static bool layout_reader_read_opening(LayoutSource* source) {
+static bool layout_reader_read_opening(LayoutReader* layout_reader, LayoutSource* source) {
     const char* value = NULL;
-    return layout_source_read(source, "Filetype", &value) == LayoutSourceReadValue &&
-           strcmp(value, layout_reader_type) == 0 &&
-           layout_source_read(source, "Version", &value) == LayoutSourceReadValue &&
-           strcmp(value, layout_reader_version) == 0 &&
-           layout_source_read(source, "Name", &value) == LayoutSourceReadValue &&
-           layout_reader_is_text(value);
+    bool opened = layout_source_read(source, "Filetype", &value) == LayoutSourceReadValue &&
+                  strcmp(value, layout_reader_type) == 0 &&
+                  layout_source_read(source, "Version", &value) == LayoutSourceReadValue &&
+                  strcmp(value, layout_reader_version) == 0 &&
+                  layout_source_read(source, "Name", &value) == LayoutSourceReadValue;
+    if(!opened || !layout_reader_take_text(layout_reader, value, &layout_reader->layout.name)) {
+        return false;
+    }
+    layout_reader->text_count += strlen(layout_reader->layout.name) + 1;
+    return true;
 }
 
 LayoutReader* layout_reader_alloc(void) {
@@ -264,7 +269,7 @@ const Layout* layout_reader_read(LayoutReader* layout_reader, LayoutSource* sour
     layout_reader->key_count = 0;
     layout_reader->text_count = 0;
     if(layout_source_size(source) > layout_reader_size_max ||
-       !layout_reader_read_opening(source)) {
+       !layout_reader_read_opening(layout_reader, source)) {
         return NULL;
     }
     const char* value = NULL;

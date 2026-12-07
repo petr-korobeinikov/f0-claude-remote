@@ -476,6 +476,53 @@ static char* layout_reader_test_repeat(const char* word, size_t times) {
     return repeated;
 }
 
+static void test_the_name_kept(void) {
+    const LayoutSourceFakeField edges[] = {
+        {"Filetype", "Claude Remote Layout"}, {"Version", "1"}, {"Name", " ~"}};
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout = layout_reader_test_read(
+        layout_reader,
+        layout_reader_test_opening,
+        LAYOUT_READER_TEST_COUNT(layout_reader_test_opening));
+    assert(layout != NULL);
+    assert(strcmp(layout->name, "My layout") == 0);
+    layout = layout_reader_test_read(layout_reader, edges, LAYOUT_READER_TEST_COUNT(edges));
+    assert(layout != NULL);
+    assert(strcmp(layout->name, " ~") == 0);
+    layout_reader_free(layout_reader);
+}
+
+/* 4047 characters fill a file of 4096 bytes after its Filetype and Version. */
+static const size_t layout_reader_test_long_name_length = 4047;
+
+static void test_the_longest_name(void) {
+    char* name = layout_reader_test_repeat("a", layout_reader_test_long_name_length);
+    const LayoutSourceFakeField fields[] = {
+        {"Filetype", "Claude Remote Layout"}, {"Version", "1"}, {"Name", name}};
+    LayoutSource* source = layout_source_fake_alloc(fields, LAYOUT_READER_TEST_COUNT(fields));
+    assert(layout_source_size(source) == 4096);
+    LayoutReader* layout_reader = layout_reader_alloc();
+    const Layout* layout = layout_reader_read(layout_reader, source);
+    layout_source_fake_free(source);
+    assert(layout != NULL);
+    assert(strcmp(layout->name, name) == 0);
+    free(name);
+    layout_reader_free(layout_reader);
+}
+
+static void test_a_name_past_the_room(void) {
+    char* name = layout_reader_test_repeat("a", 4096);
+    const LayoutSourceFakeField fields[] = {
+        {"Filetype", "Claude Remote Layout"}, {"Version", "1"}, {"Name", name}};
+    LayoutSource* source = layout_source_fake_alloc(fields, LAYOUT_READER_TEST_COUNT(fields));
+    layout_source_fake_set_size(source, 4096);
+    LayoutReader* layout_reader = layout_reader_alloc();
+    assert(layout_reader_read(layout_reader, source) == NULL);
+    layout_source_fake_free(source);
+    free(name);
+    layout_reader_free(layout_reader);
+}
+
 /* 1338 times `up` fill a file of 4096 bytes whose name is one letter. */
 static const size_t layout_reader_test_long_action_keys = 1338;
 
@@ -754,6 +801,9 @@ int main(void) {
     test_run(test_another_type_or_version);
     test_run(test_no_name);
     test_run(test_a_name_outside_ascii);
+    test_run(test_the_name_kept);
+    test_run(test_the_longest_name);
+    test_run(test_a_name_past_the_room);
     test_run(test_blocks);
     test_run(test_named_in_either_case);
     test_run(test_skipped);

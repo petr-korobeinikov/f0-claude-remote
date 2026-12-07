@@ -98,7 +98,7 @@ static void screen_set_timer(FuriEventLoopTimer* timer, uint32_t duration_ms) {
     }
 }
 
-/* One set asks for one frame (screen_set_state): two would flash under `Connected` first. */
+/* One set asks for one frame (screen_set_state): two would flash under the layout's name first. */
 void screen_confirm(Screen* screen, const LayoutCell* cell, uint32_t flash_ms, uint32_t sent_ms) {
     ViewState state = screen_state(screen);
     state.flash = flash_ms > 0 ? cell : NULL;

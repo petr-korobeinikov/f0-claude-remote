@@ -21,48 +21,6 @@ with no menu first and no system status bar.
 - **WHEN** `mise run launch` runs
 - **THEN** the device shows the screen, with no status bar above it
 
-### Requirement: The screen shows the status and every button's action
-The main screen, with the link up, voice off and no flash running, SHALL show a status row above a ring of the device's buttons,
-with a thin frame on every action taken by a press,
-a black plate on every held one,
-and, until a button is pressed on it, a legend saying so.
-The ring and Back's plate SHALL stand in one outline, shaped as the recess the device's case has around its buttons.
-
-#### Scenario: Status row
-- **WHEN** the main screen shows with no flash running, before a press on it
-- **THEN** the top row reads, left to right,
-  a Bluetooth mark, `Connected`, and a legend of `HOLD` joined to `TAP`,
-  above a line across the display
-
-#### Scenario: Legend
-- **WHEN** the main screen shows with no flash running
-- **THEN** a ring holds an element split by a diagonal,
-  a microphone at its upper left and an Enter arrow at its lower right,
-  with `/effort high` and an up arrow at the ring's top,
-  `/clear` and a left arrow on its left,
-  a right arrow and `Esc` on its right,
-  `/effort max` and a down arrow at its bottom,
-  and a Back mark and `exit` under `Esc`
-
-#### Scenario: The recess
-- **WHEN** the main screen shows with no flash running
-- **THEN** one outline holds the split element and Back's plate, and passes under the ring's four plates:
-  round about the ring, then narrowing to a round end past Back's plate, with a level bottom,
-  and no line of it inside a plate
-
-#### Scenario: Hold and press read apart
-- **WHEN** the main screen shows with no flash running, before a press on it
-- **THEN** `HOLD`, `/effort high`, `/effort max`, the microphone, `/clear`, `Esc`, `exit` and the Back mark stand white on a black plate,
-  and `TAP`, the four arrows and the Enter arrow stand black in a thin frame
-
-#### Scenario: The board
-- **WHEN** the link comes up with voice off and no flash running, before a press on the main screen
-- **THEN** a frame read off the device equals board `D_Main`
-
-#### Scenario: Nothing clipped
-- **WHEN** the application is open, in any state
-- **THEN** every label is whole and stands clear of its neighbors
-
 ### Requirement: Holding Back leaves the application
 Holding Back for the device's long press SHALL end the application, from the options as from the main screen,
 and a short press SHALL end nothing,
@@ -88,7 +46,8 @@ except on `D_stopped`, where Back's press ends it at once.
 - **THEN** it exits 0, its log reads `App closed`, and the application opens again
 
 ### Requirement: Voice has a screen of its own
-While voice is on, the screen SHALL show, white on black, the Bluetooth mark and `Connected` above a line across the display,
+While voice is on, the screen SHALL show, white on black,
+the Bluetooth mark and the name of the layout of the buttons, as `status-row` gives it, above a line across the display,
 a microphone, `Listening` and `Release OK to stop`,
 with no legend and no ring.
 When the hold of Up, Down, Left or Right started voice,
@@ -146,7 +105,8 @@ with the element's frame unchanged.
 - **THEN** the voice screen shows throughout
 
 ### Requirement: The status follows the link
-The screen SHALL read `Connected` only while the Mac holds the link, which over Bluetooth means paired.
+The screen SHALL show the ring, under the name of the layout of the buttons,
+only while the Mac holds the link, which over Bluetooth means paired.
 While the link is offered with none up and the options are closed, it SHALL show `No link` and `Reconnecting...` with no ring,
 and `Keys are not sent` unless a voice was cut.
 Every no-link board SHALL keep its two lines on the rows of `D_stopped`.
@@ -321,23 +281,6 @@ and a legend of `HOLD` alone, white on a black plate, ending the status row wher
 #### Scenario: Right's hold for USB
 - **WHEN** the owner looks at `D_disconnected` on the device
 - **THEN** Right's hold shows on a black plate reading `Switch to` and the USB mark
-
-### Requirement: The status row names the action sent
-From an action's flash on, the main screen's status row SHALL read `Sent:` and the action's label, as the ring draws it,
-in place of `Connected`, for 3 s or until another action is sent:
-one that flashes takes the row for 3 s of its own, and the start of voice leaves it to `Connected`.
-
-#### Scenario: Three seconds
-- **WHEN** an action flashes, and no other is sent
-- **THEN** the row names it for 3 s from the flash's start, and a frame then equals `D_Main`
-
-#### Scenario: Another action
-- **WHEN** Down is tapped while the row names Up's tap
-- **THEN** a frame equals `D_sent_down`, and none equals `D_Main` until 3 s after Down's tap
-
-#### Scenario: Voice
-- **WHEN** voice starts while the row names an action, and stops before its 3 s pass
-- **THEN** a frame equals `D_Main`
 
 ### Requirement: A button's label comes from the layout
 The label the main screen shows for a tap and for a hold of each button but Back SHALL be data:

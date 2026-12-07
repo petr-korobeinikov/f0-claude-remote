@@ -7,6 +7,7 @@
  * draft. Effort max's chord must not end in Ctrl+Q, which starts a recording even as a chord's
  * second key. */
 const Layout layout_builtin = {
+    .name = "Default",
     .cells =
         {
             [KeymapKeyUp] =

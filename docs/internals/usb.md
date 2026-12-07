@@ -87,7 +87,7 @@ and `/int/.bt.keys` keeps its MD5
 
 ## The link queue
 
-Emptying the queue keeps a `Connected` left by one link from reading as the other's.
+Emptying the queue keeps one link's report of a link up from reading as the other's.
 An event already pending on the emptied queue then calls nothing
 (firmware 1.5.1's sources: [`event_loop.c`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/furi/core/event_loop.c#L107)).
 
@@ -101,7 +101,7 @@ Setting it reports a link already up
 (firmware 1.5.1's sources: [`furi_hal_usb_hid.c`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/targets/f7/furi_hal/furi_hal_usb_hid.c#L279-L289)),
 so USB taken with the cable in needs no press.
 
-`Connected` follows bus activity, before the Mac configures the keyboard
+The link reads as up on bus activity, before the Mac configures the keyboard
 (firmware 1.5.1's sources: [`furi_hal_usb_hid.c`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/targets/f7/furi_hal/furi_hal_usb_hid.c#L433)),
 so a press in that gap sends nothing.
 
