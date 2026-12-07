@@ -10,7 +10,7 @@ when it reads them, and what it opens with when the core takes one and when it t
 ### Requirement: Layout files lie in one folder of the SD card
 At its opening, and then alone, the application SHALL choose among the files of `apps_data/f0_claude_remote/layout/`
 on the SD card, whatever their names, as `layout-choice` says, and SHALL open with the layout of the buttons chosen.
-A rejected file SHALL change nothing else,
+A rejected file SHALL bring the notice `layout-notice` gives it and change nothing else,
 and the application SHALL neither make that folder nor write to it.
 
 #### Scenario: On the card
@@ -18,7 +18,7 @@ and the application SHALL neither make that folder nor write to it.
   but `05-broken` names the `action` of Up's tap `acton`,
   `10-first` gives Up's hold `action: ctrl+x ctrl+x` with no `mark` and no `text`,
   and `20-second` leaves Down's hold out;
-  and the application is launched
+  and the application is launched, and its notice ended by a tap
 - **THEN** the main screen's frame equals `D_Main` but for the label of Up's hold, which it lacks,
   and the folder still holds the three files as planted
 

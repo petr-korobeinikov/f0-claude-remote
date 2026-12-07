@@ -51,8 +51,12 @@ static const Layout keymap_test_voice_layout = {
         },
 };
 
+static const LayoutNotice keymap_test_no_notice = {.file = ""};
+
+static const LayoutNotice keymap_test_notice = {.file = "05-broken"};
+
 static Keymap* keymap_test_alloc(void) {
-    return keymap_alloc(&keymap_test_layout);
+    return keymap_alloc(&keymap_test_layout, &keymap_test_no_notice);
 }
 
 static Keymap* keymap_test_alloc_connected(void) {
@@ -103,13 +107,13 @@ static Action keymap_test_hold(Keymap* keymap, KeymapKey key) {
 }
 
 static Keymap* keymap_test_alloc_other_layout(void) {
-    Keymap* keymap = keymap_alloc(&keymap_test_other_layout);
+    Keymap* keymap = keymap_alloc(&keymap_test_other_layout, &keymap_test_no_notice);
     keymap_set_connected(keymap, true);
     return keymap;
 }
 
 static Keymap* keymap_test_alloc_voice_layout(void) {
-    Keymap* keymap = keymap_alloc(&keymap_test_voice_layout);
+    Keymap* keymap = keymap_alloc(&keymap_test_voice_layout, &keymap_test_no_notice);
     keymap_set_connected(keymap, true);
     return keymap;
 }
@@ -123,6 +127,16 @@ static Keymap* keymap_test_alloc_options(void) {
 static Keymap* keymap_test_alloc_options_no_link(void) {
     Keymap* keymap = keymap_test_alloc_options();
     keymap_set_connected(keymap, false);
+    return keymap;
+}
+
+static Keymap* keymap_test_alloc_notice(void) {
+    return keymap_alloc(&keymap_test_layout, &keymap_test_notice);
+}
+
+static Keymap* keymap_test_alloc_notice_connected(void) {
+    Keymap* keymap = keymap_test_alloc_notice();
+    keymap_set_connected(keymap, true);
     return keymap;
 }
 
@@ -286,7 +300,7 @@ static void test_keys_last_until_the_next_event(void) {
 }
 
 static void test_nothing_else_answers_keys(void) {
-    Keymap* keymap = keymap_alloc(&keymap_test_other_layout);
+    Keymap* keymap = keymap_alloc(&keymap_test_other_layout, &keymap_test_no_notice);
     assert_no_keys(keymap);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_set_connected(keymap, true);
@@ -1491,6 +1505,114 @@ static void test_legend_stays_away(void) {
     keymap_free(keymap);
 }
 
+static void test_fresh_keymap_with_a_notice_opens_on_it(void) {
+    Keymap* keymap = keymap_test_alloc_notice();
+    assert(keymap_mode(keymap) == ModeNoticeNoLink);
+    assert(keymap_wait(keymap) == KeymapWaitStart);
+    assert(keymap_notice(keymap) == &keymap_test_notice);
+    keymap_free(keymap);
+
+    keymap = keymap_test_alloc();
+    assert(keymap_mode(keymap) == ModeNoLink);
+    assert(keymap_wait(keymap) == KeymapWaitStart);
+    keymap_free(keymap);
+}
+
+static void test_tap_ok_ends_the_notice(void) {
+    Keymap* keymap = keymap_test_alloc_notice_connected();
+    keymap_handle(keymap, KeymapKeyOk, KeymapEventPress);
+    assert(keymap_handle(keymap, KeymapKeyOk, KeymapEventShort) == ActionNone);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_wait(keymap) == KeymapWaitKeep);
+    keymap_handle(keymap, KeymapKeyOk, KeymapEventRelease);
+    assert(keymap_test_tap(keymap, KeymapKeyUp) == ActionSend);
+    assert(keymap_mode(keymap) == ModeMain);
+    keymap_set_connected(keymap, false);
+    assert(keymap_mode(keymap) == ModeNoLink);
+    keymap_set_connected(keymap, true);
+    assert(keymap_mode(keymap) == ModeMain);
+    keymap_free(keymap);
+
+    keymap = keymap_test_alloc_notice();
+    keymap_handle(keymap, KeymapKeyOk, KeymapEventPress);
+    assert(keymap_handle(keymap, KeymapKeyOk, KeymapEventShort) == ActionNone);
+    assert(keymap_mode(keymap) == ModeNoLink);
+    assert(keymap_wait(keymap) == KeymapWaitKeep);
+    keymap_handle(keymap, KeymapKeyOk, KeymapEventRelease);
+    keymap_time_out(keymap);
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
+    assert(keymap_mode(keymap) == ModeNoLink);
+    keymap_free(keymap);
+}
+
+static void test_notice_acts_only_on_held_back(void) {
+    Keymap* (*const allocs[])(void) = {
+        keymap_test_alloc_notice,
+        keymap_test_alloc_notice_connected,
+    };
+    for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
+        for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
+            for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
+                if(key == KeymapKeyOk && event == KeymapEventShort) {
+                    continue;
+                }
+                Keymap* keymap = allocs[i]();
+                Mode mode = keymap_mode(keymap);
+                Link link = keymap_link(keymap);
+                Action expected = key == KeymapKeyBack && event == KeymapEventLong ? ActionExit :
+                                                                                     ActionNone;
+                if(event == KeymapEventShort || event == KeymapEventLong) {
+                    keymap_handle(keymap, key, KeymapEventPress);
+                }
+                assert(keymap_handle(keymap, key, event) == expected);
+                assert(keymap_mode(keymap) == mode);
+                assert(keymap_link(keymap) == link);
+                keymap_free(keymap);
+            }
+        }
+    }
+
+    Keymap* keymap = keymap_test_alloc_notice();
+    keymap_handle(keymap, KeymapKeyOk, KeymapEventPress);
+    keymap_set_connected(keymap, true);
+    assert(keymap_handle(keymap, KeymapKeyOk, KeymapEventShort) == ActionNone);
+    assert(keymap_mode(keymap) == ModeNotice);
+    keymap_handle(keymap, KeymapKeyOk, KeymapEventPress);
+    keymap_set_connected(keymap, false);
+    assert(keymap_handle(keymap, KeymapKeyOk, KeymapEventShort) == ActionNone);
+    assert(keymap_mode(keymap) == ModeNoticeNoLink);
+    keymap_free(keymap);
+}
+
+static void test_link_moves_the_notice_between_its_modes(void) {
+    Keymap* keymap = keymap_test_alloc_notice();
+    assert(keymap_set_connected(keymap, true) == ActionNone);
+    assert(keymap_mode(keymap) == ModeNotice);
+    assert(keymap_wait(keymap) == KeymapWaitStop);
+    assert(keymap_set_connected(keymap, true) == ActionNone);
+    assert(keymap_mode(keymap) == ModeNotice);
+    assert(keymap_wait(keymap) == KeymapWaitKeep);
+    assert(keymap_set_connected(keymap, false) == ActionNone);
+    assert(keymap_mode(keymap) == ModeNoticeNoLink);
+    assert(keymap_wait(keymap) == KeymapWaitStart);
+    assert(keymap_set_connected(keymap, false) == ActionNone);
+    assert(keymap_mode(keymap) == ModeNoticeNoLink);
+    assert(keymap_wait(keymap) == KeymapWaitKeep);
+    keymap_free(keymap);
+}
+
+static void test_wait_ends_the_notice_with_give_up(void) {
+    Keymap* keymap = keymap_test_alloc_notice();
+    assert(keymap_time_out(keymap) == ActionGiveUp);
+    assert(keymap_mode(keymap) == ModeStopped);
+    keymap_free(keymap);
+
+    keymap = keymap_test_alloc_notice_connected();
+    assert(keymap_time_out(keymap) == ActionNone);
+    assert(keymap_mode(keymap) == ModeNotice);
+    keymap_free(keymap);
+}
+
 int main(void) {
     test_run(test_tap_acts);
     test_run(test_tap_on_back_opens_the_options);
@@ -1595,5 +1717,10 @@ int main(void) {
     test_run(test_press_on_the_main_screen_ends_the_legend);
     test_run(test_nothing_else_ends_the_legend);
     test_run(test_legend_stays_away);
+    test_run(test_fresh_keymap_with_a_notice_opens_on_it);
+    test_run(test_tap_ok_ends_the_notice);
+    test_run(test_notice_acts_only_on_held_back);
+    test_run(test_link_moves_the_notice_between_its_modes);
+    test_run(test_wait_ends_the_notice_with_give_up);
     return 0;
 }

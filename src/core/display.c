@@ -8,6 +8,8 @@ DisplayLight display_light(Mode mode, bool backlight) {
     case ModeNoLink:
     case ModeVoiceCut:
     case ModeOptionsNoLink:
+    case ModeNotice:
+    case ModeNoticeNoLink:
         return backlight ? DisplayLightOn : DisplayLightAuto;
     case ModeStopped:
         break;

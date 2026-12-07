@@ -9,6 +9,7 @@ static const uint32_t keymap_link_wait_ms = 60000;
 
 struct Keymap {
     const Layout* layout;
+    const LayoutNotice* notice;
     Mode mode;
     bool pressed[KeymapKeyMAX];
     KeymapKey voice_key;
@@ -23,6 +24,8 @@ struct Keymap {
 static const LayoutCell keymap_no_cell = {.action = ActionNone};
 
 static const KeymapKey keymap_no_voice_key = KeymapKeyMAX;
+
+static const KeymapKey keymap_notice_key = KeymapKeyOk;
 
 static const Link keymap_other_links[LinkMAX] = {
     [LinkBluetooth] = LinkUsb,
@@ -39,10 +42,12 @@ static uint32_t keymap_mode_wait_ms(Mode mode) {
     case ModeNoLink:
     case ModeVoiceCut:
     case ModeOptionsNoLink:
+    case ModeNoticeNoLink:
         return keymap_link_wait_ms;
     case ModeMain:
     case ModeVoice:
     case ModeOptions:
+    case ModeNotice:
     case ModeStopped:
         break;
     }
@@ -106,10 +111,15 @@ static void keymap_tap_options(Keymap* keymap, KeymapKey key, Mode closed) {
     }
 }
 
-Keymap* keymap_alloc(const Layout* layout) {
+static bool keymap_ends_notice(KeymapKey key, KeymapEvent event) {
+    return key == keymap_notice_key && event == KeymapEventShort;
+}
+
+Keymap* keymap_alloc(const Layout* layout, const LayoutNotice* notice) {
     Keymap* keymap = malloc(sizeof(Keymap));
     keymap->layout = layout;
-    keymap->mode = ModeNoLink;
+    keymap->notice = notice;
+    keymap->mode = notice->file[0] != '\0' ? ModeNoticeNoLink : ModeNoLink;
     keymap_forget_presses(keymap);
     keymap->voice_key = keymap_no_voice_key;
     keymap->link = LinkBluetooth;
@@ -192,6 +202,16 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
             keymap_tap_options(keymap, key, ModeNoLink);
         }
         break;
+    case ModeNotice:
+        if(keymap_ends_notice(key, event)) {
+            keymap_set_mode(keymap, ModeMain);
+        }
+        break;
+    case ModeNoticeNoLink:
+        if(keymap_ends_notice(key, event)) {
+            keymap_set_mode(keymap, ModeNoLink);
+        }
+        break;
     case ModeStopped:
         if(event != KeymapEventPress) {
             break;
@@ -239,6 +259,16 @@ Action keymap_set_connected(Keymap* keymap, bool connected) {
             keymap_set_mode(keymap, ModeOptions);
         }
         break;
+    case ModeNotice:
+        if(!connected) {
+            keymap_set_mode(keymap, ModeNoticeNoLink);
+        }
+        break;
+    case ModeNoticeNoLink:
+        if(connected) {
+            keymap_set_mode(keymap, ModeNotice);
+        }
+        break;
     case ModeStopped:
         break;
     }
@@ -273,6 +303,10 @@ uint32_t keymap_wait_ms(const Keymap* keymap) {
 
 const Layout* keymap_layout(const Keymap* keymap) {
     return keymap->layout;
+}
+
+const LayoutNotice* keymap_notice(const Keymap* keymap) {
+    return keymap->notice;
 }
 
 Mode keymap_mode(const Keymap* keymap) {

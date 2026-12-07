@@ -7,5 +7,7 @@ typedef enum {
     ModeNoLink,
     ModeVoiceCut,
     ModeOptionsNoLink,
+    ModeNotice,
+    ModeNoticeNoLink,
     ModeStopped,
 } Mode;

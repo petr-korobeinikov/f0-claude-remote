@@ -8,6 +8,8 @@ static const Mode display_test_offering[] = {
     ModeNoLink,
     ModeVoiceCut,
     ModeOptionsNoLink,
+    ModeNotice,
+    ModeNoticeNoLink,
 };
 
 static void test_lit_while_the_link_is_held_or_offered(void) {

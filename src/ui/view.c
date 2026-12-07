@@ -5,6 +5,7 @@
 #include "view_fit.h"
 #include "view_line.h"
 #include "view_main.h"
+#include "view_notice.h"
 #include "view_options.h"
 
 typedef struct {
@@ -144,6 +145,14 @@ void view_draw(Canvas* canvas, const ViewState* state) {
     case ModeOptionsNoLink:
         view_draw_title_row(canvas, view_links[state->link].no_link_mark, "Options");
         view_options_draw(canvas, state);
+        break;
+    case ModeNotice:
+        view_draw_title_row(canvas, view_links[state->link].mark, state->layout->name);
+        view_notice_draw(canvas, state->notice);
+        break;
+    case ModeNoticeNoLink:
+        view_draw_title_row(canvas, view_links[state->link].no_link_mark, state->layout->name);
+        view_notice_draw(canvas, state->notice);
         break;
     case ModeStopped:
         view_draw_stopped(canvas, state->link);

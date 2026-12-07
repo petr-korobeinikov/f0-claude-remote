@@ -30,6 +30,7 @@ struct App {
     Battery* battery;
     Keymap* keymap;
     LayoutFolder* layout_folder;
+    LayoutNotice layout_notice;
     OptionsFile* options_file;
     Screen* screen;
     Transport* transport;
@@ -74,6 +75,7 @@ static void app_follow_wait(App* app) {
 
 static void app_follow_keymap(App* app, ViewState* state) {
     state->layout = keymap_layout(app->keymap);
+    state->notice = keymap_notice(app->keymap);
     state->mode = keymap_mode(app->keymap);
     state->voice_key = keymap_voice_key(app->keymap);
     state->link = keymap_link(app->keymap);
@@ -170,7 +172,9 @@ App* app_alloc(void) {
         app->event_loop, app_wait_callback, FuriEventLoopTimerTypeOnce, app);
     app->notification = furi_record_open(RECORD_NOTIFICATION);
     app->layout_folder = layout_folder_card_alloc();
-    app->keymap = keymap_alloc(layout_choice_first(app->layout_folder, &layout_builtin));
+    app->keymap = keymap_alloc(
+        layout_choice_first(app->layout_folder, &layout_builtin, &app->layout_notice),
+        &app->layout_notice);
     app->options_file = options_file_alloc();
     for(Option option = OptionVibration; option < OptionMAX; option++) {
         bool fallback = keymap_option(app->keymap, option);
