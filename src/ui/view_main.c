@@ -8,6 +8,12 @@
 
 static const uint8_t view_main_battery_cells = 20;
 static const int32_t view_main_label_inset = 2;
+/* The canvas's noteLayoutLabels: 2 px before a hold's label and 3 after it. */
+static const size_t view_main_text_margin = 3;
+static const size_t view_main_mark_alone = 0;
+static const int32_t view_main_sent_x = 41;
+/* 2 px before the battery, which follows a press as the legend ends (keymap.c). */
+static const int32_t view_main_sent_end = 97;
 
 typedef struct {
     int32_t x;
@@ -94,17 +100,18 @@ static void view_main_draw_label(
     Canvas* canvas,
     int32_t x,
     int32_t y,
+    size_t width,
     const LayoutLabel* label,
     Color color) {
     canvas_set_color(canvas, color);
     const Icon* icon = view_main_mark_icon(label->mark);
-    int32_t text_x = x;
+    size_t taken = 0;
     if(icon != NULL) {
         view_line_draw_mark(canvas, x, y, icon);
-        text_x = x + icon_get_width(icon) + 1;
+        taken = icon_get_width(icon) + 1;
     }
-    if(label->text != NULL) {
-        view_line_draw_str(canvas, text_x, y, label->text);
+    if(label->text != NULL && taken < width) {
+        view_line_draw_fit_str(canvas, x + (int32_t)taken, y, width - taken, label->text);
     }
     canvas_set_color(canvas, ColorBlack);
 }
@@ -143,8 +150,11 @@ static void view_main_draw_plate(
         const ViewMainHalf* half = &plate->halves[gesture];
         const LayoutCell* cell = &layout->cells[plate->key][gesture];
         Color color = gesture == LayoutGestureHold ? ColorWhite : ColorBlack;
+        size_t width = gesture == LayoutGestureHold ?
+                           half->width - (size_t)view_main_label_inset - view_main_text_margin :
+                           view_main_mark_alone;
         view_main_draw_label(
-            canvas, half->x + view_main_label_inset, half->label_y, &cell->label, color);
+            canvas, half->x + view_main_label_inset, half->label_y, width, &cell->label, color);
         if(cell == flash) {
             canvas_set_color(canvas, ColorXOR);
             view_plate_draw_fill(canvas, half->x, plate->y, half->width);
@@ -178,9 +188,19 @@ static void
     canvas_draw_rframe(canvas, 46, 28, 30, 21, 2);
     view_main_draw_ok_half(canvas, LayoutGestureHold, ColorBlack);
     view_main_draw_label(
-        canvas, 49, 30, &layout->cells[KeymapKeyOk][LayoutGestureHold].label, ColorWhite);
+        canvas,
+        49,
+        30,
+        view_main_mark_alone,
+        &layout->cells[KeymapKeyOk][LayoutGestureHold].label,
+        ColorWhite);
     view_main_draw_label(
-        canvas, 64, 39, &layout->cells[KeymapKeyOk][LayoutGestureTap].label, ColorBlack);
+        canvas,
+        64,
+        39,
+        view_main_mark_alone,
+        &layout->cells[KeymapKeyOk][LayoutGestureTap].label,
+        ColorBlack);
     for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
         if(&layout->cells[KeymapKeyOk][gesture] == flash) {
             view_main_draw_ok_half(canvas, gesture, ColorXOR);
@@ -202,7 +222,13 @@ static void
 void view_main_draw(Canvas* canvas, const ViewState* state) {
     canvas_set_font(canvas, FontSecondary);
     if(state->sent != NULL) {
-        view_main_draw_label(canvas, 41, 2, &state->sent->label, ColorBlack);
+        view_main_draw_label(
+            canvas,
+            view_main_sent_x,
+            2,
+            (size_t)(view_main_sent_end - view_main_sent_x),
+            &state->sent->label,
+            ColorBlack);
     }
     if(state->legend) {
         view_main_draw_legend(canvas);
