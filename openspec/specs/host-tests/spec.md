@@ -219,7 +219,7 @@ a layout of the buttons, which the keymap is handed at its opening.
 Any tap or hold that sends keys SHALL give the same action, whatever its keys.
 The built-in layout SHALL be a unit of `src/core/` with a suite of its own, which pins its every cell.
 The keymap's suite SHALL pin, with layouts of its own, that the keymap answers what its layout gives,
-and the platform SHALL hand the keymap the built-in layout.
+and the platform SHALL hand the keymap the layout the core chose.
 
 #### Scenario: The built-in layout
 - **WHEN** the built-in layout's suite reads the tap and the hold of every button
@@ -246,7 +246,8 @@ and the platform SHALL hand the keymap the built-in layout.
 
 #### Scenario: The platform hands it over
 - **WHEN** `git grep -n 'layout_builtin' -- src/platform` runs
-- **THEN** it prints two lines of `app.c`: the include, and the one that opens the keymap
+- **THEN** it prints two lines of `app.c`: the include,
+  and the one that opens the keymap with the core's choice, the built-in layout its fallback
 
 ### Requirement: The keys a tap or a hold sends come from the layout
 Which keys a tap or a hold sends SHALL be data, voice's key aside: its layout's cell holds them beside the action, however many.
@@ -430,3 +431,21 @@ The reader's suite SHALL pin it.
 #### Scenario: The clear chord
 - **WHEN** the reader reads a block whose action reads `ctrl+x ctrl+l`, the built-in layout's own keys for `/clear`
 - **THEN** its cell gives both keys, and does not say it runs `/clear`
+
+### Requirement: The core chooses the layout the remote opens with
+Which of the folder's files the remote opens with, `layout-choice`'s rule, SHALL be decided in `src/core/`,
+which asks for the folder's names and for a file's layout through an interface it names,
+and is handed the layout to fall back on.
+The choice's suite SHALL pin every scenario of `layout-choice` on a folder of its own,
+which frees each name at the next it hands,
+and the platform SHALL open the keymap with the core's answer, comparing no names itself.
+
+#### Scenario: Every scenario pinned
+- **WHEN** `mise run test` runs
+- **THEN** the choice's suite prints an `ok` line for each of `layout-choice`'s scenarios but `Listings ended`,
+  which the five close together, and the sanitizers report nothing
+
+#### Scenario: The platform follows
+- **WHEN** `git grep -n -E 'layout_choice_first|layout_reader_read|strcmp' -- src/platform` runs
+- **THEN** it prints one line of `app.c`, which opens the keymap with the core's choice,
+  and one of `layout_folder_card.c`, which hands the core's reader a file's fields

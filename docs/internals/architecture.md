@@ -31,6 +31,8 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/layout_builtin.h`, `src/core/layout_builtin.c` | Holds the built-in layout |
 | `src/core/layout_source.h` | Names what the core needs of a layout file |
 | `src/core/layout_reader.h`, `src/core/layout_reader.c` | Reads a layout file into a layout |
+| `src/core/layout_folder.h` | Names what the core needs of the folder of layout files |
+| `src/core/layout_choice.h`, `src/core/layout_choice.c` | Chooses the layout of the buttons the remote opens with |
 | `src/core/keymap.h`, `src/core/keymap.c` | Maps a button event, a link change or the wait's end to an action, given the mode, by its layout |
 | `src/core/feedback.h`, `src/core/feedback.c` | Says how an action confirms itself |
 | `src/core/deed.h`, `src/core/deed.c` | Says which deed an action earns |
@@ -50,6 +52,8 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/platform/backlight.h`, `src/platform/backlight.c` | Gives the display the light asked for |
 | `src/platform/battery.h`, `src/platform/battery.c` | Reports the battery as the firmware measures it |
 | `src/platform/keymap_input.h`, `src/platform/keymap_input.c` | Translates a firmware event for the keymap |
+| `src/platform/layout_folder_card.h`, `src/platform/layout_folder_card.c` | Reads the SD card's folder of layout files |
+| `src/platform/layout_source_file.h`, `src/platform/layout_source_file.c` | Hands the core a layout file's fields |
 | `src/platform/options_file.h`, `src/platform/options_file.c` | Keeps the options in a file on the SD card |
 | `src/platform/screen.h`, `src/platform/screen.c` | Keeps what the display shows |
 | `src/platform/transport_hid.h`, `src/platform/transport_hid.c` | Routes the core's keys to the link in use |
@@ -92,7 +96,8 @@ The wait takes a timer in `app.c`, started and stopped as `keymap.c`'s `keymap_w
 Its end goes to `keymap.c` too, whose answer `actions.c` turns into withdrawing the link,
 and `backlight.c` goes dark, as `display.c` says of the new mode.
 
-At the opening, `app.c` hands `keymap.c` the built-in layout,
+At the opening, `app.c` hands `layout_choice.c` the folder `layout_folder_card.c` reads and the built-in layout,
+then `keymap.c` the layout it answers,
 then `options_file.c` each option `keymap.c` opens with,
 and `keymap.c` the one `options_file.c` answers: read from the SD card, or the one handed where it reads none.
 

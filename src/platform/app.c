@@ -9,9 +9,11 @@
 #include "../core/display.h"
 #include "../core/feedback.h"
 #include "../core/layout_builtin.h"
+#include "../core/layout_choice.h"
 #include "backlight.h"
 #include "battery.h"
 #include "keymap_input.h"
+#include "layout_folder_card.h"
 #include "options_file.h"
 #include "screen.h"
 #include "transport_hid.h"
@@ -27,6 +29,7 @@ struct App {
     Backlight* backlight;
     Battery* battery;
     Keymap* keymap;
+    LayoutFolder* layout_folder;
     OptionsFile* options_file;
     Screen* screen;
     Transport* transport;
@@ -166,7 +169,8 @@ App* app_alloc(void) {
     app->wait_timer = furi_event_loop_timer_alloc(
         app->event_loop, app_wait_callback, FuriEventLoopTimerTypeOnce, app);
     app->notification = furi_record_open(RECORD_NOTIFICATION);
-    app->keymap = keymap_alloc(&layout_builtin);
+    app->layout_folder = layout_folder_card_alloc();
+    app->keymap = keymap_alloc(layout_choice_first(app->layout_folder, &layout_builtin));
     app->options_file = options_file_alloc();
     for(Option option = OptionVibration; option < OptionMAX; option++) {
         bool fallback = keymap_option(app->keymap, option);
@@ -192,6 +196,7 @@ void app_free(App* app) {
     battery_free(app->battery);
     options_file_free(app->options_file);
     keymap_free(app->keymap);
+    layout_folder_card_free(app->layout_folder);
     backlight_free(app->backlight);
     furi_record_close(RECORD_NOTIFICATION);
     furi_event_loop_timer_free(app->wait_timer);

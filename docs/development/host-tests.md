@@ -31,12 +31,16 @@ and with every `*_fake.c` under `test/`:
 - code that sends keys gets a `Transport` from `transport_fake_alloc` in `test/transport_fake.h`,
   reads back each press and release with `transport_fake_count` and `transport_fake_event`;
 - code that reads a layout file gets a `LayoutSource` from `layout_source_fake_alloc` in `test/layout_source_fake.h`,
-  which hands it the fields it is given.
+  which hands it the fields it is given;
+- code that chooses among layout files gets a `LayoutFolder` from `layout_folder_fake_alloc` in `test/layout_folder_fake.h`,
+  which lists the names it is given, hands the layout given each,
+  stops at a file read during a listing and at a listing left open,
+  and reads back each file read with `layout_folder_fake_read_count` and `layout_folder_fake_read_name`.
 
 A `.c` file under `test/` builds into no package, and lint checks it.
 
 ## What only the device checks
 
 The platform layer, `src/platform/`, and the view, `src/ui/`, run only on the device:
-the Bluetooth and USB links, the buttons, the screen, the options' file on the SD card, the buzz and the flash, the dolphin's XP,
+the Bluetooth and USB links, the buttons, the screen, the options' file and the layout files on the SD card, the buzz and the flash, the dolphin's XP,
 and what the keys do in Claude Code.

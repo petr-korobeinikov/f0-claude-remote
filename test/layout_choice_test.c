@@ -1,0 +1,113 @@
+#include <string.h>
+
+#include "layout_choice.h"
+#include "layout_folder_fake.h"
+#include "test.h"
+
+#define LAYOUT_CHOICE_TEST_COUNT(files) (sizeof(files) / sizeof((files)[0]))
+
+static const Layout layout_choice_test_fallback = {0};
+static const Layout layout_choice_test_first = {0};
+static const Layout layout_choice_test_second = {0};
+static const Layout layout_choice_test_third = {0};
+
+static void assert_chooses_second(const char* first, const char* second) {
+    const LayoutFolderFakeFile files[] = {
+        {first, &layout_choice_test_first},
+        {second, &layout_choice_test_second},
+    };
+    LayoutFolder* layout_folder = layout_folder_fake_alloc(files, LAYOUT_CHOICE_TEST_COUNT(files));
+    assert(
+        layout_choice_first(layout_folder, &layout_choice_test_fallback) ==
+        &layout_choice_test_second);
+    layout_folder_fake_free(layout_folder);
+}
+
+static void test_the_first_by_name(void) {
+    const LayoutFolderFakeFile files[] = {
+        {"20-b", &layout_choice_test_second},
+        {"10-a", &layout_choice_test_first},
+        {"30-c", &layout_choice_test_third},
+    };
+    LayoutFolder* layout_folder = layout_folder_fake_alloc(files, LAYOUT_CHOICE_TEST_COUNT(files));
+    assert(
+        layout_choice_first(layout_folder, &layout_choice_test_fallback) ==
+        &layout_choice_test_first);
+    assert(layout_folder_fake_read_count(layout_folder) == 1);
+    assert(strcmp(layout_folder_fake_read_name(layout_folder, 0), "10-a") == 0);
+    layout_folder_fake_free(layout_folder);
+}
+
+static void test_the_order_of_names(void) {
+    assert_chooses_second("b", "B");
+    assert_chooses_second("B", "9-b");
+    assert_chooses_second("9-b", "10-a");
+}
+
+static void test_a_rejected_file(void) {
+    const LayoutFolderFakeFile files[] = {
+        {"30-c", &layout_choice_test_third},
+        {"10-a", NULL},
+        {"20-b", &layout_choice_test_second},
+    };
+    LayoutFolder* layout_folder = layout_folder_fake_alloc(files, LAYOUT_CHOICE_TEST_COUNT(files));
+    assert(
+        layout_choice_first(layout_folder, &layout_choice_test_fallback) ==
+        &layout_choice_test_second);
+    assert(layout_folder_fake_read_count(layout_folder) == 2);
+    assert(strcmp(layout_folder_fake_read_name(layout_folder, 0), "10-a") == 0);
+    assert(strcmp(layout_folder_fake_read_name(layout_folder, 1), "20-b") == 0);
+    layout_folder_fake_free(layout_folder);
+}
+
+static void test_no_file(void) {
+    LayoutFolder* empty = layout_folder_fake_alloc(NULL, 0);
+    assert(
+        layout_choice_first(empty, &layout_choice_test_fallback) == &layout_choice_test_fallback);
+    assert(layout_folder_fake_read_count(empty) == 0);
+    layout_folder_fake_free(empty);
+
+    const LayoutFolderFakeFile files[] = {
+        {"30-c", NULL},
+        {"10-a", NULL},
+        {"20-b", NULL},
+    };
+    LayoutFolder* rejected = layout_folder_fake_alloc(files, LAYOUT_CHOICE_TEST_COUNT(files));
+    assert(
+        layout_choice_first(rejected, &layout_choice_test_fallback) ==
+        &layout_choice_test_fallback);
+    assert(layout_folder_fake_read_count(rejected) == 3);
+    assert(strcmp(layout_folder_fake_read_name(rejected, 0), "10-a") == 0);
+    assert(strcmp(layout_folder_fake_read_name(rejected, 1), "20-b") == 0);
+    assert(strcmp(layout_folder_fake_read_name(rejected, 2), "30-c") == 0);
+    layout_folder_fake_free(rejected);
+}
+
+static void test_a_name_too_long(void) {
+    char too_long[LAYOUT_FOLDER_NAME_SIZE + 1];
+    memset(too_long, 'a', LAYOUT_FOLDER_NAME_SIZE);
+    too_long[LAYOUT_FOLDER_NAME_SIZE] = '\0';
+    char longest[LAYOUT_FOLDER_NAME_SIZE];
+    memset(longest, 'b', LAYOUT_FOLDER_NAME_SIZE - 1);
+    longest[LAYOUT_FOLDER_NAME_SIZE - 1] = '\0';
+    const LayoutFolderFakeFile files[] = {
+        {too_long, &layout_choice_test_first},
+        {longest, &layout_choice_test_second},
+    };
+    LayoutFolder* layout_folder = layout_folder_fake_alloc(files, LAYOUT_CHOICE_TEST_COUNT(files));
+    assert(
+        layout_choice_first(layout_folder, &layout_choice_test_fallback) ==
+        &layout_choice_test_second);
+    assert(layout_folder_fake_read_count(layout_folder) == 1);
+    assert(strcmp(layout_folder_fake_read_name(layout_folder, 0), longest) == 0);
+    layout_folder_fake_free(layout_folder);
+}
+
+int main(void) {
+    test_run(test_the_first_by_name);
+    test_run(test_the_order_of_names);
+    test_run(test_a_rejected_file);
+    test_run(test_no_file);
+    test_run(test_a_name_too_long);
+    return 0;
+}
