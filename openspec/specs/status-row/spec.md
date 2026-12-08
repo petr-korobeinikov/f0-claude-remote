@@ -85,6 +85,7 @@ and whole or cut the label SHALL end short of x 98, a column before the battery.
 
 ### Requirement: The status row says there is no next layout
 From a press of the next layout's cell that `layout-switch` finds no other layout for,
+or of Left or Right on the options' `Layout` row that `options-layout-row` finds none for,
 the main screen's status row SHALL read `No next layout`, whole, short of x 98,
 in place of the name or of `Sent:`, for 3 s or until another cell acts,
 as `The status row names the action sent` has it of `Sent:`.

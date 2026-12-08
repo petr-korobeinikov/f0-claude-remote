@@ -44,7 +44,7 @@ It SHALL end each listing of the folder before it reads a file, and leave none o
 - **THEN** the core answers the second's, never reads the first, and the sanitizers report nothing
 
 #### Scenario: Listings ended
-- **WHEN** the choice's suite runs its twenty tests on its own folder,
+- **WHEN** the choice's suite runs its twenty-four tests on its own folder,
   which stops at a file read during a listing and at a listing left open
 - **THEN** that folder stops none
 
@@ -87,11 +87,11 @@ as the Mac leaves such files beside the ones it copies to the card.
 
 ### Requirement: The next file by name not rejected is chosen
 Asked of the action that asks for the next layout,
-the core SHALL try the files past the one whose layout of the buttons it answered last,
+the core SHALL try the files past the one whose layout it answered last,
 in the order of their names' bytes, then those before it, from the first name,
 and SHALL answer the layout of the first it does not reject, reading none after it and that file itself never.
 Where it rejects each, or the folder lists no other, it SHALL answer none and keep its place.
-Asked of any other action, it SHALL answer none and read no file.
+Asked of any other action but the layout before's, it SHALL answer none and read no file.
 
 #### Scenario: The next by name
 - **WHEN** the folder lists `20-b`, `10-a` and `30-c`, each holding a layout,
@@ -118,5 +118,5 @@ Asked of any other action, it SHALL answer none and read no file.
 - **THEN** it answers none, having read each once, then `20-b`'s
 
 #### Scenario: Any other action
-- **WHEN** it is asked of every other action, the one that sends keys among them
+- **WHEN** it is asked of every other action but the one that asks for the layout before, the one that sends keys among them
 - **THEN** it answers none, having read no file

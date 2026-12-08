@@ -9,4 +9,5 @@ typedef enum {
     ActionGiveUp,
     ActionStartOver,
     ActionNextLayout,
+    ActionPreviousLayout,
 } Action;

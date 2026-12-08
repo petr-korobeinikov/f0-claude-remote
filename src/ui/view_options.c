@@ -2,6 +2,7 @@
 
 #include <f0_claude_remote_icons.h>
 
+#include "view_fit.h"
 #include "view_plate.h"
 
 typedef struct {
@@ -18,6 +19,11 @@ static const int32_t view_options_first_top = 16;
 
 static const int32_t view_options_row_height = 15;
 
+/* The status row's width, so a name reads alike on both. */
+static const size_t view_options_name_width = 60;
+
+static const int32_t view_options_name_center = 81;
+
 static void view_options_draw_plate(Canvas* canvas) {
     view_plate_draw_outline(canvas, 63, 0, 64);
     view_plate_draw_fill(canvas, 63, 0, 36);
@@ -28,15 +34,47 @@ static void view_options_draw_plate(Canvas* canvas) {
 
 /* The text sits 1 px above the frame's middle, where the g of Backlight clears its bottom. */
 static void
-    view_options_draw_row(Canvas* canvas, int32_t top, const ViewOptionsRow* row, bool on) {
+    view_options_draw_option(Canvas* canvas, int32_t top, const ViewState* state, Option option) {
+    const ViewOptionsRow* row = &view_options_rows[option];
     canvas_draw_str(canvas, 5, top + 9, row->name);
     canvas_draw_str_aligned(
-        canvas, 102, top + 9, AlignCenter, AlignBottom, on ? "On" : row->other_value);
+        canvas,
+        102,
+        top + 9,
+        AlignCenter,
+        AlignBottom,
+        state->options[option] ? "On" : row->other_value);
 }
 
-static void view_options_draw_cursor(Canvas* canvas, int32_t top) {
+static void
+    view_options_draw_layout(Canvas* canvas, int32_t top, const ViewState* state, Option option) {
+    UNUSED(option);
+    FuriString* fit = furi_string_alloc();
+    view_fit_str(canvas, view_options_name_width, state->layout->name, fit);
+    canvas_draw_str(canvas, 5, top + 9, "Layout");
+    canvas_draw_str_aligned(
+        canvas,
+        view_options_name_center,
+        top + 9,
+        AlignCenter,
+        AlignBottom,
+        furi_string_get_cstr(fit));
+    furi_string_free(fit);
+}
+
+typedef struct {
+    void (*draw)(Canvas* canvas, int32_t top, const ViewState* state, Option option);
+    int32_t left_x;
+} ViewOptionsKind;
+
+static const ViewOptionsKind view_options_kinds[OptionListRowKindMAX] = {
+    [OptionListRowKindOption] = {.draw = view_options_draw_option, .left_x = 80},
+    [OptionListRowKindLayout] = {.draw = view_options_draw_layout, .left_x = 38},
+};
+
+static void view_options_draw_cursor(Canvas* canvas, int32_t top, int32_t left_x) {
     canvas_draw_rframe(canvas, 1, top, 125, 13, 2);
-    canvas_draw_icon(canvas, 80, top + 2, &I_left);
+    canvas_draw_icon(canvas, left_x, top + 2, &I_left);
     canvas_draw_icon(canvas, 120, top + 2, &I_right);
 }
 
@@ -47,10 +85,10 @@ void view_options_draw(Canvas* canvas, const ViewState* state) {
     canvas_set_font(canvas, FontSecondary);
     view_options_draw_plate(canvas);
     for(size_t row = 0; row < option_list->row_count; row++) {
-        Option option = option_list->rows[row];
-        view_options_draw_row(canvas, top, &view_options_rows[option], state->options[option]);
+        const ViewOptionsKind* kind = &view_options_kinds[option_list->rows[row].kind];
+        kind->draw(canvas, top, state, option_list->rows[row].option);
         if(row == state->cursor) {
-            view_options_draw_cursor(canvas, top);
+            view_options_draw_cursor(canvas, top, kind->left_x);
         }
         top += view_options_row_height;
     }

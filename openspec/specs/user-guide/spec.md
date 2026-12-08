@@ -166,7 +166,8 @@ and `docs/index.md` SHALL link it after Quick start.
   and Home links it while its first link stays Quick start
 
 ### Requirement: Button layouts are written down
-`docs/guide/layouts.md` SHALL say where layout files go, their order and which one a launch opens, how one is written,
+`docs/guide/layouts.md` SHALL say where layout files go, their order and which one a launch opens,
+how the options' `Layout` row moves between them, how one is written,
 what each action, key and mark gives, which Ctrl letters a file cannot send and why, what each mistake costs,
 and how `keybindings.json` runs a command, linking `https://code.claude.com/docs/en/keybindings`.
 
@@ -178,7 +179,8 @@ and how `keybindings.json` runs a command, linking `https://code.claude.com/docs
   each of `layout-keys`' eight reserved letters with who takes it;
   the seven marks; each of the 13 reasons' words with its cost, the file or the block;
   that a broken file shows a notice at launch and the remote opens a layout that loads;
-  that a launch opens the file `next layout` moved to last, if it loads;
+  that a launch opens the file `next layout` or the options moved to last, if it loads;
+  that the options lead with `Layout` while a file gives the layout, Left opening the one before and Right the next;
   that a file's `/clear` earns no XP; and `command:<name>`
 
 ### Requirement: Button layouts give three examples

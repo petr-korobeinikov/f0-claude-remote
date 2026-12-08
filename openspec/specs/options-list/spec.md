@@ -8,16 +8,16 @@ a list the keymap is handed, built in as a unit of the core, where the host suit
 ## Requirements
 
 ### Requirement: The keymap reads the options from a list
-What the options are SHALL be data: a list, which the keymap is handed at its opening,
-with each option's count of values and the value it opens with, and the rows in their order.
-The built-in list SHALL be a unit of `src/core/` with a suite of its own, which pins all three.
+What the options are SHALL be data: a list, handed to the keymap at its opening,
+with each option's count of values and the value it opens with, and the rows in order, each naming an option or the layout.
+The built-in lists, for the built-in layout and a file's, SHALL be a unit of `src/core/` with a suite, which pins them.
 The keymap's suite SHALL pin, with lists of its own, that the keymap answers what its list gives,
-and the platform SHALL hand the keymap the built-in list.
+and the platform SHALL hand it the one the core gives for the file in use.
 
 #### Scenario: The built-in list
-- **WHEN** the built-in list's suite reads it
+- **WHEN** the built-in lists' suite reads the list for the built-in layout and the one for a file's
 - **THEN** Vibration and Backlight each hold two values and open with the second, their `On`,
-  and the rows are Vibration, then Backlight
+  and the rows are Vibration, then Backlight, for the built-in layout, and Layout, Vibration, then Backlight for a file's
 
 #### Scenario: Another list
 - **WHEN** a keymap opens with a list unlike the built-in one:

@@ -113,7 +113,31 @@ static void keymap_forget_answer(Keymap* keymap) {
     keymap->action_cell = &keymap_no_cell;
 }
 
-static void keymap_tap_options(Keymap* keymap, KeymapKey key, Mode closed) {
+typedef Action (*KeymapRowTap)(Keymap* keymap, KeymapKey key, Option option);
+
+static Action keymap_tap_option(Keymap* keymap, KeymapKey key, Option option) {
+    size_t value_count = keymap->option_list->options[option].value_count;
+    keymap->options[option] = keymap_steps[key](keymap->options[option], value_count);
+    return ActionNone;
+}
+
+static const Action keymap_layout_steps[KeymapKeyMAX] = {
+    [KeymapKeyLeft] = ActionPreviousLayout,
+    [KeymapKeyRight] = ActionNextLayout,
+};
+
+static Action keymap_tap_layout(Keymap* keymap, KeymapKey key, Option option) {
+    (void)keymap;
+    (void)option;
+    return keymap_layout_steps[key];
+}
+
+static const KeymapRowTap keymap_row_taps[OptionListRowKindMAX] = {
+    [OptionListRowKindOption] = keymap_tap_option,
+    [OptionListRowKindLayout] = keymap_tap_layout,
+};
+
+static Action keymap_tap_options(Keymap* keymap, KeymapKey key, Mode closed) {
     const OptionList* option_list = keymap->option_list;
 
     if(key == KeymapKeyBack) {
@@ -121,10 +145,10 @@ static void keymap_tap_options(Keymap* keymap, KeymapKey key, Mode closed) {
     } else if(key == KeymapKeyUp || key == KeymapKeyDown) {
         keymap->cursor = keymap_steps[key](keymap->cursor, option_list->row_count);
     } else if(key == KeymapKeyLeft || key == KeymapKeyRight) {
-        Option option = option_list->rows[keymap->cursor];
-        size_t value_count = option_list->options[option].value_count;
-        keymap->options[option] = keymap_steps[key](keymap->options[option], value_count);
+        const OptionListRow* row = &option_list->rows[keymap->cursor];
+        return keymap_row_taps[row->kind](keymap, key, row->option);
     }
+    return ActionNone;
 }
 
 static bool keymap_ends_notice(KeymapKey key, KeymapEvent event) {
@@ -202,7 +226,7 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
         return ActionVoiceStop;
     case ModeOptions:
         if(event == KeymapEventShort) {
-            keymap_tap_options(keymap, key, ModeMain);
+            return keymap_tap_options(keymap, key, ModeMain);
         }
         break;
     case ModeVoiceCut:
@@ -217,7 +241,7 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
         break;
     case ModeOptionsNoLink:
         if(event == KeymapEventShort) {
-            keymap_tap_options(keymap, key, ModeNoLink);
+            return keymap_tap_options(keymap, key, ModeNoLink);
         }
         break;
     case ModeNotice:

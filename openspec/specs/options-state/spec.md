@@ -14,13 +14,13 @@ The keymap's suite SHALL pin when a value or the cursor changes and when each st
 and the feedback's suite the buzz for either value.
 
 #### Scenario: Changed
-- **WHEN** Left or Right is tapped on the options, from a press made there
+- **WHEN** Left or Right is tapped on an option's row of the options, from a press made there
 - **THEN** the core answers the other value of the option under the cursor,
   the other option and the cursor as they were, and no action
 
 #### Scenario: The cursor
 - **WHEN** Up or Down is tapped on the options, from a press made there
-- **THEN** the core answers the other row, every value as it was, and no action
+- **THEN** the core answers the next row or the one before, every value as it was, and no action
 
 #### Scenario: Stayed
 - **WHEN** any other event comes:

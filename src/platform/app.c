@@ -193,14 +193,15 @@ App* app_alloc(void) {
     app->layout_folder = layout_folder_card_alloc();
     app->layout_choice = layout_choice_alloc(app->layout_folder);
     app->options_file = options_file_alloc();
+    const Layout* layout = layout_choice_first(
+        app->layout_choice,
+        options_file_read_layout(app->options_file),
+        &layout_builtin,
+        &app->layout_notice);
     app->keymap = keymap_alloc(
-        layout_choice_first(
-            app->layout_choice,
-            options_file_read_layout(app->options_file),
-            &layout_builtin,
-            &app->layout_notice),
+        layout,
         &app->layout_notice,
-        &option_list_builtin);
+        option_list_builtin_for(layout_choice_in_use(app->layout_choice)));
     for(Option option = OptionVibration; option < OptionMAX; option++) {
         bool fallback = keymap_option(app->keymap, option);
         keymap_set_option(

@@ -97,10 +97,11 @@ static void test_none_and_exit_send_nothing(void) {
     transport_fake_free(transport);
 }
 
-static void test_the_next_layout_sends_nothing(void) {
+static void test_a_move_of_the_layout_sends_nothing(void) {
     Transport* transport = transport_fake_alloc();
 
     actions_perform(transport, ActionNextLayout, &actions_test_two_keys);
+    actions_perform(transport, ActionPreviousLayout, &actions_test_two_keys);
 
     assert(transport_fake_count(transport) == 0);
     assert(transport_fake_offered(transport));
@@ -137,7 +138,7 @@ int main(void) {
     test_run(test_voice_start_leaves_ctrl_q_down);
     test_run(test_voice_stop_releases_ctrl_q);
     test_run(test_none_and_exit_send_nothing);
-    test_run(test_the_next_layout_sends_nothing);
+    test_run(test_a_move_of_the_layout_sends_nothing);
     test_run(test_give_up_withdraws_sending_nothing);
     test_run(test_start_over_offers_sending_nothing);
     return 0;

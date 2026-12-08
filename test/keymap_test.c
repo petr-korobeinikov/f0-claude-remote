@@ -61,7 +61,7 @@ static const OptionList keymap_test_option_list = {
             [OptionVibration] = {.value_count = 2, .opening_value = true},
             [OptionBacklight] = {.value_count = 2, .opening_value = true},
         },
-    OPTION_LIST_ROWS(OptionVibration, OptionBacklight),
+    OPTION_LIST_ROWS({.option = OptionVibration}, {.option = OptionBacklight}),
 };
 
 static const OptionList keymap_test_long_option_list = {
@@ -70,7 +70,23 @@ static const OptionList keymap_test_long_option_list = {
             [OptionVibration] = {.value_count = 3, .opening_value = 0},
             [OptionBacklight] = {.value_count = 4, .opening_value = 2},
         },
-    OPTION_LIST_ROWS(OptionVibration, OptionVibration, OptionBacklight, OptionBacklight),
+    OPTION_LIST_ROWS(
+        {.option = OptionVibration},
+        {.option = OptionVibration},
+        {.option = OptionBacklight},
+        {.option = OptionBacklight}),
+};
+
+static const OptionList keymap_test_layout_option_list = {
+    .options =
+        {
+            [OptionVibration] = {.value_count = 2, .opening_value = true},
+            [OptionBacklight] = {.value_count = 2, .opening_value = true},
+        },
+    OPTION_LIST_ROWS(
+        {.kind = OptionListRowKindLayout},
+        {.option = OptionVibration},
+        {.option = OptionBacklight}),
 };
 
 static Keymap* keymap_test_alloc(void) {
@@ -158,6 +174,20 @@ static Keymap* keymap_test_alloc_long_options(void) {
 
 static Keymap* keymap_test_alloc_options_no_link(void) {
     Keymap* keymap = keymap_test_alloc_options();
+    keymap_set_connected(keymap, false);
+    return keymap;
+}
+
+static Keymap* keymap_test_alloc_layout_options(void) {
+    Keymap* keymap =
+        keymap_alloc(&keymap_test_layout, &keymap_test_no_notice, &keymap_test_layout_option_list);
+    keymap_set_connected(keymap, true);
+    keymap_test_tap(keymap, KeymapKeyBack);
+    return keymap;
+}
+
+static Keymap* keymap_test_alloc_layout_options_no_link(void) {
+    Keymap* keymap = keymap_test_alloc_layout_options();
     keymap_set_connected(keymap, false);
     return keymap;
 }
@@ -1288,7 +1318,7 @@ static void test_side_tap_on_the_options_switches_the_option_under_the_cursor(vo
     const KeymapKey keys[] = {KeymapKeyRight, KeymapKeyLeft, KeymapKeyLeft, KeymapKeyRight};
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
         for(size_t row = 0; row < keymap_test_option_list.row_count; row++) {
-            Option option = keymap_test_option_list.rows[row];
+            Option option = keymap_test_option_list.rows[row].option;
             Keymap* keymap = allocs[i]();
             Mode mode = keymap_mode(keymap);
             while(keymap_cursor(keymap) != row) {
@@ -1335,6 +1365,31 @@ static void test_side_tap_steps_the_option_its_row_names(void) {
     assert(keymap_option(keymap, OptionVibration) == 1);
     assert(keymap_option(keymap, OptionBacklight) == 2);
     keymap_free(keymap);
+}
+
+static void assert_side_tap_on_the_layout_row_answers(KeymapKey key, Action action) {
+    Keymap* (*const allocs[])(void) = {
+        keymap_test_alloc_layout_options,
+        keymap_test_alloc_layout_options_no_link,
+    };
+    for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
+        Keymap* keymap = allocs[i]();
+        Mode mode = keymap_mode(keymap);
+        assert(keymap_test_tap(keymap, key) == action);
+        assert(keymap_option(keymap, OptionVibration));
+        assert(keymap_option(keymap, OptionBacklight));
+        assert(keymap_cursor(keymap) == 0);
+        assert(keymap_mode(keymap) == mode);
+        keymap_free(keymap);
+    }
+}
+
+static void test_right_tap_on_the_layout_row_asks_for_the_next_layout(void) {
+    assert_side_tap_on_the_layout_row_answers(KeymapKeyRight, ActionNextLayout);
+}
+
+static void test_left_tap_on_the_layout_row_asks_for_the_layout_before(void) {
+    assert_side_tap_on_the_layout_row_answers(KeymapKeyLeft, ActionPreviousLayout);
 }
 
 static void test_up_or_down_tap_on_the_options_moves_the_cursor(void) {
@@ -1859,6 +1914,8 @@ int main(void) {
     test_run(test_right_tap_steps_round_the_option_values);
     test_run(test_left_tap_steps_round_the_option_values_back);
     test_run(test_side_tap_steps_the_option_its_row_names);
+    test_run(test_right_tap_on_the_layout_row_asks_for_the_next_layout);
+    test_run(test_left_tap_on_the_layout_row_asks_for_the_layout_before);
     test_run(test_up_or_down_tap_on_the_options_moves_the_cursor);
     test_run(test_up_or_down_tap_steps_round_the_rows);
     test_run(test_nothing_else_switches_an_option);

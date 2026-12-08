@@ -21,7 +21,8 @@ while the built-in layout is in use, those two alone, as `options` has them.
 
 #### Scenario: A long name
 - **WHEN** the folder's only file is `status-row`'s `A long name is cut` file, named `OpenSpec review`, and Back is tapped
-- **THEN** a frame equals `E_options_three_layout` outside rows 16..28, which equal `E_options_layout_long`'s
+- **THEN** a frame equals `E_options_three_layout` outside rows 16..28, which equal `E_options_layout_long`'s in x 0..126,
+  short of its scrollbar
 
 ### Requirement: Left and Right on the layout's row move to another layout
 On the options, a tap on Right on `Layout`'s row SHALL open the layout `layout-choice` answers for the next layout,

@@ -34,6 +34,7 @@ void actions_perform(Transport* transport, Action action, const KeySequence* seq
     case ActionNone:
     case ActionExit:
     case ActionNextLayout:
+    case ActionPreviousLayout:
         break;
     }
 }

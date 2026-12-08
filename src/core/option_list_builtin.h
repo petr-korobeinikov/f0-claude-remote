@@ -2,4 +2,5 @@
 
 #include "option_list.h"
 
-extern const OptionList option_list_builtin;
+/* An empty name is the built-in layout's. */
+const OptionList* option_list_builtin_for(const char* layout_file);

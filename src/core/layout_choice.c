@@ -120,11 +120,14 @@ const char* layout_choice_in_use(const LayoutChoice* layout_choice) {
     return layout_choice->in_use;
 }
 
-/* A NULL end reads to the last name; the end is never read itself. */
-static const Layout* layout_choice_read_before(LayoutChoice* layout_choice, const char* end) {
+/* A NULL end reads to the last name in the order; the end is never read itself. */
+static const Layout* layout_choice_read_until(
+    LayoutChoice* layout_choice,
+    LayoutChoiceOrder order,
+    const char* end) {
     LayoutRejection rejection;
-    while(layout_choice_nearest_past(layout_choice, layout_choice_ascending) &&
-          (end == NULL || strcmp(layout_choice->nearest, end) < 0)) {
+    while(layout_choice_nearest_past(layout_choice, order) &&
+          (end == NULL || order(layout_choice->nearest, end) < 0)) {
         const Layout* layout =
             layout_folder_read(layout_choice->layout_folder, layout_choice->nearest, &rejection);
         if(layout != NULL) {
@@ -136,22 +139,25 @@ static const Layout* layout_choice_read_before(LayoutChoice* layout_choice, cons
     return NULL;
 }
 
-/* The names wrap from the last to the first, up to the one in use; from the fallback, whose name
- * is empty, the first pass has read them all. */
-static const Layout* layout_choice_after_in_use(LayoutChoice* layout_choice) {
+/* The names wrap from the last in the order to the first, up to the one in use; from the
+ * fallback, whose name is empty, the first pass has read them all. */
+static const Layout*
+    layout_choice_past_in_use(LayoutChoice* layout_choice, LayoutChoiceOrder order) {
     strcpy(layout_choice->tried, layout_choice->in_use);
-    const Layout* layout = layout_choice_read_before(layout_choice, NULL);
-    if(layout != NULL) {
+    const Layout* layout = layout_choice_read_until(layout_choice, order, NULL);
+    if(layout != NULL || layout_choice->in_use[0] == '\0') {
         return layout;
     }
     layout_choice->tried[0] = '\0';
-    return layout_choice_read_before(layout_choice, layout_choice->in_use);
+    return layout_choice_read_until(layout_choice, order, layout_choice->in_use);
 }
 
 const Layout* layout_choice_next(LayoutChoice* layout_choice, Action action) {
     switch(action) {
     case ActionNextLayout:
-        return layout_choice_after_in_use(layout_choice);
+        return layout_choice_past_in_use(layout_choice, layout_choice_ascending);
+    case ActionPreviousLayout:
+        return layout_choice_past_in_use(layout_choice, layout_choice_descending);
     case ActionNone:
     case ActionSend:
     case ActionVoiceStart:

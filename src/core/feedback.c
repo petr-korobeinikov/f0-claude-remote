@@ -13,6 +13,7 @@ bool feedback_vibrates(Action action, bool vibration) {
     case ActionGiveUp:
     case ActionStartOver:
     case ActionNextLayout:
+    case ActionPreviousLayout:
         break;
     }
     return false;
@@ -30,6 +31,7 @@ static bool feedback_flashes(Action action) {
     case ActionGiveUp:
     case ActionStartOver:
     case ActionNextLayout:
+    case ActionPreviousLayout:
         break;
     }
     return false;
@@ -61,6 +63,7 @@ uint32_t feedback_sent_ms(Action action) {
 uint32_t feedback_no_next_layout_ms(Action action, const Layout* next) {
     switch(action) {
     case ActionNextLayout:
+    case ActionPreviousLayout:
         return next == NULL ? feedback_row_ms : 0;
     case ActionNone:
     case ActionSend:

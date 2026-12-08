@@ -8,6 +8,7 @@ static const Action deed_test_rest[] = {
     ActionGiveUp,
     ActionStartOver,
     ActionNextLayout,
+    ActionPreviousLayout,
 };
 
 static void test_voice_start_earns_a_dictation(void) {

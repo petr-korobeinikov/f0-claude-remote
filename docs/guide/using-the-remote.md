@@ -65,9 +65,10 @@ and the battery stands in its place as the device's status bar draws it, the lig
 ![The options](../assets/screenshot/options-bt.png)
 
 **`Options`** open with a tap on Back from the main screen, where a gear ends Back's plate.
-`Vibration` and `Backlight` are `On` until they are changed.
-A tap on Up or Down moves the frame to the other row,
-and a tap on Left or Right gives the framed row its other value at once, without a buzz.
+`Vibration` and `Backlight` are `On` until they are changed;
+while a layout file gives the buttons, `Layout` leads them, as [Button layouts](layouts.md#from-the-options) tells.
+A tap on Down moves the frame to the next row and Up to the one before, round the ends,
+and a tap on Left or Right gives the framed option its other value at once, without a buzz.
 With Vibration `Off` no action buzzes, and each still acts and flashes.
 With Backlight `Auto` the screen goes dark by the device's Backlight Time,
 and a press then lights it and acts as well.

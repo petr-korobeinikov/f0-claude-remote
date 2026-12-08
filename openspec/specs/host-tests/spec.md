@@ -445,14 +445,14 @@ The reader's suite SHALL pin it.
 ### Requirement: The core chooses the layout the remote opens with
 Which of the folder's files the remote opens with and moves to SHALL be decided in `src/core/`,
 which asks for names and layouts through an interface it names, and is handed the kept name, the fallback and the notice.
-The choice's suite SHALL pin `layout-choice`'s and `layout-kept-file`'s scenarios on a folder of its own,
+The choice's suite SHALL pin `layout-choice`'s, `layout-choice-previous`' and `layout-kept-file`'s scenarios on a folder of its own,
 which frees each name at the next it hands,
 and the platform SHALL open the keymap with the core's answer, comparing no names itself.
 
 #### Scenario: Every scenario pinned
 - **WHEN** `mise run test` runs
-- **THEN** the choice's suite prints an `ok` line for each of `layout-choice`'s and `layout-kept-file`'s scenarios
-  but `Listings ended`, which the twenty close together, and the sanitizers report nothing
+- **THEN** the choice's suite prints an `ok` line for each of `layout-choice`'s, `layout-choice-previous`' and `layout-kept-file`'s scenarios
+  but `Listings ended`, which the twenty-four close together, and the sanitizers report nothing
 
 #### Scenario: The platform follows
 - **WHEN** `git grep -n -E 'layout_choice_(first|next)|layout_reader_read|strcmp' -- src/platform` runs
@@ -499,16 +499,16 @@ and the UI SHALL tell an unassigned half by that answer alone.
 
 ### Requirement: The core says how long the row says there is no next layout
 For how long the status row says there is no next layout, as `status-row` has it, SHALL be decided in `src/core/`,
-from the action and the layout of the buttons `layout-choice` answers for it:
-3 s for the action that asks for the next layout answered none, and no time otherwise.
+from the action and the layout of the buttons `layout-choice` or `layout-choice-previous` answers for it:
+3 s for the action that asks for the next layout or the one before answered none, and no time otherwise.
 The feedback's suite SHALL pin it, and the platform SHALL say it by that answer alone.
 
 #### Scenario: Said
-- **WHEN** the core is asked of the action that asks for the next layout, with no layout answered
+- **WHEN** the core is asked of the action that asks for the next layout, and of the one that asks for the layout before, with no layout answered
 - **THEN** it answers 3000 ms
 
 #### Scenario: Moved
-- **WHEN** it is asked of that action with a layout answered
+- **WHEN** it is asked of either with a layout answered
 - **THEN** it answers none
 
 #### Scenario: Any other action

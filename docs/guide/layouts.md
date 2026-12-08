@@ -15,11 +15,11 @@ Layout files lie in `apps_data/f0_claude_remote/layout/` on the SD card,
 under any names.
 A folder inside it, and a name that opens with a dot, as the Mac's `._` files do, are passed over.
 
-The remote opens with the file `next layout` moved to last, if it loads,
+The remote opens with the file `next layout` or the options moved to last, if it loads,
 and with the first file by name that loads otherwise.
 Names are ordered by their bytes:
 `10-` before `20-`, and before `9-` too, a digit before a letter, a capital before a small letter.
-The files are read at launch and at each press of `next layout`.
+The files are read at launch and at each press of `next layout` or of the options' `Layout` row.
 The app never makes the folder and never writes to it.
 
 ## The file
@@ -56,6 +56,16 @@ A tap or a hold no block names does nothing, and its half of the ring shows dots
 A file that does not load is passed over with no notice.
 With none to open, the layout in use stays and the top row reads `No next layout` for 3 s.
 It sends no key, and neither buzzes nor flashes.
+
+## From the options
+
+While a file gives the layout, the options open with `Layout`, its value the layout's name, cut as the top row cuts it.
+A tap on Right there opens the next layout, as `next layout` does,
+and a tap on Left the one before by name, round from the last.
+The row reads the new name at once, and the main screen takes the layout.
+With none to open, the row stays as it was,
+and the top row reads `No next layout` if Back returns to the main screen within 3 s.
+With the built-in layout the options show no `Layout` row.
 
 A file's `/clear` earns no XP, whatever keys run it:
 the dolphin's 10 XP are the built-in layout's Left hold's alone.
