@@ -36,7 +36,9 @@ context: |
   Words cost the reader's time: cut words, never content.
 
   - Concrete over descriptive: a number, a path, a type, a command or an error
-    text - not an adjective, and not a summary of one.
+    text - not an adjective, and not a summary of one. In a spec, the concrete
+    form of a size, a position, a duration or a text is the name of its board
+    or constant; the value itself lives where that name is defined.
   - Each fact lives in one artifact - why in the proposal, what in the spec,
     how in the design, steps and results in the tasks - and the others point
     to it.
@@ -133,6 +135,13 @@ context: |
   and `keymap_*`, and `alloc` and `free` open and close an instance's life. An
   implementation puts what it rests on after its header's name
   (`transport_bluetooth.c`), a test's double `fake` (`transport_fake.c`).
+  A role the platform names keeps its word - `View`, `ViewDispatcher`,
+  `ViewHolder`, a scene's `on_enter`, `on_event` and `on_exit` - and the
+  word wins over any other. Which role a type plays is read where the
+  platform defines it, never guessed: first the SDK's documentation
+  (https://developer.flipper.net/flipperzero/doxygen/) - a `ViewDispatcher`
+  connects several views to the `Gui` and switches between them, a
+  `ViewHolder` connects a single one - then the pattern's canonical author.
   Identifiers are spelled in full. A short form survives only where it is the
   domain's own name (`id`, `url`, `hid`) or C's own idiom (`i` for a loop
   counter), and a name is never shortened to fit a line.
@@ -172,7 +181,7 @@ context: |
 
   Every finding the audit leaves open is planned as a change of its own, and
   none is dropped at planning: one the rules above weigh as poor payback is
-  planned all the same, saying so in its Why for the owner to strike. The
+  planned all the same, saying so in its Why. The
   changes land in this order: first what ships or misleads - the release
   build's content, a test that passes without proving anything, a statement
   that is false - then names, then structure and build, then reuse, then the
@@ -198,6 +207,8 @@ rules:
   specs:
     - "A spec whose requirements will not fit the budget is split along capability boundaries - the overflow becomes its own spec, or its own change when it carries tasks of its own."
     - "Every requirement must be verifiable as written; if the check cannot be named, the requirement is not specific enough yet."
+    - "A requirement names the design's board or constant, never its value: sizes, positions, durations and texts live on the boards, in the code's named constants and in design.md, and a scenario checks against the board by name."
+    - "A number enters a spec only where it is the behavior itself - a threshold, a limit, a count - and the plan cites the source that settles it."
     - "State the behavior, not the API that renders it: a requirement naming a UI framework type or a platform SDK belongs in design instead."
     - "A requirement a queued plan also changes is MODIFIED from that plan's text, carried whole."
     - "A spec that creates a capability opens with its `## Purpose`, 50 characters at least: the archive writes it into the new main spec, and `--strict` refuses the placeholder written otherwise."
@@ -208,10 +219,11 @@ rules:
     - "A screen is assembled from UI components that each do one thing and are named for it; a screen written as a single component keeps its seams inside it."
     - "State how each component is tested and name the seam that makes it possible; a design with no test seam is not done."
     - "Name each file's one task in a sentence with no \"and\"; needing one means the design holds two files."
-    - "Check each new file's, type's and function's name against the naming rules under Engineering before it enters the design - a file's name prefixes its content (`keymap.h` holds `Keymap` and `keymap_*`), an implementation puts what it rests on after its header's name (`transport_bluetooth.c`), a test's double puts `fake` there; a name recorded among the owner's decisions is checked all the same."
+    - "Look each new type's role up in the SDK's documentation or the pattern's canonical source, cited by link in the design, and check each new file's, type's and function's name against the naming rules under Engineering before it enters the design - a file's name prefixes its content (`keymap.h` holds `Keymap` and `keymap_*`), an implementation puts what it rests on after its header's name (`transport_bluetooth.c`), a test's double puts `fake` there; a name recorded among the owner's decisions is checked all the same."
     - "Record a decision only where there was a real alternative; a design with none says so in one line instead of filling its sections."
     - "A risk is one line: the risk, an arrow, the mitigation."
   tasks:
+    - "No task checks an assumption the plan rests on, and none ends in \"else replan\": what docs, sources or a probe can settle is settled before the plan lands."
     - "Order tasks test-first: a task that changes business logic opens with the failing test that pins it."
     - "Keep each task independently verifiable - it ends with a green suite, not with work left dangling for the next task."
     - "Name how each task is checked - the command to run or the observation that proves it done; a task with no check is not a task."

@@ -35,8 +35,9 @@ unless it leaves every spec true.
   Planning starts on `develop` with a clean tree,
   a replan of a change under implementation on its branch,
   and each artifact follows what `openspec instructions <artifact> --change <id>` returns.
-  A fact the docs and the code cannot settle is probed only with the owner's yes,
-  or recorded as an assumption that the first task checks.
+  A fact the docs and the code cannot settle is probed before the plan lands,
+  only with the owner's yes;
+  no task checks an assumption the plan rests on, and none ends in "else replan".
 - **Before writing, the session says how hard the change is, and why, in one line,
   and offers the model and effort for it:**
 
@@ -78,7 +79,6 @@ unless it leaves every spec true.
     cut before its launch from the local `develop` commit,
     or, in a chain, from the commit of the agent before it.
     It writes one plan by the rules above, asks nothing,
-    marks in its proposal each arguable decision for the owner to strike,
     runs the three checks, and commits on its own branch.
   - The session brings every plan into the checkout, staged, where the IDE shows it,
     reads each whole — a report is a claim —
