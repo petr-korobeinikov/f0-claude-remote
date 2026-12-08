@@ -26,7 +26,7 @@ each with its download link and its `keybindings.json` lines, and the site SHALL
 
 #### Scenario: The cells
 - **WHEN** the three files are read
-- **THEN** `Base` is the built-in layout but Right's hold, `next layout`;
+- **THEN** `Default` is the built-in layout but Right's hold, `next layout`;
   `OpenSpec` keeps the built-in's taps of Up, Down and OK, OK's hold and Left's `/clear`,
   with propose on Up's hold, apply on Down's, explore on Left's tap, archive on Right's, Right's hold `next layout`;
   `Read` gives Up's tap `pageup`, Down's `pagedown`, Left's hold `esc`, Right's `next layout`,
@@ -41,7 +41,7 @@ each with its download link and its `keybindings.json` lines, and the site SHALL
 
 #### Scenario: On the device
 - **WHEN** the folder holds the three alone, the application launched, and Right is held three times
-- **THEN** no notice shows, the status row reads `Base`, `OpenSpec`, `Read`, then `Base`,
+- **THEN** no notice shows, the status row reads `Default`, `OpenSpec`, `Read`, then `Default`,
   and Right's hold stands whole on each
 
 ### Requirement: The guide leads to Button layouts

@@ -25,6 +25,7 @@ The device sends Ctrl chords rather than typed commands,
 since a Ctrl chord arrives the same under any keyboard layout.
 Enter, the arrows and Esc need nothing configured.
 Without the block, the chords leave the prompt and the conversation as they are.
+A layout file's own commands take lines of their own, as [Button layouts](layouts.md#keybindingsjson) gives them.
 
 Tried on Claude Code 2.1.311.
 Its schema has no space in a command's name,

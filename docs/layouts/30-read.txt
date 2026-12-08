@@ -1,0 +1,35 @@
+Filetype: Claude Remote Layout
+Version: 1
+Name: Read
+
+button: Up
+gesture: tap
+action: pageup
+mark: Up
+text: page up
+
+button: Down
+gesture: tap
+action: pagedown
+mark: Down
+text: page down
+
+button: Left
+gesture: hold
+action: esc
+text: Esc
+
+button: Right
+gesture: hold
+action: next layout
+text: >>
+
+button: OK
+gesture: tap
+action: enter
+mark: Enter
+
+button: OK
+gesture: hold
+action: voice
+mark: Voice

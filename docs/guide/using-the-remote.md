@@ -9,7 +9,9 @@ description: What each button does in Claude Code, how the device confirms it, e
 The device is a keyboard, over Bluetooth or [USB](usb.md),
 so a press acts on whatever the Mac has focused,
 meant to be a Claude Code session.
-A tap is released before the device's long press fires, and a hold is kept until it fires:
+A tap is released before the device's long press fires, and a hold is kept until it fires.
+The built-in layout of the buttons gives them these keys,
+and [Button layouts](layouts.md) gives them others:
 
 | Button | Sends | In Claude Code |
 |---|---|---|

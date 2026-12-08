@@ -19,6 +19,7 @@ nav = [
     { "USB" = "guide/usb.md" },
     { "Claude Code setup" = "guide/claude-code-setup.md" },
     { "Using the remote" = "guide/using-the-remote.md" },
+    { "Button layouts" = "guide/layouts.md" },
     { "Troubleshooting" = "guide/troubleshooting.md" },
   ] },
   { "Development" = [
@@ -76,8 +77,10 @@ Start = ["index.md", "quick-start.md"]
 Guide = [
   "guide/installation.md",
   "guide/pairing.md",
+  "guide/usb.md",
   "guide/claude-code-setup.md",
   "guide/using-the-remote.md",
+  "guide/layouts.md",
   "guide/troubleshooting.md",
 ]
 Development = [
@@ -91,6 +94,7 @@ Development = [
 Internals = [
   "internals/architecture.md",
   "internals/bluetooth.md",
+  "internals/usb.md",
   "internals/keys-in-claude-code.md",
 ]
 Contributing = [
@@ -105,5 +109,7 @@ attr_list = {}
 tables = {}
 toc.permalink = true
 pymdownx.highlight = {}
+# Paths are the repository's: both docs tasks run Zensical at the root, which is the snippets' base path.
+pymdownx.snippets = { check_paths = true }
 # Without the Mermaid fence, which the theme renders from a CDN.
 pymdownx.superfences = {}

@@ -31,18 +31,18 @@ The page, `docs/guide/layouts.md`, `description` one sentence, sections in this 
 The files, in the built-in's block order, a blank line between blocks, LF, one newline at the end.
 A cell is action, mark, text; `·` is none, an empty cell no block:
 
-| Cell | `10-default.txt`, `Base` | `20-openspec.txt`, `OpenSpec` | `30-read.txt`, `Read` |
+| Cell | `10-default.txt`, `Default` | `20-openspec.txt`, `OpenSpec` | `30-read.txt`, `Read` |
 |---|---|---|---|
 | Up, tap | `up`, Up | `up`, Up | `pageup`, Up, `page up` |
 | Up, hold | `ctrl+x ctrl+f`, Command, `effort high` | `ctrl+x ctrl+o ctrl+p`, Command, `propose` | |
 | Down, tap | `down`, Down | `down`, Down | `pagedown`, Down, `page down` |
 | Down, hold | `ctrl+x ctrl+x`, Command, `effort max` | `ctrl+x ctrl+o ctrl+g`, Command, `apply` | |
 | Left, tap | `left`, Left | `ctrl+x ctrl+o ctrl+e`, Command, `explore` | |
-| Left, hold | `ctrl+x ctrl+l`, Command, `clear` | as `Base` | `esc`, ·, `Esc` |
+| Left, hold | `ctrl+x ctrl+l`, Command, `clear` | as `Default` | `esc`, ·, `Esc` |
 | Right, tap | `right`, Right | `ctrl+x ctrl+o ctrl+r`, Command, `archive` | |
-| Right, hold | `next layout`, ·, `>>` | as `Base` | as `Base` |
-| OK, tap | `enter`, Enter | as `Base` | as `Base` |
-| OK, hold | `voice`, Voice | as `Base` | as `Base` |
+| Right, hold | `next layout`, ·, `>>` | as `Default` | as `Default` |
+| OK, tap | `enter`, Enter | as `Default` | as `Default` |
+| OK, hold | `voice`, Voice | as `Default` | as `Default` |
 
 `zensical.toml`:
 
