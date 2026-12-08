@@ -16,6 +16,8 @@ static const uint16_t transport_hid_keys[TransportKeyMAX] = {
     [TransportKeyArrowLeft] = HID_KEYBOARD_LEFT_ARROW,
     [TransportKeyArrowRight] = HID_KEYBOARD_RIGHT_ARROW,
     [TransportKeyArrowUp] = HID_KEYBOARD_UP_ARROW,
+    /* The USB tables name Backspace DELETE, and the Delete key DELETE_FORWARD. */
+    [TransportKeyBackspace] = HID_KEYBOARD_DELETE,
     [TransportKeyControlA] = KEY_MOD_LEFT_CTRL | HID_KEYBOARD_A,
     [TransportKeyControlB] = KEY_MOD_LEFT_CTRL | HID_KEYBOARD_B,
     [TransportKeyControlC] = KEY_MOD_LEFT_CTRL | HID_KEYBOARD_C,
@@ -42,8 +44,15 @@ static const uint16_t transport_hid_keys[TransportKeyMAX] = {
     [TransportKeyControlX] = KEY_MOD_LEFT_CTRL | HID_KEYBOARD_X,
     [TransportKeyControlY] = KEY_MOD_LEFT_CTRL | HID_KEYBOARD_Y,
     [TransportKeyControlZ] = KEY_MOD_LEFT_CTRL | HID_KEYBOARD_Z,
+    [TransportKeyDelete] = HID_KEYBOARD_DELETE_FORWARD,
+    [TransportKeyEnd] = HID_KEYBOARD_END,
     [TransportKeyEnter] = HID_KEYBOARD_RETURN,
     [TransportKeyEsc] = HID_KEYBOARD_ESCAPE,
+    [TransportKeyHome] = HID_KEYBOARD_HOME,
+    [TransportKeyPageDown] = HID_KEYBOARD_PAGE_DOWN,
+    [TransportKeyPageUp] = HID_KEYBOARD_PAGE_UP,
+    [TransportKeySpace] = HID_KEYBOARD_SPACEBAR,
+    [TransportKeyTab] = HID_KEYBOARD_TAB,
 };
 
 static const TransportLink* const transport_hid_links[LinkMAX] = {

@@ -379,18 +379,38 @@ typedef struct {
 } LayoutReaderTestKey;
 
 static const LayoutReaderTestKey layout_reader_test_keys[] = {
-    {"down", TransportKeyArrowDown},   {"left", TransportKeyArrowLeft},
-    {"right", TransportKeyArrowRight}, {"up", TransportKeyArrowUp},
-    {"ctrl+e", TransportKeyControlE},  {"ctrl+f", TransportKeyControlF},
-    {"ctrl+g", TransportKeyControlG},  {"ctrl+j", TransportKeyControlJ},
-    {"ctrl+k", TransportKeyControlK},  {"ctrl+l", TransportKeyControlL},
-    {"ctrl+n", TransportKeyControlN},  {"ctrl+o", TransportKeyControlO},
-    {"ctrl+p", TransportKeyControlP},  {"ctrl+q", TransportKeyControlQ},
-    {"ctrl+r", TransportKeyControlR},  {"ctrl+s", TransportKeyControlS},
-    {"ctrl+t", TransportKeyControlT},  {"ctrl+u", TransportKeyControlU},
-    {"ctrl+v", TransportKeyControlV},  {"ctrl+w", TransportKeyControlW},
-    {"ctrl+x", TransportKeyControlX},  {"ctrl+y", TransportKeyControlY},
-    {"enter", TransportKeyEnter},      {"esc", TransportKeyEsc},
+    {"down", TransportKeyArrowDown},
+    {"left", TransportKeyArrowLeft},
+    {"right", TransportKeyArrowRight},
+    {"up", TransportKeyArrowUp},
+    {"backspace", TransportKeyBackspace},
+    {"ctrl+e", TransportKeyControlE},
+    {"ctrl+f", TransportKeyControlF},
+    {"ctrl+g", TransportKeyControlG},
+    {"ctrl+j", TransportKeyControlJ},
+    {"ctrl+k", TransportKeyControlK},
+    {"ctrl+l", TransportKeyControlL},
+    {"ctrl+n", TransportKeyControlN},
+    {"ctrl+o", TransportKeyControlO},
+    {"ctrl+p", TransportKeyControlP},
+    {"ctrl+q", TransportKeyControlQ},
+    {"ctrl+r", TransportKeyControlR},
+    {"ctrl+s", TransportKeyControlS},
+    {"ctrl+t", TransportKeyControlT},
+    {"ctrl+u", TransportKeyControlU},
+    {"ctrl+v", TransportKeyControlV},
+    {"ctrl+w", TransportKeyControlW},
+    {"ctrl+x", TransportKeyControlX},
+    {"ctrl+y", TransportKeyControlY},
+    {"delete", TransportKeyDelete},
+    {"end", TransportKeyEnd},
+    {"enter", TransportKeyEnter},
+    {"esc", TransportKeyEsc},
+    {"home", TransportKeyHome},
+    {"pagedown", TransportKeyPageDown},
+    {"pageup", TransportKeyPageUp},
+    {"space", TransportKeySpace},
+    {"tab", TransportKeyTab},
 };
 
 static const char* const layout_reader_test_reserved[] =
@@ -422,7 +442,7 @@ static void test_every_key_by_its_name(void) {
     for(TransportKey key = TransportKeyArrowDown; key < TransportKeyMAX; key++) {
         assert(layout_reader_test_names(key) == 1);
     }
-    assert(LAYOUT_READER_TEST_COUNT(layout_reader_test_keys) == 24);
+    assert(LAYOUT_READER_TEST_COUNT(layout_reader_test_keys) == 32);
     LayoutReader* layout_reader = layout_reader_alloc();
     for(size_t i = 0; i < LAYOUT_READER_TEST_COUNT(layout_reader_test_keys); i++) {
         const LayoutSourceFakeField blocks[] = {
@@ -449,7 +469,15 @@ static void test_keys_in_either_case(void) {
 
 static void test_another_name(void) {
     const char* const actions[] = {
-        "escape", "return", "control+x", "shift+tab", "ctrl+1", "ctrl+xy", "up  down"};
+        "escape",
+        "return",
+        "control+x",
+        "shift+tab",
+        "ctrl+1",
+        "ctrl+xy",
+        "ctrl+tab",
+        "pgup",
+        "up  down"};
     for(size_t i = 0; i < LAYOUT_READER_TEST_COUNT(actions); i++) {
         assert_dropped_action(actions[i]);
     }

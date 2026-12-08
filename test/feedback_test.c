@@ -17,11 +17,23 @@ static const KeySequence feedback_test_arrows[] = {
     KEY_SEQUENCE(TransportKeyArrowRight),
 };
 
+static const KeySequence feedback_test_pages[] = {
+    KEY_SEQUENCE(TransportKeyPageUp),
+    KEY_SEQUENCE(TransportKeyPageDown),
+};
+
 static const KeySequence feedback_test_others[] = {
     KEY_SEQUENCE(TransportKeyEnter),
     KEY_SEQUENCE(TransportKeyEsc),
+    KEY_SEQUENCE(TransportKeyTab),
+    KEY_SEQUENCE(TransportKeySpace),
+    KEY_SEQUENCE(TransportKeyBackspace),
+    KEY_SEQUENCE(TransportKeyDelete),
+    KEY_SEQUENCE(TransportKeyHome),
+    KEY_SEQUENCE(TransportKeyEnd),
     KEY_SEQUENCE(TransportKeyControlX, TransportKeyControlL),
     KEY_SEQUENCE(TransportKeyArrowUp, TransportKeyArrowDown),
+    KEY_SEQUENCE(TransportKeyPageUp, TransportKeyPageDown),
     {0},
 };
 
@@ -58,6 +70,12 @@ static void test_an_arrow_alone_flashes_for_100_ms(void) {
     }
 }
 
+static void test_a_page_key_alone_flashes_for_100_ms(void) {
+    for(size_t i = 0; i < sizeof(feedback_test_pages) / sizeof(feedback_test_pages[0]); i++) {
+        assert_sent_flash_ms(&feedback_test_pages[i], 100);
+    }
+}
+
 static void test_other_keys_flash_for_400_ms(void) {
     for(size_t i = 0; i < sizeof(feedback_test_others) / sizeof(feedback_test_others[0]); i++) {
         assert_sent_flash_ms(&feedback_test_others[i], 400);
@@ -88,6 +106,7 @@ int main(void) {
     test_run(test_the_rest_stay_silent);
     test_run(test_nothing_vibrates_with_vibration_off);
     test_run(test_an_arrow_alone_flashes_for_100_ms);
+    test_run(test_a_page_key_alone_flashes_for_100_ms);
     test_run(test_other_keys_flash_for_400_ms);
     test_run(test_the_rest_do_not_flash);
     test_run(test_what_flashes_stays_named_for_3_s);

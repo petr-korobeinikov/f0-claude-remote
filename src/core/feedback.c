@@ -31,21 +31,23 @@ static bool feedback_flashes(Action action) {
     return false;
 }
 
-static bool feedback_arrow_alone(const KeySequence* sequence) {
+static bool feedback_step_alone(const KeySequence* sequence) {
     if(sequence->count != 1) {
         return false;
     }
     TransportKey key = sequence->keys[0];
     return key == TransportKeyArrowUp || key == TransportKeyArrowDown ||
-           key == TransportKeyArrowLeft || key == TransportKeyArrowRight;
+           key == TransportKeyArrowLeft || key == TransportKeyArrowRight ||
+           key == TransportKeyPageUp || key == TransportKeyPageDown;
 }
 
-/* Arrows come in series, and a flash longer than the gap between taps would merge them. */
+/* Steps, by a line or by a page, come in series, and a flash longer than the gap between taps
+ * would merge them. */
 uint32_t feedback_flash_ms(Action action, const KeySequence* sequence) {
     if(!feedback_flashes(action)) {
         return 0;
     }
-    return feedback_arrow_alone(sequence) ? 100 : 400;
+    return feedback_step_alone(sequence) ? 100 : 400;
 }
 
 uint32_t feedback_sent_ms(Action action) {
