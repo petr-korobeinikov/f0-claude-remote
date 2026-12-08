@@ -8,7 +8,7 @@ when it reads them, and what it opens with when the core takes one and when it t
 ## Requirements
 
 ### Requirement: Layout files lie in one folder of the SD card
-At its opening the application SHALL choose among the files of `apps_data/f0_claude_remote/layout/`
+At its opening the application SHALL read every file of `apps_data/f0_claude_remote/layout/`
 on the SD card, whatever their names, as `layout-choice` says, and SHALL open with the layout of the buttons chosen.
 After it, it SHALL read them at a press of the next layout's cell alone, as `layout-switch` says.
 A file rejected at the opening SHALL bring the notice `layout-notice` gives it and change nothing else,
@@ -22,6 +22,12 @@ and the application SHALL neither make that folder nor write to it.
   and the application is launched, and its notice ended by a tap
 - **THEN** the main screen's frame equals `D_Main` but for the label of Up's hold, which it lacks,
   and the folder still holds the three files as planted
+
+#### Scenario: A file past the one opened
+- **WHEN** the folder holds `layout-switch`'s `10-read` and `20-broken`,
+  and the application is launched with the paired Mac in range
+- **THEN** a frame equals `D_layout_error_notice` outside rows 30..47,
+  which read `20-broken, line 6:` in x 26..100, and under it `unexpected field` in x 30..96
 
 ### Requirement: With no layout file the remote opens as before
 With no such folder, no file in it, or none that the core takes,

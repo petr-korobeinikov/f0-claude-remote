@@ -18,11 +18,12 @@ A file rejected on the way, and a block not loaded, SHALL bring no notice.
 - **WHEN** the folder holds `10-read` and `30-spec`, each the built-in layout written as its ten blocks,
   named `Read` and `OpenSpec`, but Up's hold reads `action: next layout` and `text: next`,
   and `30-spec`'s Down's hold `action: ctrl+c`; and `20-broken`, which is `layout-folder`'s `05-broken`;
-  the application is launched, and Up is held twice
-- **THEN** the frames equal, the status row's end aside, `D_Main` with `Read` in the name's place
+  the application is launched, its notice ended by a tap of OK, and Up is held twice
+- **THEN** the frames after the tap and each hold equal, the status row's end aside,
+  `D_Main` with `Read` in the name's place
   outside Up's plate, x 3..67 of rows 14..24, whose hold reads `next` in x 6..23;
   that with `OpenSpec` in the name's place and Down's hold as `main-screen`'s `The other halves` dots it;
-  then the first again, and no notice shows
+  then the first again, and no hold brings a notice
 
 ### Requirement: The layout in use stands while the next is tried
 The layout of the buttons in use SHALL stand whole, on the screen and under the buttons,
@@ -32,6 +33,6 @@ and the status row SHALL say so, as `status-row`'s `The status row says there is
 
 #### Scenario: No other layout
 - **WHEN** the folder holds `Next and round`'s `10-read` alone, and again with its `20-broken` beside it,
-  the application is launched, and Up is held twice
+  the application is launched, the notice `20-broken` brings ended by a tap of OK, and Up is held twice
 - **THEN** the frame after each hold equals that scenario's first outside the status row,
-  which reads `No next layout`, and no notice shows
+  which reads `No next layout`, and no hold brings a notice

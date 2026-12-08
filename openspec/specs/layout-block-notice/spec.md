@@ -2,8 +2,8 @@
 
 ## Purpose
 
-Says what the remote tells at its launch of a block it did not load from the file
-whose layout of the buttons it opens with: `layout-notice`'s notice under another message,
+Says what the remote tells at its launch of a block it did not load from a file
+whose layout of the buttons it took: `layout-notice`'s notice under another message,
 with the block's line and its reason's words.
 
 ## Requirements

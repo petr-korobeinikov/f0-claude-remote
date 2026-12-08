@@ -3,7 +3,7 @@
 ## Purpose
 
 Says what the remote tells at its launch of a file it rejected as a layout of the buttons:
-a notice that names the file and the layout opened in its place, and what ends that notice.
+a notice that names the file and the layout opened, and what ends that notice.
 
 ## Requirements
 

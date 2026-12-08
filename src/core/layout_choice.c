@@ -8,23 +8,35 @@ struct LayoutChoice {
     LayoutFolder* layout_folder;
     char in_use[LAYOUT_FOLDER_NAME_SIZE];
     char tried[LAYOUT_FOLDER_NAME_SIZE];
-    char least[LAYOUT_FOLDER_NAME_SIZE];
+    char nearest[LAYOUT_FOLDER_NAME_SIZE];
 };
+
+/* Above zero where name stands past other. */
+typedef int (*LayoutChoiceOrder)(const char* name, const char* other);
+
+static int layout_choice_ascending(const char* name, const char* other) {
+    return strcmp(name, other);
+}
+
+static int layout_choice_descending(const char* name, const char* other) {
+    return strcmp(other, name);
+}
 
 /* A pass per name keeps three names in memory however many files there are, and the folder is
  * closed before a read, since an open one holds its next opener (storage_external_api.c:351).
+ * An empty tried stands before every name in either order.
  * A name opening with a dot is the Mac's: it keeps a file's metadata in a `._` file beside it
  * (ditto(1), --rsrc). */
-static bool layout_choice_least_past(LayoutChoice* layout_choice) {
+static bool layout_choice_nearest_past(LayoutChoice* layout_choice, LayoutChoiceOrder order) {
     bool found = false;
     layout_folder_open(layout_choice->layout_folder);
     const char* name = NULL;
     while((name = layout_folder_next(layout_choice->layout_folder)) != NULL) {
         bool candidate = name[0] != '.' && strlen(name) < LAYOUT_FOLDER_NAME_SIZE;
-        bool nearer = strcmp(name, layout_choice->tried) > 0 &&
-                      (!found || strcmp(name, layout_choice->least) < 0);
+        bool past = layout_choice->tried[0] == '\0' || order(name, layout_choice->tried) > 0;
+        bool nearer = past && (!found || order(name, layout_choice->nearest) < 0);
         if(candidate && nearer) {
-            strcpy(layout_choice->least, name);
+            strcpy(layout_choice->nearest, name);
             found = true;
         }
     }
@@ -43,42 +55,44 @@ void layout_choice_free(LayoutChoice* layout_choice) {
     free(layout_choice);
 }
 
+/* Downward, since a layout lives until the read after the next layout's: the first by name that
+ * gives one, read last, stands, and the last reason written is the first file's by name. */
 const Layout*
     layout_choice_first(LayoutChoice* layout_choice, const Layout* fallback, LayoutNotice* notice) {
     layout_choice->tried[0] = '\0';
+    layout_choice->in_use[0] = '\0';
     notice->file[0] = '\0';
-    const Layout* layout = NULL;
+    const Layout* answer = fallback;
     LayoutRejection rejection;
-    while(layout == NULL && layout_choice_least_past(layout_choice)) {
-        layout =
-            layout_folder_read(layout_choice->layout_folder, layout_choice->least, &rejection);
-        if(rejection.reason != LayoutRejectionReasonNone && notice->file[0] == '\0') {
-            strcpy(notice->file, layout_choice->least);
+    while(layout_choice_nearest_past(layout_choice, layout_choice_descending)) {
+        const Layout* layout =
+            layout_folder_read(layout_choice->layout_folder, layout_choice->nearest, &rejection);
+        if(layout != NULL) {
+            answer = layout;
+            strcpy(layout_choice->in_use, layout_choice->nearest);
+        }
+        if(rejection.reason != LayoutRejectionReasonNone) {
+            strcpy(notice->file, layout_choice->nearest);
             notice->loaded = layout != NULL;
             notice->rejection = rejection;
         }
-        strcpy(layout_choice->tried, layout_choice->least);
+        strcpy(layout_choice->tried, layout_choice->nearest);
     }
-    if(layout == NULL) {
-        layout_choice->in_use[0] = '\0';
-        return fallback;
-    }
-    strcpy(layout_choice->in_use, layout_choice->tried);
-    return layout;
+    return answer;
 }
 
 /* A NULL end reads to the last name; the end is never read itself. */
 static const Layout* layout_choice_read_before(LayoutChoice* layout_choice, const char* end) {
     LayoutRejection rejection;
-    while(layout_choice_least_past(layout_choice) &&
-          (end == NULL || strcmp(layout_choice->least, end) < 0)) {
+    while(layout_choice_nearest_past(layout_choice, layout_choice_ascending) &&
+          (end == NULL || strcmp(layout_choice->nearest, end) < 0)) {
         const Layout* layout =
-            layout_folder_read(layout_choice->layout_folder, layout_choice->least, &rejection);
+            layout_folder_read(layout_choice->layout_folder, layout_choice->nearest, &rejection);
         if(layout != NULL) {
-            strcpy(layout_choice->in_use, layout_choice->least);
+            strcpy(layout_choice->in_use, layout_choice->nearest);
             return layout;
         }
-        strcpy(layout_choice->tried, layout_choice->least);
+        strcpy(layout_choice->tried, layout_choice->nearest);
     }
     return NULL;
 }

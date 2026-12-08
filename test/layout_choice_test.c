@@ -55,8 +55,10 @@ static void test_the_first_by_name(void) {
     assert(
         layout_choice_first(layout_choice, &layout_choice_test_fallback, &notice) ==
         &layout_choice_test_first);
-    assert(layout_folder_fake_read_count(layout_folder) == 1);
-    assert(strcmp(layout_folder_fake_read_name(layout_folder, 0), "10-a") == 0);
+    assert(layout_folder_fake_read_count(layout_folder) == 3);
+    assert_read(layout_folder, 0, "30-c");
+    assert_read(layout_folder, 1, "20-b");
+    assert_read(layout_folder, 2, "10-a");
     layout_choice_free(layout_choice);
     layout_folder_fake_free(layout_folder);
 }
@@ -79,9 +81,10 @@ static void test_a_rejected_file(void) {
     assert(
         layout_choice_first(layout_choice, &layout_choice_test_fallback, &notice) ==
         &layout_choice_test_second);
-    assert(layout_folder_fake_read_count(layout_folder) == 2);
-    assert(strcmp(layout_folder_fake_read_name(layout_folder, 0), "10-a") == 0);
-    assert(strcmp(layout_folder_fake_read_name(layout_folder, 1), "20-b") == 0);
+    assert(layout_folder_fake_read_count(layout_folder) == 3);
+    assert_read(layout_folder, 0, "30-c");
+    assert_read(layout_folder, 1, "20-b");
+    assert_read(layout_folder, 2, "10-a");
     layout_choice_free(layout_choice);
     layout_folder_fake_free(layout_folder);
 }
@@ -108,9 +111,9 @@ static void test_no_file(void) {
         layout_choice_first(rejected_choice, &layout_choice_test_fallback, &notice) ==
         &layout_choice_test_fallback);
     assert(layout_folder_fake_read_count(rejected) == 3);
-    assert(strcmp(layout_folder_fake_read_name(rejected, 0), "10-a") == 0);
-    assert(strcmp(layout_folder_fake_read_name(rejected, 1), "20-b") == 0);
-    assert(strcmp(layout_folder_fake_read_name(rejected, 2), "30-c") == 0);
+    assert_read(rejected, 0, "30-c");
+    assert_read(rejected, 1, "20-b");
+    assert_read(rejected, 2, "10-a");
     layout_choice_free(rejected_choice);
     layout_folder_fake_free(rejected);
 }
@@ -140,17 +143,17 @@ static void test_a_name_too_long(void) {
 
 static void test_a_rejected_file_named(void) {
     const LayoutFolderFakeFile files[] = {
-        {"30-c", &layout_choice_test_third, {0}},
-        {"20-b", NULL, {LayoutRejectionReasonField, 6}},
-        {"10-a", NULL, {LayoutRejectionReasonVersion, 2}},
+        {"10-a", &layout_choice_test_first, {0}},
+        {"20-b", NULL, {LayoutRejectionReasonVersion, 2}},
+        {"30-c", NULL, {LayoutRejectionReasonField, 6}},
     };
     LayoutFolder* layout_folder = layout_folder_fake_alloc(files, LAYOUT_CHOICE_TEST_COUNT(files));
     LayoutChoice* layout_choice = layout_choice_alloc(layout_folder);
     LayoutNotice notice;
     assert(
         layout_choice_first(layout_choice, &layout_choice_test_fallback, &notice) ==
-        &layout_choice_test_third);
-    assert(strcmp(notice.file, "10-a") == 0);
+        &layout_choice_test_first);
+    assert(strcmp(notice.file, "20-b") == 0);
     assert(notice.rejection.reason == LayoutRejectionReasonVersion);
     assert(notice.rejection.line == 2);
     assert(!notice.loaded);
@@ -192,7 +195,6 @@ static void test_a_block_named(void) {
     assert(notice.rejection.reason == LayoutRejectionReasonKey);
     assert(notice.rejection.line == 12);
     assert(notice.loaded);
-    assert(layout_folder_fake_read_count(layout_folder) == 1);
     layout_choice_free(layout_choice);
     layout_folder_fake_free(layout_folder);
 
@@ -213,6 +215,24 @@ static void test_a_block_named(void) {
     assert(!notice.loaded);
     layout_choice_free(after_choice);
     layout_folder_fake_free(after_folder);
+
+    const LayoutFolderFakeFile loaded_files[] = {
+        {"20-b", NULL, {LayoutRejectionReasonField, 6}},
+        {"10-a", &layout_choice_test_first, {LayoutRejectionReasonKey, 12}},
+        {"05-x", &layout_choice_test_second, {0}},
+    };
+    LayoutFolder* loaded_folder =
+        layout_folder_fake_alloc(loaded_files, LAYOUT_CHOICE_TEST_COUNT(loaded_files));
+    LayoutChoice* loaded_choice = layout_choice_alloc(loaded_folder);
+    assert(
+        layout_choice_first(loaded_choice, &layout_choice_test_fallback, &notice) ==
+        &layout_choice_test_second);
+    assert(strcmp(notice.file, "10-a") == 0);
+    assert(notice.rejection.reason == LayoutRejectionReasonKey);
+    assert(notice.rejection.line == 12);
+    assert(notice.loaded);
+    layout_choice_free(loaded_choice);
+    layout_folder_fake_free(loaded_folder);
 }
 
 static void test_none_named(void) {
@@ -227,7 +247,7 @@ static void test_none_named(void) {
     layout_folder_fake_free(empty);
 
     const LayoutFolderFakeFile files[] = {
-        {"20-b", NULL, {0}},
+        {"20-b", &layout_choice_test_second, {0}},
         {"10-a", &layout_choice_test_first, {0}},
     };
     strcpy(notice.file, "05-old");
@@ -286,16 +306,17 @@ static void test_the_next_by_name(void) {
     assert(
         layout_choice_first(layout_choice, &layout_choice_test_fallback, &notice) ==
         &layout_choice_test_first);
+    size_t opening = layout_folder_fake_read_count(layout_folder);
 
     assert(layout_choice_next(layout_choice, ActionNextLayout) == &layout_choice_test_second);
-    assert(layout_folder_fake_read_count(layout_folder) == 2);
-    assert_read(layout_folder, 1, "20-b");
+    assert(layout_folder_fake_read_count(layout_folder) == opening + 1);
+    assert_read(layout_folder, opening, "20-b");
     assert(layout_choice_next(layout_choice, ActionNextLayout) == &layout_choice_test_third);
-    assert(layout_folder_fake_read_count(layout_folder) == 3);
-    assert_read(layout_folder, 2, "30-c");
+    assert(layout_folder_fake_read_count(layout_folder) == opening + 2);
+    assert_read(layout_folder, opening + 1, "30-c");
     assert(layout_choice_next(layout_choice, ActionNextLayout) == &layout_choice_test_first);
-    assert(layout_folder_fake_read_count(layout_folder) == 4);
-    assert_read(layout_folder, 3, "10-a");
+    assert(layout_folder_fake_read_count(layout_folder) == opening + 3);
+    assert_read(layout_folder, opening + 2, "10-a");
     layout_choice_free(layout_choice);
     layout_folder_fake_free(layout_folder);
 }
@@ -310,11 +331,12 @@ static void test_a_rejected_file_passed_over(void) {
     LayoutChoice* layout_choice = layout_choice_alloc(layout_folder);
     LayoutNotice notice;
     layout_choice_first(layout_choice, &layout_choice_test_fallback, &notice);
+    size_t opening = layout_folder_fake_read_count(layout_folder);
 
     assert(layout_choice_next(layout_choice, ActionNextLayout) == &layout_choice_test_third);
-    assert(layout_folder_fake_read_count(layout_folder) == 3);
-    assert_read(layout_folder, 1, "20-b");
-    assert_read(layout_folder, 2, "30-c");
+    assert(layout_folder_fake_read_count(layout_folder) == opening + 2);
+    assert_read(layout_folder, opening, "20-b");
+    assert_read(layout_folder, opening + 1, "30-c");
     layout_choice_free(layout_choice);
     layout_folder_fake_free(layout_folder);
 }
@@ -328,9 +350,10 @@ static void test_no_other_layout(void) {
     LayoutChoice* alone_choice = layout_choice_alloc(alone_folder);
     LayoutNotice notice;
     layout_choice_first(alone_choice, &layout_choice_test_fallback, &notice);
+    size_t alone_opening = layout_folder_fake_read_count(alone_folder);
     assert(layout_choice_next(alone_choice, ActionNextLayout) == NULL);
     assert(layout_choice_next(alone_choice, ActionNextLayout) == NULL);
-    assert(layout_folder_fake_read_count(alone_folder) == 1);
+    assert(layout_folder_fake_read_count(alone_folder) == alone_opening);
     layout_choice_free(alone_choice);
     layout_folder_fake_free(alone_folder);
 
@@ -342,13 +365,14 @@ static void test_no_other_layout(void) {
     LayoutFolder* layout_folder = layout_folder_fake_alloc(files, LAYOUT_CHOICE_TEST_COUNT(files));
     LayoutChoice* layout_choice = layout_choice_alloc(layout_folder);
     layout_choice_first(layout_choice, &layout_choice_test_fallback, &notice);
+    size_t opening = layout_folder_fake_read_count(layout_folder);
     assert(layout_choice_next(layout_choice, ActionNextLayout) == NULL);
     assert(layout_choice_next(layout_choice, ActionNextLayout) == NULL);
-    assert(layout_folder_fake_read_count(layout_folder) == 5);
-    assert_read(layout_folder, 1, "20-b");
-    assert_read(layout_folder, 2, "30-c");
-    assert_read(layout_folder, 3, "20-b");
-    assert_read(layout_folder, 4, "30-c");
+    assert(layout_folder_fake_read_count(layout_folder) == opening + 4);
+    assert_read(layout_folder, opening, "20-b");
+    assert_read(layout_folder, opening + 1, "30-c");
+    assert_read(layout_folder, opening + 2, "20-b");
+    assert_read(layout_folder, opening + 3, "30-c");
     layout_choice_free(layout_choice);
     layout_folder_fake_free(layout_folder);
 }
@@ -387,11 +411,12 @@ static void test_from_the_fallback(void) {
     assert(
         layout_choice_first(layout_choice, &layout_choice_test_fallback, &notice) ==
         &layout_choice_test_fallback);
+    size_t opening = layout_folder_fake_read_count(layout_folder);
 
     assert(layout_choice_next(layout_choice, ActionNextLayout) == NULL);
-    assert(layout_folder_fake_read_count(layout_folder) == 4);
-    assert_read(layout_folder, 2, "10-a");
-    assert_read(layout_folder, 3, "20-b");
+    assert(layout_folder_fake_read_count(layout_folder) == opening + 2);
+    assert_read(layout_folder, opening, "10-a");
+    assert_read(layout_folder, opening + 1, "20-b");
     files[1] = (LayoutFolderFakeFile){"20-b", &layout_choice_test_second, {0}};
     assert(layout_choice_next(layout_choice, ActionNextLayout) == &layout_choice_test_second);
     layout_choice_free(layout_choice);
@@ -407,11 +432,12 @@ static void test_any_other_action(void) {
     LayoutChoice* layout_choice = layout_choice_alloc(layout_folder);
     LayoutNotice notice;
     layout_choice_first(layout_choice, &layout_choice_test_fallback, &notice);
+    size_t opening = layout_folder_fake_read_count(layout_folder);
 
     for(size_t i = 0; i < LAYOUT_CHOICE_TEST_COUNT(layout_choice_test_other_actions); i++) {
         assert(layout_choice_next(layout_choice, layout_choice_test_other_actions[i]) == NULL);
     }
-    assert(layout_folder_fake_read_count(layout_folder) == 1);
+    assert(layout_folder_fake_read_count(layout_folder) == opening);
     layout_choice_free(layout_choice);
     layout_folder_fake_free(layout_folder);
 }
