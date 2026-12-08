@@ -89,9 +89,7 @@ const Layout*
     for(size_t i = 0; i < layout_folder->count; i++) {
         const LayoutFolderFakeFile* file = &layout_folder->files[i];
         if(strcmp(file->name, name) == 0) {
-            if(file->layout == NULL) {
-                *rejection = file->rejection;
-            }
+            *rejection = file->rejection;
             return file->layout;
         }
     }

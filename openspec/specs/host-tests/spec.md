@@ -453,7 +453,7 @@ and the platform SHALL open the keymap with the core's answer, comparing no name
 #### Scenario: Every scenario pinned
 - **WHEN** `mise run test` runs
 - **THEN** the choice's suite prints an `ok` line for each of `layout-choice`'s scenarios but `Listings ended`,
-  which the eight close together, and the sanitizers report nothing
+  which the nine close together, and the sanitizers report nothing
 
 #### Scenario: The platform follows
 - **WHEN** `git grep -n -E 'layout_choice_first|layout_reader_read|strcmp' -- src/platform` runs

@@ -202,20 +202,22 @@ static bool
     return true;
 }
 
-static bool layout_reader_take_action(
+static LayoutRejectionReason layout_reader_take_action(
     LayoutReader* layout_reader,
     const char* value,
     LayoutGesture gesture,
     LayoutCell* cell) {
     if(layout_reader_names(value, strlen(value), layout_reader_voice)) {
         cell->action = ActionVoiceStart;
-        return gesture == LayoutGestureHold;
+        return gesture == LayoutGestureHold ? LayoutRejectionReasonNone :
+                                              LayoutRejectionReasonVoice;
     }
     if(layout_reader_names(value, strlen(value), layout_reader_next_layout)) {
-        return true;
+        return LayoutRejectionReasonNone;
     }
     cell->action = ActionSend;
-    return layout_reader_take_keys(layout_reader, value, &cell->keys);
+    return layout_reader_take_keys(layout_reader, value, &cell->keys) ? LayoutRejectionReasonNone :
+                                                                        LayoutRejectionReasonKey;
 }
 
 static void layout_reader_reject(
@@ -226,6 +228,16 @@ static void layout_reader_reject(
     rejection->line = layout_source_line(source);
 }
 
+/* Only the first block not loaded is told of: a reason held already stays. */
+static void layout_reader_reject_block(
+    const LayoutSource* source,
+    LayoutRejectionReason reason,
+    LayoutRejection* rejection) {
+    if(rejection->reason == LayoutRejectionReasonNone) {
+        layout_reader_reject(source, reason, rejection);
+    }
+}
+
 /* False for a pair named before, whole or not, which rejects the file. It is told at its gesture,
  * where the pair is whole and the last read is the mistake's own. */
 static bool layout_reader_read_block(
@@ -233,10 +245,16 @@ static bool layout_reader_read_block(
     LayoutSource* source,
     KeymapKey button,
     LayoutRejection* rejection) {
+    if(button == layout_reader_no_button) {
+        layout_reader_reject_block(source, LayoutRejectionReasonButton, rejection);
+    }
     const char* value = NULL;
     LayoutGesture gesture = layout_reader_no_gesture;
     if(layout_source_read(source, "gesture", &value) == LayoutSourceReadValue) {
         gesture = layout_reader_gesture(value);
+    }
+    if(gesture == layout_reader_no_gesture) {
+        layout_reader_reject_block(source, LayoutRejectionReasonGesture, rejection);
     }
     bool paired = button != layout_reader_no_button && gesture != layout_reader_no_gesture;
     if(paired && layout_reader->named[button][gesture]) {
@@ -244,14 +262,22 @@ static bool layout_reader_read_block(
         return false;
     }
     LayoutCell cell = {.action = ActionNone};
-    bool whole = layout_source_read(source, "action", &value) == LayoutSourceReadValue &&
-                 layout_reader_take_action(layout_reader, value, gesture, &cell);
+    LayoutRejectionReason action = LayoutRejectionReasonAction;
+    if(layout_source_read(source, "action", &value) == LayoutSourceReadValue) {
+        action = layout_reader_take_action(layout_reader, value, gesture, &cell);
+    }
+    bool whole = action == LayoutRejectionReasonNone;
+    if(!whole) {
+        layout_reader_reject_block(source, action, rejection);
+    }
     if(layout_source_read(source, "mark", &value) == LayoutSourceReadValue &&
        !layout_reader_take_mark(value, &cell.label)) {
+        layout_reader_reject_block(source, LayoutRejectionReasonMark, rejection);
         whole = false;
     }
     if(layout_source_read(source, "text", &value) == LayoutSourceReadValue &&
        !layout_reader_take_text(layout_reader, value, &cell.label.text)) {
+        layout_reader_reject_block(source, LayoutRejectionReasonText, rejection);
         whole = false;
     }
     if(!paired) {
@@ -315,6 +341,7 @@ const Layout* layout_reader_read(
     memset(layout_reader->named, 0, sizeof(layout_reader->named));
     layout_reader->key_count = 0;
     layout_reader->text_count = 0;
+    *rejection = (LayoutRejection){LayoutRejectionReasonNone, 0};
     if(layout_source_size(source) > layout_reader_size_max) {
         layout_reader_reject(source, LayoutRejectionReasonSize, rejection);
         return NULL;

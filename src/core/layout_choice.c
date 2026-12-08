@@ -33,8 +33,9 @@ const Layout*
     LayoutRejection rejection;
     while(layout == NULL && layout_choice_least_past(layout_folder, tried, least)) {
         layout = layout_folder_read(layout_folder, least, &rejection);
-        if(layout == NULL && notice->file[0] == '\0') {
+        if(rejection.reason != LayoutRejectionReasonNone && notice->file[0] == '\0') {
             strcpy(notice->file, least);
+            notice->loaded = layout != NULL;
             notice->rejection = rejection;
         }
         strcpy(tried, least);

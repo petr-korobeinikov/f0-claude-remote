@@ -9,6 +9,8 @@ static const size_t view_notice_width = 120;
 
 static const char* view_notice_reason(LayoutRejectionReason reason) {
     switch(reason) {
+    case LayoutRejectionReasonNone:
+        break;
     case LayoutRejectionReasonSize:
         return "file is too large";
     case LayoutRejectionReasonType:
@@ -21,6 +23,20 @@ static const char* view_notice_reason(LayoutRejectionReason reason) {
         return "unexpected field";
     case LayoutRejectionReasonRepeat:
         return "button and gesture repeat";
+    case LayoutRejectionReasonButton:
+        return "unknown button";
+    case LayoutRejectionReasonGesture:
+        return "gesture missing or unknown";
+    case LayoutRejectionReasonAction:
+        return "action missing";
+    case LayoutRejectionReasonVoice:
+        return "voice needs a hold";
+    case LayoutRejectionReasonKey:
+        return "unknown or reserved key";
+    case LayoutRejectionReasonMark:
+        return "unknown mark";
+    case LayoutRejectionReasonText:
+        return "text empty or not ASCII";
     }
     return "";
 }
@@ -48,7 +64,8 @@ static void view_notice_draw_file(Canvas* canvas, const LayoutNotice* notice) {
 
 void view_notice_draw(Canvas* canvas, const LayoutNotice* notice) {
     canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str(canvas, 20, 26, "Layout not loaded");
+    view_notice_draw_centered(
+        canvas, 26, notice->loaded ? "Block not loaded" : "Layout not loaded");
     canvas_set_font(canvas, FontSecondary);
     view_notice_draw_file(canvas, notice);
     view_notice_draw_centered(canvas, 46, view_notice_reason(notice->rejection.reason));

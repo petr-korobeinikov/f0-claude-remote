@@ -74,6 +74,17 @@ static void assert_rejected(LayoutSource* source, LayoutRejectionReason reason, 
     layout_reader_free(layout_reader);
 }
 
+static void
+    assert_block_rejected(LayoutSource* source, LayoutRejectionReason reason, size_t line) {
+    LayoutReader* layout_reader = layout_reader_alloc();
+    LayoutRejection rejection = {LayoutRejectionReasonRepeat, SIZE_MAX};
+    assert(layout_reader_read(layout_reader, source, &rejection) != NULL);
+    assert(rejection.reason == reason);
+    assert(rejection.line == line);
+    layout_source_fake_free(source);
+    layout_reader_free(layout_reader);
+}
+
 static void assert_keys(
     const Layout* layout,
     KeymapKey key,
@@ -950,6 +961,136 @@ static void test_the_first_mistake(void) {
         2);
 }
 
+static void test_no_reason(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "Up"},
+        {"gesture", "tap"},
+        {"action", "up"},
+        {"button", "Down"},
+        {"gesture", "hold"},
+        {"action", "voice"},
+    };
+    assert_block_rejected(
+        layout_reader_test_source_alloc(blocks, LAYOUT_READER_TEST_COUNT(blocks)),
+        LayoutRejectionReasonNone,
+        0);
+}
+
+static void test_an_unknown_button(void) {
+    const char* const buttons[] = {"Back", "Top"};
+    for(size_t i = 0; i < LAYOUT_READER_TEST_COUNT(buttons); i++) {
+        const LayoutSourceFakeField blocks[] = {
+            {"button", buttons[i]}, {"gesture", "tap"}, {"action", "up"}};
+        assert_block_rejected(
+            layout_reader_test_source_alloc(blocks, LAYOUT_READER_TEST_COUNT(blocks)),
+            LayoutRejectionReasonButton,
+            4);
+    }
+}
+
+static void test_no_gesture(void) {
+    const LayoutSourceFakeField action[] = {{"button", "Up"}, {"action", "up"}};
+    const LayoutSourceFakeField press[] = {
+        {"button", "Up"}, {"gesture", "press"}, {"action", "up"}};
+    assert_block_rejected(
+        layout_reader_test_source_alloc(action, LAYOUT_READER_TEST_COUNT(action)),
+        LayoutRejectionReasonGesture,
+        5);
+    assert_block_rejected(
+        layout_reader_test_source_alloc(press, LAYOUT_READER_TEST_COUNT(press)),
+        LayoutRejectionReasonGesture,
+        5);
+    assert_block_rejected(
+        layout_reader_test_source_alloc(action, 1), LayoutRejectionReasonGesture, 0);
+}
+
+static void test_an_action_left_out(void) {
+    const LayoutSourceFakeField mark[] = {{"button", "Up"}, {"gesture", "tap"}, {"mark", "Up"}};
+    const LayoutSourceFakeField button[] = {
+        {"button", "Up"},
+        {"gesture", "tap"},
+        {"button", "Down"},
+        {"gesture", "tap"},
+        {"action", "down"},
+    };
+    assert_block_rejected(
+        layout_reader_test_source_alloc(mark, LAYOUT_READER_TEST_COUNT(mark)),
+        LayoutRejectionReasonAction,
+        6);
+    assert_block_rejected(
+        layout_reader_test_source_alloc(button, LAYOUT_READER_TEST_COUNT(button)),
+        LayoutRejectionReasonAction,
+        6);
+    assert_block_rejected(
+        layout_reader_test_source_alloc(mark, 2), LayoutRejectionReasonAction, 0);
+}
+
+static void test_a_tap_that_reads_voice(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "Up"}, {"gesture", "tap"}, {"action", "voice"}};
+    assert_block_rejected(
+        layout_reader_test_source_alloc(blocks, LAYOUT_READER_TEST_COUNT(blocks)),
+        LayoutRejectionReasonVoice,
+        6);
+}
+
+static void test_a_key_not_allowed(void) {
+    const char* const actions[] = {"pgup", "ctrl+c", "ctrl+x ctrl+c"};
+    for(size_t i = 0; i < LAYOUT_READER_TEST_COUNT(actions); i++) {
+        const LayoutSourceFakeField blocks[] = {
+            {"button", "Up"}, {"gesture", "tap"}, {"action", actions[i]}};
+        assert_block_rejected(
+            layout_reader_test_source_alloc(blocks, LAYOUT_READER_TEST_COUNT(blocks)),
+            LayoutRejectionReasonKey,
+            6);
+    }
+}
+
+static void test_a_label_not_allowed(void) {
+    const LayoutSourceFakeField mark[] = {
+        {"button", "Up"}, {"gesture", "tap"}, {"action", "up"}, {"mark", "Slash"}};
+    const LayoutSourceFakeField text[] = {
+        {"button", "Up"}, {"gesture", "tap"}, {"action", "up"}, {"text", ""}};
+    assert_block_rejected(
+        layout_reader_test_source_alloc(mark, LAYOUT_READER_TEST_COUNT(mark)),
+        LayoutRejectionReasonMark,
+        7);
+    assert_block_rejected(
+        layout_reader_test_source_alloc(text, LAYOUT_READER_TEST_COUNT(text)),
+        LayoutRejectionReasonText,
+        7);
+}
+
+static void test_the_first_block(void) {
+    const LayoutSourceFakeField two[] = {
+        {"button", "Up"},
+        {"gesture", "tap"},
+        {"action", "ctrl+c"},
+        {"button", "Back"},
+        {"gesture", "tap"},
+        {"action", "up"},
+    };
+    const LayoutSourceFakeField one[] = {
+        {"button", "Back"}, {"gesture", "tap"}, {"action", "ctrl+c"}};
+    assert_block_rejected(
+        layout_reader_test_source_alloc(two, LAYOUT_READER_TEST_COUNT(two)),
+        LayoutRejectionReasonKey,
+        6);
+    assert_block_rejected(
+        layout_reader_test_source_alloc(one, LAYOUT_READER_TEST_COUNT(one)),
+        LayoutRejectionReasonButton,
+        4);
+}
+
+static void test_a_rejection_after_it(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "Up"}, {"gesture", "tap"}, {"action", "ctrl+c"}, {"color", "black"}};
+    assert_rejected(
+        layout_reader_test_source_alloc(blocks, LAYOUT_READER_TEST_COUNT(blocks)),
+        LayoutRejectionReasonField,
+        7);
+}
+
 int main(void) {
     test_run(test_the_opening_alone);
     test_run(test_another_type_or_version);
@@ -991,5 +1132,14 @@ int main(void) {
     test_run(test_a_field_out_of_place);
     test_run(test_a_pair_named_again);
     test_run(test_the_first_mistake);
+    test_run(test_no_reason);
+    test_run(test_an_unknown_button);
+    test_run(test_no_gesture);
+    test_run(test_an_action_left_out);
+    test_run(test_a_tap_that_reads_voice);
+    test_run(test_a_key_not_allowed);
+    test_run(test_a_label_not_allowed);
+    test_run(test_the_first_block);
+    test_run(test_a_rejection_after_it);
     return 0;
 }

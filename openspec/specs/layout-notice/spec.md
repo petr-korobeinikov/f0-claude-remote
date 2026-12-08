@@ -12,7 +12,7 @@ Where `layout-choice` names a rejected file, the application SHALL open on a not
 the link's mark and the name of the layout it opens with, as `status-row` reads and cuts it, above a line across the display;
 `Layout not loaded`; the two lines `The notice says where` and `The notice says why` give;
 and OK's mark with `continue` in a thin frame.
-Where it names none, no notice SHALL show.
+Where it names no file, no notice SHALL show.
 
 #### Scenario: A rejected file
 - **WHEN** the folder holds `openspec.txt`, which is `layout-folder`'s `05-broken`,
@@ -38,7 +38,7 @@ A tap of OK SHALL end the notice until the next launch,
 with no key sent, no buzz and no flash, and the screen SHALL then show what it would with no notice.
 Holding Back SHALL end the application, and no other tap, hold or press SHALL act or change the screen.
 What `app-screen`, `main-screen`, `button-actions`, `prompt-control`, `effort-control` and `voice-control`
-require of the screen and of a press, they require once the notice has ended.
+require of the screen and of a press, and `layout-fields` of the main screen's frame, they require once the notice has ended.
 
 #### Scenario: Continued
 - **WHEN** OK is tapped on `A rejected file`'s notice

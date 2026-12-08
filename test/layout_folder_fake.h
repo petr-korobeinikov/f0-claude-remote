@@ -5,7 +5,7 @@
 #include "layout_folder.h"
 #include "layout_rejection.h"
 
-/* The rejection is handed for a file with no layout. */
+/* The rejection is handed for every file, as the reader writes it for a layout too. */
 typedef struct {
     const char* name;
     const Layout* layout;

@@ -50,7 +50,8 @@ size_t layout_source_size(const LayoutSource* source) {
 }
 
 /* FlipperFormat answers a position and no line (flipper_format.h:225-241), so the line is counted
- * only when asked, a pass a file the reader takes never pays. */
+ * only when asked, a pass a file with no mistake never pays. It keeps a stream and a flag alone
+ * (flipper_format.c:17-20), so the position put back lets a read follow, mid-file. */
 size_t layout_source_line(const LayoutSource* source) {
     if(!source->stopped) {
         return 0;

@@ -40,25 +40,34 @@ It SHALL end each listing of the folder before it reads a file, and leave none o
 - **THEN** the core answers the second's, never reads the first, and the sanitizers report nothing
 
 #### Scenario: Listings ended
-- **WHEN** the choice's suite runs its eight tests on its own folder,
+- **WHEN** the choice's suite runs its nine tests on its own folder,
   which stops at a file read during a listing and at a listing left open
 - **THEN** that folder stops none
 
-### Requirement: The first file rejected is named
+### Requirement: The first file with a mistake is named
 With the layout of the buttons it answers, the core SHALL name, in the notice it is handed,
-the first file it rejected, in the order of names, byte for byte,
-with the reason and the line of `layout-rejection`, as the folder answered them for that file,
-and SHALL name none where it rejected none, whatever that notice named before.
+the first file, in the order of names, the folder answered a reason for:
+one it rejected, by `layout-rejection`, or the one whose layout it answers, by `layout-block-rejection`.
+It SHALL name that file byte for byte, with the reason and the line as the folder answered them
+and with whether the file gave its layout,
+and SHALL name none where the folder answered no reason, whatever that notice named before.
 
 #### Scenario: A rejected file named
 - **WHEN** `10-a` is rejected for its version, at line 2, `20-b` for a field, at line 6, and `30-c` holds a layout,
   and again when the folder's one file is rejected, its name 255 bytes long
-- **THEN** the core names `10-a`, with the version and line 2, then all 255 bytes, and the sanitizers report nothing
+- **THEN** the core names `10-a`, with the version and line 2, then all 255 bytes,
+  each as a file that gave no layout, and the sanitizers report nothing
 
 #### Scenario: None named
 - **WHEN** the folder lists no name, and again when `10-a` holds a layout and `20-b` is rejected,
   the core handed each time a notice that names a file already
 - **THEN** it names no file
+
+#### Scenario: A block named
+- **WHEN** `10-a` holds a layout, the folder answering for it a key, at line 12, and `20-b` is rejected,
+  and again when `05-x`, rejected for a field, at line 6, stands before them
+- **THEN** the core names `10-a`, with the key and line 12, as a file that gave its layout, having read it alone;
+  then `05-x`, with the field and line 6, as one that gave none
 
 ### Requirement: A name that opens with a dot is passed over
 The core SHALL neither read nor name a file whose name opens with a dot,

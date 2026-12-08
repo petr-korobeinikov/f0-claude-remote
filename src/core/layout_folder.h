@@ -13,7 +13,7 @@ void layout_folder_close(LayoutFolder* layout_folder);
 /* A file's name, which lives until the next call; NULL after the last file. */
 const char* layout_folder_next(LayoutFolder* layout_folder);
 
-/* NULL for a file rejected, which the rejection then tells of. The layout lives until the next
- * read. */
+/* NULL for a file rejected, which the rejection then tells of; with a layout, the rejection tells
+ * of the first block not loaded, or of none. The layout lives until the next read. */
 const Layout*
     layout_folder_read(LayoutFolder* layout_folder, const char* name, LayoutRejection* rejection);
