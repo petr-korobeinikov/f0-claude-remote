@@ -3,10 +3,13 @@
 #include <stddef.h>
 
 #include "layout_folder.h"
+#include "layout_rejection.h"
 
+/* The rejection is handed for a file with no layout. */
 typedef struct {
     const char* name;
     const Layout* layout;
+    LayoutRejection rejection;
 } LayoutFolderFakeFile;
 
 LayoutFolder* layout_folder_fake_alloc(const LayoutFolderFakeFile* files, size_t count);

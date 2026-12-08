@@ -31,6 +31,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/layout_builtin.h`, `src/core/layout_builtin.c` | Holds the built-in layout |
 | `src/core/layout_source.h` | Names what the core needs of a layout file |
 | `src/core/layout_reader.h`, `src/core/layout_reader.c` | Reads a layout file into a layout |
+| `src/core/layout_rejection.h` | Names what the core says of a layout file it rejects |
 | `src/core/layout_folder_name.h` | Names the size of a layout file's name |
 | `src/core/layout_folder.h` | Names what the core needs of the folder of layout files |
 | `src/core/layout_notice.h` | Names what the launch tells of a layout file |
@@ -50,7 +51,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/ui/view_notice.h`, `src/ui/view_notice.c` | Draws the launch's notice |
 | `src/ui/view_plate.h`, `src/ui/view_plate.c` | Draws the parts of a plate |
 | `src/ui/view_line.h`, `src/ui/view_line.c` | Places a picture or a text on a line of the small font |
-| `src/ui/view_fit.h`, `src/ui/view_fit.c` | Draws a text cut to a width |
+| `src/ui/view_fit.h`, `src/ui/view_fit.c` | Cuts a text to a width |
 | `src/platform/main.c` | Hands the firmware's entry point to `app` |
 | `src/platform/app.h`, `src/platform/app.c` | Runs the application's event loop |
 | `src/platform/backlight.h`, `src/platform/backlight.c` | Gives the display the light asked for |

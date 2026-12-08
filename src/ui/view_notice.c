@@ -4,23 +4,54 @@
 
 #include "view_fit.h"
 
-/* The width the canvas's noteLayoutLabels gives the line under the message. */
+/* The width the canvas's noteLayoutLabels gives the lines under the message. */
 static const size_t view_notice_width = 120;
 
-/* Centered by its measure, as view_fit.h answers no width of the cut it draws. */
-static void view_notice_draw_file(Canvas* canvas, const char* file) {
-    size_t width = canvas_string_width(canvas, file);
-    if(width > view_notice_width) {
-        width = view_notice_width;
+static const char* view_notice_reason(LayoutRejectionReason reason) {
+    switch(reason) {
+    case LayoutRejectionReasonSize:
+        return "file is too large";
+    case LayoutRejectionReasonType:
+        return "not a layout file";
+    case LayoutRejectionReasonVersion:
+        return "Version missing or unknown";
+    case LayoutRejectionReasonName:
+        return "Name missing or not ASCII";
+    case LayoutRejectionReasonField:
+        return "unexpected field";
+    case LayoutRejectionReasonRepeat:
+        return "button and gesture repeat";
     }
-    view_fit_draw_str(canvas, (128 - (int32_t)width) / 2, 37, view_notice_width, file);
+    return "";
+}
+
+static void view_notice_draw_centered(Canvas* canvas, int32_t y, const char* str) {
+    canvas_draw_str(canvas, (128 - (int32_t)canvas_string_width(canvas, str)) / 2, y, str);
+}
+
+static void view_notice_draw_file(Canvas* canvas, const LayoutNotice* notice) {
+    FuriString* suffix = furi_string_alloc_set_str(":");
+    if(notice->rejection.line != 0) {
+        furi_string_printf(suffix, ", line %zu:", notice->rejection.line);
+    }
+    FuriString* line = furi_string_alloc();
+    view_fit_str(
+        canvas,
+        view_notice_width - canvas_string_width(canvas, furi_string_get_cstr(suffix)),
+        notice->file,
+        line);
+    furi_string_cat(line, suffix);
+    view_notice_draw_centered(canvas, 37, furi_string_get_cstr(line));
+    furi_string_free(line);
+    furi_string_free(suffix);
 }
 
 void view_notice_draw(Canvas* canvas, const LayoutNotice* notice) {
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(canvas, 20, 26, "Layout not loaded");
     canvas_set_font(canvas, FontSecondary);
-    view_notice_draw_file(canvas, notice->file);
+    view_notice_draw_file(canvas, notice);
+    view_notice_draw_centered(canvas, 46, view_notice_reason(notice->rejection.reason));
     canvas_draw_rframe(canvas, 38, 50, 52, 11, 2);
     canvas_draw_icon(canvas, 41, 52, &I_ok);
     canvas_draw_str(canvas, 51, 59, "continue");

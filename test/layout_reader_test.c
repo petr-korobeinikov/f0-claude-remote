@@ -1,4 +1,5 @@
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -31,7 +32,8 @@ static const Layout* layout_reader_test_read(
     const LayoutSourceFakeField* fields,
     size_t count) {
     LayoutSource* source = layout_source_fake_alloc(fields, count);
-    const Layout* layout = layout_reader_read(layout_reader, source);
+    LayoutRejection rejection;
+    const Layout* layout = layout_reader_read(layout_reader, source, &rejection);
     layout_source_fake_free(source);
     return layout;
 }
@@ -48,7 +50,8 @@ static const Layout* layout_reader_test_read_blocks(
     const LayoutSourceFakeField* blocks,
     size_t count) {
     LayoutSource* source = layout_reader_test_source_alloc(blocks, count);
-    const Layout* layout = layout_reader_read(layout_reader, source);
+    LayoutRejection rejection;
+    const Layout* layout = layout_reader_read(layout_reader, source, &rejection);
     layout_source_fake_free(source);
     return layout;
 }
@@ -58,6 +61,17 @@ static bool layout_reader_test_rejects_blocks(const LayoutSourceFakeField* block
     bool rejected = layout_reader_test_read_blocks(layout_reader, blocks, count) == NULL;
     layout_reader_free(layout_reader);
     return rejected;
+}
+
+/* The rejection starts as one no scenario answers, so a reader that writes none fails. */
+static void assert_rejected(LayoutSource* source, LayoutRejectionReason reason, size_t line) {
+    LayoutReader* layout_reader = layout_reader_alloc();
+    LayoutRejection rejection = {LayoutRejectionReasonRepeat, SIZE_MAX};
+    assert(layout_reader_read(layout_reader, source, &rejection) == NULL);
+    assert(rejection.reason == reason);
+    assert(rejection.line == line);
+    layout_source_fake_free(source);
+    layout_reader_free(layout_reader);
 }
 
 static void assert_keys(
@@ -530,7 +544,8 @@ static void test_the_longest_name(void) {
     LayoutSource* source = layout_source_fake_alloc(fields, LAYOUT_READER_TEST_COUNT(fields));
     assert(layout_source_size(source) == 4096);
     LayoutReader* layout_reader = layout_reader_alloc();
-    const Layout* layout = layout_reader_read(layout_reader, source);
+    LayoutRejection rejection;
+    const Layout* layout = layout_reader_read(layout_reader, source, &rejection);
     layout_source_fake_free(source);
     assert(layout != NULL);
     assert(strcmp(layout->name, name) == 0);
@@ -545,7 +560,8 @@ static void test_a_name_past_the_room(void) {
     LayoutSource* source = layout_source_fake_alloc(fields, LAYOUT_READER_TEST_COUNT(fields));
     layout_source_fake_set_size(source, 4096);
     LayoutReader* layout_reader = layout_reader_alloc();
-    assert(layout_reader_read(layout_reader, source) == NULL);
+    LayoutRejection rejection;
+    assert(layout_reader_read(layout_reader, source, &rejection) == NULL);
     layout_source_fake_free(source);
     free(name);
     layout_reader_free(layout_reader);
@@ -568,7 +584,8 @@ static void test_a_long_action(void) {
     LayoutSource* source = layout_source_fake_alloc(fields, LAYOUT_READER_TEST_COUNT(fields));
     assert(layout_source_size(source) == 4096);
     LayoutReader* layout_reader = layout_reader_alloc();
-    const Layout* layout = layout_reader_read(layout_reader, source);
+    LayoutRejection rejection;
+    const Layout* layout = layout_reader_read(layout_reader, source, &rejection);
     layout_source_fake_free(source);
     free(action);
     assert(layout != NULL);
@@ -700,7 +717,8 @@ static void test_a_long_label(void) {
     LayoutSource* source = layout_source_fake_alloc(fields, LAYOUT_READER_TEST_COUNT(fields));
     assert(layout_source_size(source) == 4096);
     LayoutReader* layout_reader = layout_reader_alloc();
-    const Layout* layout = layout_reader_read(layout_reader, source);
+    LayoutRejection rejection;
+    const Layout* layout = layout_reader_read(layout_reader, source, &rejection);
     layout_source_fake_free(source);
     assert(layout != NULL);
     assert_label(layout, KeymapKeyUp, LayoutGestureTap, LayoutMarkNone, text);
@@ -728,7 +746,8 @@ static void test_past_the_room(void) {
         layout_reader_test_source_alloc(blocks, LAYOUT_READER_TEST_COUNT(blocks));
     layout_source_fake_set_size(source, 4096);
     LayoutReader* layout_reader = layout_reader_alloc();
-    const Layout* layout = layout_reader_read(layout_reader, source);
+    LayoutRejection rejection;
+    const Layout* layout = layout_reader_read(layout_reader, source, &rejection);
     layout_source_fake_free(source);
     free(action);
     free(text);
@@ -787,13 +806,14 @@ static void test_at_the_cap(void) {
     LayoutSource* source =
         layout_reader_test_source_alloc(blocks, LAYOUT_READER_TEST_COUNT(blocks));
     layout_source_fake_set_size(source, 4096);
-    const Layout* layout = layout_reader_read(layout_reader, source);
+    LayoutRejection rejection;
+    const Layout* layout = layout_reader_read(layout_reader, source, &rejection);
     layout_source_fake_free(source);
     assert(layout != NULL);
     assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyArrowUp);
     source = layout_reader_test_source_alloc(blocks, LAYOUT_READER_TEST_COUNT(blocks));
     layout_source_fake_set_size(source, 4097);
-    assert(layout_reader_read(layout_reader, source) == NULL);
+    assert(layout_reader_read(layout_reader, source, &rejection) == NULL);
     layout_source_fake_free(source);
     layout_reader_free(layout_reader);
 }
@@ -822,6 +842,112 @@ static void test_read_again(void) {
     assert_label(layout, KeymapKeyUp, LayoutGestureTap, LayoutMarkNone, NULL);
     assert_empty_cell(layout, KeymapKeyDown, LayoutGestureTap);
     layout_reader_free(layout_reader);
+}
+
+static void test_too_large(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "Up"}, {"gesture", "tap"}, {"action", "up"}};
+    LayoutSource* source =
+        layout_reader_test_source_alloc(blocks, LAYOUT_READER_TEST_COUNT(blocks));
+    layout_source_fake_set_size(source, 4097);
+    assert_rejected(source, LayoutRejectionReasonSize, 0);
+}
+
+static void test_not_a_layout_file(void) {
+    const LayoutSourceFakeField version[] = {{"Version", "1"}, {"Name", "My layout"}};
+    const LayoutSourceFakeField options[] = {
+        {"Filetype", "Claude Remote Options"}, {"Version", "1"}, {"Name", "My layout"}};
+    assert_rejected(
+        layout_source_fake_alloc(version, LAYOUT_READER_TEST_COUNT(version)),
+        LayoutRejectionReasonType,
+        1);
+    assert_rejected(
+        layout_source_fake_alloc(options, LAYOUT_READER_TEST_COUNT(options)),
+        LayoutRejectionReasonType,
+        1);
+    assert_rejected(layout_source_fake_alloc(options, 0), LayoutRejectionReasonType, 0);
+}
+
+static void test_another_version(void) {
+    const LayoutSourceFakeField name[] = {
+        {"Filetype", "Claude Remote Layout"}, {"Name", "My layout"}};
+    const LayoutSourceFakeField second[] = {
+        {"Filetype", "Claude Remote Layout"}, {"Version", "2"}, {"Name", "My layout"}};
+    assert_rejected(
+        layout_source_fake_alloc(name, LAYOUT_READER_TEST_COUNT(name)),
+        LayoutRejectionReasonVersion,
+        2);
+    assert_rejected(
+        layout_source_fake_alloc(second, LAYOUT_READER_TEST_COUNT(second)),
+        LayoutRejectionReasonVersion,
+        2);
+    assert_rejected(layout_source_fake_alloc(second, 1), LayoutRejectionReasonVersion, 0);
+}
+
+static void test_a_name_not_taken(void) {
+    const LayoutSourceFakeField button[] = {
+        {"Filetype", "Claude Remote Layout"}, {"Version", "1"}, {"button", "Up"}};
+    const LayoutSourceFakeField tab[] = {
+        {"Filetype", "Claude Remote Layout"}, {"Version", "1"}, {"Name", "My\tlayout"}};
+    assert_rejected(
+        layout_source_fake_alloc(button, LAYOUT_READER_TEST_COUNT(button)),
+        LayoutRejectionReasonName,
+        3);
+    assert_rejected(
+        layout_source_fake_alloc(tab, LAYOUT_READER_TEST_COUNT(tab)),
+        LayoutRejectionReasonName,
+        3);
+    assert_rejected(layout_source_fake_alloc(tab, 2), LayoutRejectionReasonName, 0);
+}
+
+static void test_a_field_out_of_place(void) {
+    const LayoutSourceFakeField acton[] = {{"button", "Up"}, {"gesture", "tap"}, {"acton", "up"}};
+    const LayoutSourceFakeField color[] = {
+        {"button", "Up"}, {"gesture", "tap"}, {"action", "up"}, {"color", "black"}};
+    assert_rejected(
+        layout_reader_test_source_alloc(acton, LAYOUT_READER_TEST_COUNT(acton)),
+        LayoutRejectionReasonField,
+        6);
+    assert_rejected(
+        layout_reader_test_source_alloc(color, LAYOUT_READER_TEST_COUNT(color)),
+        LayoutRejectionReasonField,
+        7);
+}
+
+static void test_a_pair_named_again(void) {
+    const LayoutSourceFakeField blocks[] = {
+        {"button", "Right"},
+        {"gesture", "hold"},
+        {"action", "esc"},
+        {"button", "Right"},
+        {"gesture", "hold"},
+        {"action", "enter"},
+    };
+    assert_rejected(
+        layout_reader_test_source_alloc(blocks, LAYOUT_READER_TEST_COUNT(blocks)),
+        LayoutRejectionReasonRepeat,
+        8);
+}
+
+static void test_the_first_mistake(void) {
+    const LayoutSourceFakeField options[] = {
+        {"Filetype", "Claude Remote Options"}, {"Version", "1"}, {"Name", "My layout"}};
+    const LayoutSourceFakeField twice[] = {
+        {"Filetype", "Claude Remote Layout"},
+        {"Version", "2"},
+        {"Name", "My layout"},
+        {"button", "Up"},
+        {"gesture", "tap"},
+        {"button", "Up"},
+        {"gesture", "tap"},
+    };
+    LayoutSource* source = layout_source_fake_alloc(options, LAYOUT_READER_TEST_COUNT(options));
+    layout_source_fake_set_size(source, 4097);
+    assert_rejected(source, LayoutRejectionReasonSize, 0);
+    assert_rejected(
+        layout_source_fake_alloc(twice, LAYOUT_READER_TEST_COUNT(twice)),
+        LayoutRejectionReasonVersion,
+        2);
 }
 
 int main(void) {
@@ -858,5 +984,12 @@ int main(void) {
     test_run(test_named_twice);
     test_run(test_at_the_cap);
     test_run(test_read_again);
+    test_run(test_too_large);
+    test_run(test_not_a_layout_file);
+    test_run(test_another_version);
+    test_run(test_a_name_not_taken);
+    test_run(test_a_field_out_of_place);
+    test_run(test_a_pair_named_again);
+    test_run(test_the_first_mistake);
     return 0;
 }

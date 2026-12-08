@@ -76,7 +76,8 @@ const char* layout_folder_next(LayoutFolder* layout_folder) {
     return layout_folder->name;
 }
 
-const Layout* layout_folder_read(LayoutFolder* layout_folder, const char* name) {
+const Layout*
+    layout_folder_read(LayoutFolder* layout_folder, const char* name, LayoutRejection* rejection) {
     assert(!layout_folder->listing);
     char** read_names =
         realloc(layout_folder->read_names, (layout_folder->read_count + 1) * sizeof(char*));
@@ -86,8 +87,12 @@ const Layout* layout_folder_read(LayoutFolder* layout_folder, const char* name) 
     assert(read_names[layout_folder->read_count]);
     layout_folder->read_count++;
     for(size_t i = 0; i < layout_folder->count; i++) {
-        if(strcmp(layout_folder->files[i].name, name) == 0) {
-            return layout_folder->files[i].layout;
+        const LayoutFolderFakeFile* file = &layout_folder->files[i];
+        if(strcmp(file->name, name) == 0) {
+            if(file->layout == NULL) {
+                *rejection = file->rejection;
+            }
+            return file->layout;
         }
     }
     assert(false);

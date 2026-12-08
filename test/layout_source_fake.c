@@ -9,6 +9,7 @@ struct LayoutSource {
     size_t count;
     size_t next;
     size_t size;
+    size_t line;
     char* value;
 };
 
@@ -25,6 +26,7 @@ LayoutSource* layout_source_fake_alloc(const LayoutSourceFakeField* fields, size
     source->count = count;
     source->next = 0;
     source->size = 0;
+    source->line = 0;
     for(size_t i = 0; i < count; i++) {
         source->size += layout_source_fake_line_size(&fields[i]);
     }
@@ -46,14 +48,20 @@ size_t layout_source_size(const LayoutSource* source) {
     return source->size;
 }
 
+size_t layout_source_line(const LayoutSource* source) {
+    return source->line;
+}
+
 /* Each value is a copy freed at the next read, so the sanitizers stop a reader that kept one. */
 LayoutSourceRead layout_source_read(LayoutSource* source, const char* key, const char** value) {
     free(source->value);
     source->value = NULL;
     if(source->next == source->count) {
+        source->line = 0;
         return LayoutSourceReadEnd;
     }
     const LayoutSourceFakeField* field = &source->fields[source->next];
+    source->line = source->next + 1;
     if(strcmp(field->key, key) != 0) {
         return LayoutSourceReadOther;
     }

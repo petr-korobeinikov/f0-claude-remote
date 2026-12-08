@@ -27,3 +27,12 @@ and a field with nothing after its space as one whose value is empty.
 #### Scenario: A field with no value
 - **WHEN** the folder's only file is `10-first` with `text: ` as the last line of Left's hold's block, the space its last byte
 - **THEN** the frame equals `D_Main` but for the labels of Up's and Left's holds, which it lacks
+
+### Requirement: A field's line counts every line before it
+The application SHALL answer the core a field's line as its number in the file, from 1,
+every line before it counted, a comment, an empty line and a line with no colon among them,
+whether LF or CRLF ends each.
+
+#### Scenario: Lines counted
+- **WHEN** the folder's only file is `Comments and line ends`' file, with the `action` of Up's tap named `acton`
+- **THEN** the notice reads `10-first, line 9:` over `unexpected field`

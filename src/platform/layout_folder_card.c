@@ -43,20 +43,27 @@ void layout_folder_close(LayoutFolder* layout_folder) {
     layout_folder->listing = false;
 }
 
+/* A listing hands a folder as it does a file, flagged in its FileInfo (storage.h:235-247). */
 const char* layout_folder_next(LayoutFolder* layout_folder) {
-    if(!layout_folder->listing ||
-       !storage_dir_read(
-           layout_folder->directory, NULL, layout_folder->name, LAYOUT_FOLDER_NAME_SIZE)) {
+    if(!layout_folder->listing) {
         return NULL;
     }
+    FileInfo info;
+    do {
+        if(!storage_dir_read(
+               layout_folder->directory, &info, layout_folder->name, LAYOUT_FOLDER_NAME_SIZE)) {
+            return NULL;
+        }
+    } while(file_info_is_dir(&info));
     return layout_folder->name;
 }
 
-const Layout* layout_folder_read(LayoutFolder* layout_folder, const char* name) {
+const Layout*
+    layout_folder_read(LayoutFolder* layout_folder, const char* name, LayoutRejection* rejection) {
     FuriString* path = furi_string_alloc_printf("%s/%s", layout_folder_card_path, name);
     LayoutSource* source =
         layout_source_file_alloc(layout_folder->storage, furi_string_get_cstr(path));
-    const Layout* layout = layout_reader_read(layout_folder->layout_reader, source);
+    const Layout* layout = layout_reader_read(layout_folder->layout_reader, source, rejection);
     layout_source_file_free(source);
     furi_string_free(path);
     return layout;

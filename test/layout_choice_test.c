@@ -14,8 +14,8 @@ static const Layout layout_choice_test_third = {0};
 
 static void assert_chooses_second(const char* first, const char* second) {
     const LayoutFolderFakeFile files[] = {
-        {first, &layout_choice_test_first},
-        {second, &layout_choice_test_second},
+        {first, &layout_choice_test_first, {0}},
+        {second, &layout_choice_test_second, {0}},
     };
     LayoutFolder* layout_folder = layout_folder_fake_alloc(files, LAYOUT_CHOICE_TEST_COUNT(files));
     LayoutNotice notice;
@@ -27,9 +27,9 @@ static void assert_chooses_second(const char* first, const char* second) {
 
 static void test_the_first_by_name(void) {
     const LayoutFolderFakeFile files[] = {
-        {"20-b", &layout_choice_test_second},
-        {"10-a", &layout_choice_test_first},
-        {"30-c", &layout_choice_test_third},
+        {"20-b", &layout_choice_test_second, {0}},
+        {"10-a", &layout_choice_test_first, {0}},
+        {"30-c", &layout_choice_test_third, {0}},
     };
     LayoutFolder* layout_folder = layout_folder_fake_alloc(files, LAYOUT_CHOICE_TEST_COUNT(files));
     LayoutNotice notice;
@@ -49,9 +49,9 @@ static void test_the_order_of_names(void) {
 
 static void test_a_rejected_file(void) {
     const LayoutFolderFakeFile files[] = {
-        {"30-c", &layout_choice_test_third},
-        {"10-a", NULL},
-        {"20-b", &layout_choice_test_second},
+        {"30-c", &layout_choice_test_third, {0}},
+        {"10-a", NULL, {0}},
+        {"20-b", &layout_choice_test_second, {0}},
     };
     LayoutFolder* layout_folder = layout_folder_fake_alloc(files, LAYOUT_CHOICE_TEST_COUNT(files));
     LayoutNotice notice;
@@ -74,9 +74,9 @@ static void test_no_file(void) {
     layout_folder_fake_free(empty);
 
     const LayoutFolderFakeFile files[] = {
-        {"30-c", NULL},
-        {"10-a", NULL},
-        {"20-b", NULL},
+        {"30-c", NULL, {0}},
+        {"10-a", NULL, {0}},
+        {"20-b", NULL, {0}},
     };
     LayoutFolder* rejected = layout_folder_fake_alloc(files, LAYOUT_CHOICE_TEST_COUNT(files));
     assert(
@@ -97,8 +97,8 @@ static void test_a_name_too_long(void) {
     memset(longest, 'b', LAYOUT_FOLDER_NAME_SIZE - 1);
     longest[LAYOUT_FOLDER_NAME_SIZE - 1] = '\0';
     const LayoutFolderFakeFile files[] = {
-        {too_long, &layout_choice_test_first},
-        {longest, &layout_choice_test_second},
+        {too_long, &layout_choice_test_first, {0}},
+        {longest, &layout_choice_test_second, {0}},
     };
     LayoutFolder* layout_folder = layout_folder_fake_alloc(files, LAYOUT_CHOICE_TEST_COUNT(files));
     LayoutNotice notice;
@@ -112,9 +112,9 @@ static void test_a_name_too_long(void) {
 
 static void test_a_rejected_file_named(void) {
     const LayoutFolderFakeFile files[] = {
-        {"30-c", &layout_choice_test_third},
-        {"20-b", NULL},
-        {"10-a", NULL},
+        {"30-c", &layout_choice_test_third, {0}},
+        {"20-b", NULL, {LayoutRejectionReasonField, 6}},
+        {"10-a", NULL, {LayoutRejectionReasonVersion, 2}},
     };
     LayoutFolder* layout_folder = layout_folder_fake_alloc(files, LAYOUT_CHOICE_TEST_COUNT(files));
     LayoutNotice notice;
@@ -122,13 +122,15 @@ static void test_a_rejected_file_named(void) {
         layout_choice_first(layout_folder, &layout_choice_test_fallback, &notice) ==
         &layout_choice_test_third);
     assert(strcmp(notice.file, "10-a") == 0);
+    assert(notice.rejection.reason == LayoutRejectionReasonVersion);
+    assert(notice.rejection.line == 2);
     layout_folder_fake_free(layout_folder);
 
     char longest[LAYOUT_FOLDER_NAME_SIZE];
     memset(longest, 'a', LAYOUT_FOLDER_NAME_SIZE - 1);
     longest[LAYOUT_FOLDER_NAME_SIZE - 1] = '\0';
     const LayoutFolderFakeFile longest_files[] = {
-        {longest, NULL},
+        {longest, NULL, {LayoutRejectionReasonSize, 0}},
     };
     LayoutFolder* longest_folder =
         layout_folder_fake_alloc(longest_files, LAYOUT_CHOICE_TEST_COUNT(longest_files));
@@ -136,6 +138,8 @@ static void test_a_rejected_file_named(void) {
         layout_choice_first(longest_folder, &layout_choice_test_fallback, &notice) ==
         &layout_choice_test_fallback);
     assert(strcmp(notice.file, longest) == 0);
+    assert(notice.rejection.reason == LayoutRejectionReasonSize);
+    assert(notice.rejection.line == 0);
     layout_folder_fake_free(longest_folder);
 }
 
@@ -149,8 +153,8 @@ static void test_none_named(void) {
     layout_folder_fake_free(empty);
 
     const LayoutFolderFakeFile files[] = {
-        {"20-b", NULL},
-        {"10-a", &layout_choice_test_first},
+        {"20-b", NULL, {0}},
+        {"10-a", &layout_choice_test_first, {0}},
     };
     strcpy(notice.file, "05-old");
     LayoutFolder* layout_folder = layout_folder_fake_alloc(files, LAYOUT_CHOICE_TEST_COUNT(files));
@@ -163,9 +167,9 @@ static void test_none_named(void) {
 
 static void test_a_hidden_file(void) {
     const LayoutFolderFakeFile files[] = {
-        {".DS_Store", NULL},
-        {"._10-a", NULL},
-        {"10-a", &layout_choice_test_first},
+        {".DS_Store", NULL, {0}},
+        {"._10-a", NULL, {0}},
+        {"10-a", &layout_choice_test_first, {0}},
     };
     LayoutFolder* layout_folder = layout_folder_fake_alloc(files, LAYOUT_CHOICE_TEST_COUNT(files));
     LayoutNotice notice;
@@ -178,7 +182,7 @@ static void test_a_hidden_file(void) {
     layout_folder_fake_free(layout_folder);
 
     const LayoutFolderFakeFile hidden_files[] = {
-        {".DS_Store", NULL},
+        {".DS_Store", NULL, {0}},
     };
     LayoutFolder* hidden_folder =
         layout_folder_fake_alloc(hidden_files, LAYOUT_CHOICE_TEST_COUNT(hidden_files));

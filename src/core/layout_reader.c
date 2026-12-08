@@ -218,13 +218,30 @@ static bool layout_reader_take_action(
     return layout_reader_take_keys(layout_reader, value, &cell->keys);
 }
 
-/* False for a pair named before, whole or not, which rejects the file. */
-static bool
-    layout_reader_read_block(LayoutReader* layout_reader, LayoutSource* source, KeymapKey button) {
+static void layout_reader_reject(
+    const LayoutSource* source,
+    LayoutRejectionReason reason,
+    LayoutRejection* rejection) {
+    rejection->reason = reason;
+    rejection->line = layout_source_line(source);
+}
+
+/* False for a pair named before, whole or not, which rejects the file. It is told at its gesture,
+ * where the pair is whole and the last read is the mistake's own. */
+static bool layout_reader_read_block(
+    LayoutReader* layout_reader,
+    LayoutSource* source,
+    KeymapKey button,
+    LayoutRejection* rejection) {
     const char* value = NULL;
     LayoutGesture gesture = layout_reader_no_gesture;
     if(layout_source_read(source, "gesture", &value) == LayoutSourceReadValue) {
         gesture = layout_reader_gesture(value);
+    }
+    bool paired = button != layout_reader_no_button && gesture != layout_reader_no_gesture;
+    if(paired && layout_reader->named[button][gesture]) {
+        layout_reader_reject(source, LayoutRejectionReasonRepeat, rejection);
+        return false;
     }
     LayoutCell cell = {.action = ActionNone};
     bool whole = layout_source_read(source, "action", &value) == LayoutSourceReadValue &&
@@ -237,11 +254,8 @@ static bool
        !layout_reader_take_text(layout_reader, value, &cell.label.text)) {
         whole = false;
     }
-    if(button == layout_reader_no_button || gesture == layout_reader_no_gesture) {
+    if(!paired) {
         return true;
-    }
-    if(layout_reader->named[button][gesture]) {
-        return false;
     }
     layout_reader->named[button][gesture] = true;
     if(!whole) {
@@ -255,14 +269,24 @@ static bool
     return true;
 }
 
-static bool layout_reader_read_opening(LayoutReader* layout_reader, LayoutSource* source) {
+static bool layout_reader_read_opening(
+    LayoutReader* layout_reader,
+    LayoutSource* source,
+    LayoutRejection* rejection) {
     const char* value = NULL;
-    bool opened = layout_source_read(source, "Filetype", &value) == LayoutSourceReadValue &&
-                  strcmp(value, layout_reader_type) == 0 &&
-                  layout_source_read(source, "Version", &value) == LayoutSourceReadValue &&
-                  strcmp(value, layout_reader_version) == 0 &&
-                  layout_source_read(source, "Name", &value) == LayoutSourceReadValue;
-    if(!opened || !layout_reader_take_text(layout_reader, value, &layout_reader->layout.name)) {
+    if(layout_source_read(source, "Filetype", &value) != LayoutSourceReadValue ||
+       strcmp(value, layout_reader_type) != 0) {
+        layout_reader_reject(source, LayoutRejectionReasonType, rejection);
+        return false;
+    }
+    if(layout_source_read(source, "Version", &value) != LayoutSourceReadValue ||
+       strcmp(value, layout_reader_version) != 0) {
+        layout_reader_reject(source, LayoutRejectionReasonVersion, rejection);
+        return false;
+    }
+    if(layout_source_read(source, "Name", &value) != LayoutSourceReadValue ||
+       !layout_reader_take_text(layout_reader, value, &layout_reader->layout.name)) {
+        layout_reader_reject(source, LayoutRejectionReasonName, rejection);
         return false;
     }
     layout_reader->text_count += strlen(layout_reader->layout.name) + 1;
@@ -283,22 +307,33 @@ void layout_reader_free(LayoutReader* layout_reader) {
     free(layout_reader);
 }
 
-const Layout* layout_reader_read(LayoutReader* layout_reader, LayoutSource* source) {
+const Layout* layout_reader_read(
+    LayoutReader* layout_reader,
+    LayoutSource* source,
+    LayoutRejection* rejection) {
     layout_reader->layout = (Layout){0};
     memset(layout_reader->named, 0, sizeof(layout_reader->named));
     layout_reader->key_count = 0;
     layout_reader->text_count = 0;
-    if(layout_source_size(source) > layout_reader_size_max ||
-       !layout_reader_read_opening(layout_reader, source)) {
+    if(layout_source_size(source) > layout_reader_size_max) {
+        layout_reader_reject(source, LayoutRejectionReasonSize, rejection);
+        return NULL;
+    }
+    if(!layout_reader_read_opening(layout_reader, source, rejection)) {
         return NULL;
     }
     const char* value = NULL;
     LayoutSourceRead read = layout_source_read(source, "button", &value);
     while(read == LayoutSourceReadValue) {
-        if(!layout_reader_read_block(layout_reader, source, layout_reader_button(value))) {
+        if(!layout_reader_read_block(
+               layout_reader, source, layout_reader_button(value), rejection)) {
             return NULL;
         }
         read = layout_source_read(source, "button", &value);
     }
-    return read == LayoutSourceReadEnd ? &layout_reader->layout : NULL;
+    if(read != LayoutSourceReadEnd) {
+        layout_reader_reject(source, LayoutRejectionReasonField, rejection);
+        return NULL;
+    }
+    return &layout_reader->layout;
 }
