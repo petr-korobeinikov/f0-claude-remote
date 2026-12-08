@@ -1,0 +1,26 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: A layout file is text, a field a line
+A layout file SHALL be text of one field a line:
+the field's name, a colon and a space, then its value, every byte up to the line's end, LF or CRLF.
+The last line SHALL need no end.
+An empty line, a line that opens with `#` and a line with no colon SHALL be passed over.
+The application SHALL hand the core every field in the file's order, skipping none,
+and a field with nothing after its space as one whose value is empty.
+
+#### Scenario: Comments and line ends
+- **WHEN** the folder's only file is `layout-folder`'s `10-first`, written with CRLF line ends,
+  the lines `# mine` and `mine` and an empty one after its name, and no line end after its last field
+- **THEN** the main screen's frame is the one `On the card` gives
+
+#### Scenario: No field skipped
+- **WHEN** the folder's only file is that scenario's `05-broken`
+- **THEN** the frame equals `D_Main`: the file is rejected whole, not read with Up's tap lost
+
+#### Scenario: A field with no value
+- **WHEN** the folder's only file is `10-first` with `text: ` as the last line of Left's hold's block, the space its last byte
+- **THEN** the frame equals `D_Main` but for the label of Up's hold, which it lacks,
+  and for Left's hold, which is unassigned and shows `main-screen`'s dots,
+  from x 5 to 29 in rows 35 and 39 and from x 7 to 31 in rows 37 and 41, with no plate
