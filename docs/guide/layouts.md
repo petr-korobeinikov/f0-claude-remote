@@ -6,7 +6,7 @@ description: How a text file on the SD card gives the buttons other keys and lab
 
 A layout of the buttons gives Up, Down, Left, Right and OK a tap and a hold each.
 Back stays as it is: the options on a tap, leaving on a hold.
-With no layout file the remote uses the built-in layout, `Default`,
+With no layout file the remote uses the built-in layout, `Built-in`,
 as [Using the remote](using-the-remote.md#buttons) gives it.
 
 ## Where the files go
@@ -124,7 +124,7 @@ A file with a mistake shows a notice at launch:
 `Layout not loaded` for a file, `Block not loaded` for a block,
 then the file's name and line, and the mistake's words.
 A tap of OK continues.
-The remote opens with a layout that loads, or with `Default` where none does,
+The remote opens with a layout that loads, or with `Built-in` where none does,
 and the tap or hold of a block not loaded shows dots.
 
 ## `keybindings.json`

@@ -23,7 +23,7 @@ Where it names no file, no notice SHALL show.
 
 #### Scenario: No layout to open
 - **WHEN** the folder holds that `openspec.txt` alone
-- **THEN** the frame is that one with `Default` in the name's place, as `D_layout_default` draws it
+- **THEN** the frame is that one with `Built-in` in the name's place, as `D_layout_default` draws it
 
 #### Scenario: A long name
 - **WHEN** that one file is named `openspec-propose-and-apply-change.txt`

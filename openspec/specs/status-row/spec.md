@@ -10,7 +10,7 @@ and for 3 s the action sent or that there is no next layout.
 
 ### Requirement: The status row names the layout
 The status row of the main screen and of the voice screen SHALL read, after the link's mark,
-the name of the layout of the buttons in use, its file's `Name` or the built-in layout's `Default`,
+the name of the layout of the buttons in use, its file's `Name` or the built-in layout's `Built-in`,
 except while it names an action sent or says there is no next layout.
 A board that reads `Connected` was drawn before the name:
 a frame SHALL equal it outside x 11..73 of rows 0..11, the name's place, and read the name there.

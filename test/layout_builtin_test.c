@@ -99,7 +99,7 @@ static void test_left_hold_alone_clears(void) {
 }
 
 static void test_the_built_in_name(void) {
-    assert(strcmp(layout_builtin.name, "Default") == 0);
+    assert(strcmp(layout_builtin.name, "Built-in") == 0);
 }
 
 int main(void) {

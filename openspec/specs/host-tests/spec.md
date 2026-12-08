@@ -467,11 +467,11 @@ pinned by its suite and spelled nowhere else under `src/`.
 
 #### Scenario: The built-in name
 - **WHEN** the built-in layout's suite reads the layout's name
-- **THEN** it reads `Default`
+- **THEN** it reads `Built-in`
 
 #### Scenario: Spelled once
-- **WHEN** `git grep -n '"Default"' -- src` runs
-- **THEN** it prints one line, of `src/core/layout_builtin.c`
+- **WHEN** `git grep -n -e '"Built-in"' -e '"Default"' -- src` runs
+- **THEN** it prints one line, of `src/core/layout_builtin.c`, and it holds `"Built-in"`
 
 ### Requirement: The core says whether a tap or a hold is assigned
 Whether a layout of the buttons assigns a tap or a hold SHALL be decided in `src/core/`:
