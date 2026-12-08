@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include "action.h"
@@ -10,6 +11,7 @@
 #include "link.h"
 #include "mode.h"
 #include "option.h"
+#include "option_list.h"
 
 typedef enum {
     KeymapEventPress,
@@ -28,7 +30,8 @@ typedef enum {
 
 typedef struct Keymap Keymap;
 
-Keymap* keymap_alloc(const Layout* layout, const LayoutNotice* notice);
+Keymap*
+    keymap_alloc(const Layout* layout, const LayoutNotice* notice, const OptionList* option_list);
 
 void keymap_free(Keymap* keymap);
 
@@ -60,6 +63,8 @@ Link keymap_link(const Keymap* keymap);
 
 bool keymap_legend(const Keymap* keymap);
 
-bool keymap_option(const Keymap* keymap, Option option);
+const OptionList* keymap_option_list(const Keymap* keymap);
 
-Option keymap_cursor(const Keymap* keymap);
+size_t keymap_option(const Keymap* keymap, Option option);
+
+size_t keymap_cursor(const Keymap* keymap);

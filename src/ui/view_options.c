@@ -7,13 +7,16 @@
 typedef struct {
     const char* name;
     const char* other_value;
-    int32_t top;
 } ViewOptionsRow;
 
 static const ViewOptionsRow view_options_rows[OptionMAX] = {
-    [OptionVibration] = {.name = "Vibration", .other_value = "Off", .top = 16},
-    [OptionBacklight] = {.name = "Backlight", .other_value = "Auto", .top = 31},
+    [OptionVibration] = {.name = "Vibration", .other_value = "Off"},
+    [OptionBacklight] = {.name = "Backlight", .other_value = "Auto"},
 };
+
+static const int32_t view_options_first_top = 16;
+
+static const int32_t view_options_row_height = 15;
 
 static void view_options_draw_plate(Canvas* canvas) {
     view_plate_draw_outline(canvas, 63, 0, 64);
@@ -24,23 +27,31 @@ static void view_options_draw_plate(Canvas* canvas) {
 }
 
 /* The text sits 1 px above the frame's middle, where the g of Backlight clears its bottom. */
-static void view_options_draw_row(Canvas* canvas, const ViewOptionsRow* row, bool on) {
-    canvas_draw_str(canvas, 5, row->top + 9, row->name);
+static void
+    view_options_draw_row(Canvas* canvas, int32_t top, const ViewOptionsRow* row, bool on) {
+    canvas_draw_str(canvas, 5, top + 9, row->name);
     canvas_draw_str_aligned(
-        canvas, 102, row->top + 9, AlignCenter, AlignBottom, on ? "On" : row->other_value);
+        canvas, 102, top + 9, AlignCenter, AlignBottom, on ? "On" : row->other_value);
 }
 
-static void view_options_draw_cursor(Canvas* canvas, const ViewOptionsRow* row) {
-    canvas_draw_rframe(canvas, 1, row->top, 125, 13, 2);
-    canvas_draw_icon(canvas, 80, row->top + 2, &I_left);
-    canvas_draw_icon(canvas, 120, row->top + 2, &I_right);
+static void view_options_draw_cursor(Canvas* canvas, int32_t top) {
+    canvas_draw_rframe(canvas, 1, top, 125, 13, 2);
+    canvas_draw_icon(canvas, 80, top + 2, &I_left);
+    canvas_draw_icon(canvas, 120, top + 2, &I_right);
 }
 
 void view_options_draw(Canvas* canvas, const ViewState* state) {
+    const OptionList* option_list = state->option_list;
+    int32_t top = view_options_first_top;
+
     canvas_set_font(canvas, FontSecondary);
     view_options_draw_plate(canvas);
-    for(Option option = OptionVibration; option < OptionMAX; option++) {
-        view_options_draw_row(canvas, &view_options_rows[option], state->options[option]);
+    for(size_t row = 0; row < option_list->row_count; row++) {
+        Option option = option_list->rows[row];
+        view_options_draw_row(canvas, top, &view_options_rows[option], state->options[option]);
+        if(row == state->cursor) {
+            view_options_draw_cursor(canvas, top);
+        }
+        top += view_options_row_height;
     }
-    view_options_draw_cursor(canvas, &view_options_rows[state->cursor]);
 }

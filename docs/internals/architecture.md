@@ -24,6 +24,8 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/mode.h` | Names the remote's modes |
 | `src/core/link.h` | Names the remote's links |
 | `src/core/option.h` | Names the remote's options |
+| `src/core/option_list.h` | Names what a list of options holds |
+| `src/core/option_list_builtin.h`, `src/core/option_list_builtin.c` | Holds the built-in list of options |
 | `src/core/keymap_key.h` | Names the device's buttons |
 | `src/core/transport_key.h` | Names the keys the core can send |
 | `src/core/key_sequence.h` | Names the keys a tap or a hold sends, in their order |
@@ -79,7 +81,7 @@ and the platform supplies it, as `transport_hid.c` does.
 7. `transport_bluetooth.c` or `transport_usb.c`: puts the code into the link's report.
 
 Before step 5, `app.c` writes the layout, the notice, the mode, the button whose hold started voice,
-the link, the legend, each option and the cursor `keymap.c` holds
+the link, the legend, the list of options, each option and the cursor `keymap.c` holds
 into the `ViewState` `screen.c` shows and sets it whole,
 hands `options_file.c` each option, which writes the options to the SD card unless it is the one held,
 then `transport_hid.c` that link, which switches to it unless it is the one in use.
@@ -107,7 +109,7 @@ and `backlight.c` goes dark, as `display.c` says of the new mode.
 
 At the opening, `app.c` hands `layout_choice.c` the folder `layout_folder_card.c` reads, the built-in layout
 and the notice it writes,
-then `keymap.c` the layout it answers and that notice,
+then `keymap.c` the layout it answers, that notice and the list `option_list_builtin.c` holds,
 then `options_file.c` each option `keymap.c` opens with,
 and `keymap.c` the one `options_file.c` answers: read from the SD card, or the one handed where it reads none.
 

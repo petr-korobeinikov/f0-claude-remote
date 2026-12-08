@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include "../core/keymap_key.h"
@@ -9,6 +10,7 @@
 #include "../core/link.h"
 #include "../core/mode.h"
 #include "../core/option.h"
+#include "../core/option_list.h"
 
 typedef struct {
     Mode mode;
@@ -21,6 +23,7 @@ typedef struct {
     const LayoutNotice* notice;
     const LayoutCell* flash;
     const LayoutCell* sent;
-    bool options[OptionMAX];
-    Option cursor;
+    const OptionList* option_list;
+    size_t options[OptionMAX];
+    size_t cursor;
 } ViewState;

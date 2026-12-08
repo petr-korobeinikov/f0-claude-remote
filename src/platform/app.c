@@ -10,6 +10,7 @@
 #include "../core/feedback.h"
 #include "../core/layout_builtin.h"
 #include "../core/layout_choice.h"
+#include "../core/option_list_builtin.h"
 #include "backlight.h"
 #include "battery.h"
 #include "keymap_input.h"
@@ -64,6 +65,7 @@ static void app_follow_keymap(App* app, ViewState* state) {
     state->voice_key = keymap_voice_key(app->keymap);
     state->link = keymap_link(app->keymap);
     state->legend = keymap_legend(app->keymap);
+    state->option_list = keymap_option_list(app->keymap);
     for(Option option = OptionVibration; option < OptionMAX; option++) {
         state->options[option] = keymap_option(app->keymap, option);
     }
@@ -187,7 +189,8 @@ App* app_alloc(void) {
     app->layout_choice = layout_choice_alloc(app->layout_folder);
     app->keymap = keymap_alloc(
         layout_choice_first(app->layout_choice, &layout_builtin, &app->layout_notice),
-        &app->layout_notice);
+        &app->layout_notice,
+        &option_list_builtin);
     app->options_file = options_file_alloc();
     for(Option option = OptionVibration; option < OptionMAX; option++) {
         bool fallback = keymap_option(app->keymap, option);

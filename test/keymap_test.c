@@ -55,8 +55,26 @@ static const LayoutNotice keymap_test_no_notice = {.file = ""};
 
 static const LayoutNotice keymap_test_notice = {.file = "05-broken"};
 
+static const OptionList keymap_test_option_list = {
+    .options =
+        {
+            [OptionVibration] = {.value_count = 2, .opening_value = true},
+            [OptionBacklight] = {.value_count = 2, .opening_value = true},
+        },
+    OPTION_LIST_ROWS(OptionVibration, OptionBacklight),
+};
+
+static const OptionList keymap_test_long_option_list = {
+    .options =
+        {
+            [OptionVibration] = {.value_count = 3, .opening_value = 0},
+            [OptionBacklight] = {.value_count = 4, .opening_value = 2},
+        },
+    OPTION_LIST_ROWS(OptionVibration, OptionVibration, OptionBacklight, OptionBacklight),
+};
+
 static Keymap* keymap_test_alloc(void) {
-    return keymap_alloc(&keymap_test_layout, &keymap_test_no_notice);
+    return keymap_alloc(&keymap_test_layout, &keymap_test_no_notice, &keymap_test_option_list);
 }
 
 static Keymap* keymap_test_alloc_connected(void) {
@@ -107,19 +125,33 @@ static Action keymap_test_hold(Keymap* keymap, KeymapKey key) {
 }
 
 static Keymap* keymap_test_alloc_other_layout(void) {
-    Keymap* keymap = keymap_alloc(&keymap_test_other_layout, &keymap_test_no_notice);
+    Keymap* keymap =
+        keymap_alloc(&keymap_test_other_layout, &keymap_test_no_notice, &keymap_test_option_list);
     keymap_set_connected(keymap, true);
     return keymap;
 }
 
 static Keymap* keymap_test_alloc_voice_layout(void) {
-    Keymap* keymap = keymap_alloc(&keymap_test_voice_layout, &keymap_test_no_notice);
+    Keymap* keymap =
+        keymap_alloc(&keymap_test_voice_layout, &keymap_test_no_notice, &keymap_test_option_list);
     keymap_set_connected(keymap, true);
     return keymap;
 }
 
+static Keymap* keymap_test_alloc_long_option_list(void) {
+    return keymap_alloc(
+        &keymap_test_layout, &keymap_test_no_notice, &keymap_test_long_option_list);
+}
+
 static Keymap* keymap_test_alloc_options(void) {
     Keymap* keymap = keymap_test_alloc_connected();
+    keymap_test_tap(keymap, KeymapKeyBack);
+    return keymap;
+}
+
+static Keymap* keymap_test_alloc_long_options(void) {
+    Keymap* keymap = keymap_test_alloc_long_option_list();
+    keymap_set_connected(keymap, true);
     keymap_test_tap(keymap, KeymapKeyBack);
     return keymap;
 }
@@ -131,7 +163,7 @@ static Keymap* keymap_test_alloc_options_no_link(void) {
 }
 
 static Keymap* keymap_test_alloc_notice(void) {
-    return keymap_alloc(&keymap_test_layout, &keymap_test_notice);
+    return keymap_alloc(&keymap_test_layout, &keymap_test_notice, &keymap_test_option_list);
 }
 
 static Keymap* keymap_test_alloc_notice_connected(void) {
@@ -227,7 +259,7 @@ static void test_layout_set_is_the_one_answered(void) {
     assert(!keymap_legend(keymap));
     assert(keymap_option(keymap, OptionVibration));
     assert(!keymap_option(keymap, OptionBacklight));
-    assert(keymap_cursor(keymap) == OptionVibration);
+    assert(keymap_cursor(keymap) == 0);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventShort);
     assert(keymap_action_cell(keymap) == &keymap_test_layout.cells[KeymapKeyUp][LayoutGestureTap]);
@@ -344,7 +376,8 @@ static void test_keys_last_until_the_next_event(void) {
 }
 
 static void test_nothing_else_answers_keys(void) {
-    Keymap* keymap = keymap_alloc(&keymap_test_other_layout, &keymap_test_no_notice);
+    Keymap* keymap =
+        keymap_alloc(&keymap_test_other_layout, &keymap_test_no_notice, &keymap_test_option_list);
     assert_no_keys(keymap);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_set_connected(keymap, true);
@@ -1206,7 +1239,25 @@ static void test_fresh_keymap_has_every_option_on(void) {
 
 static void test_fresh_keymap_has_the_cursor_on_vibration(void) {
     Keymap* keymap = keymap_test_alloc();
-    assert(keymap_cursor(keymap) == OptionVibration);
+    assert(keymap_cursor(keymap) == 0);
+    keymap_free(keymap);
+}
+
+static void test_fresh_keymap_opens_each_option_as_its_list_does(void) {
+    Keymap* keymap = keymap_test_alloc_long_option_list();
+    assert(keymap_option(keymap, OptionVibration) == 0);
+    assert(keymap_option(keymap, OptionBacklight) == 2);
+    keymap_free(keymap);
+}
+
+static void test_keymap_answers_its_option_list(void) {
+    Keymap* keymap = keymap_test_alloc();
+    Keymap* long_list = keymap_test_alloc_long_option_list();
+    assert(keymap_option_list(keymap) == &keymap_test_option_list);
+    assert(keymap_cursor(keymap) == 0);
+    assert(keymap_option_list(long_list) == &keymap_test_long_option_list);
+    assert(keymap_cursor(long_list) == 0);
+    keymap_free(long_list);
     keymap_free(keymap);
 }
 
@@ -1221,7 +1272,7 @@ static void test_keymap_takes_each_saved_option(void) {
         for(Option other = OptionVibration; other < OptionMAX; other++) {
             assert(keymap_option(keymap, other));
         }
-        assert(keymap_cursor(keymap) == OptionVibration);
+        assert(keymap_cursor(keymap) == 0);
         assert(keymap_mode(keymap) == ModeNoLink);
         assert(keymap_link(keymap) == LinkBluetooth);
         assert(keymap_wait(keymap) == KeymapWaitStart);
@@ -1236,10 +1287,11 @@ static void test_side_tap_on_the_options_switches_the_option_under_the_cursor(vo
     };
     const KeymapKey keys[] = {KeymapKeyRight, KeymapKeyLeft, KeymapKeyLeft, KeymapKeyRight};
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
-        for(Option option = OptionVibration; option < OptionMAX; option++) {
+        for(size_t row = 0; row < keymap_test_option_list.row_count; row++) {
+            Option option = keymap_test_option_list.rows[row];
             Keymap* keymap = allocs[i]();
             Mode mode = keymap_mode(keymap);
-            while(keymap_cursor(keymap) != option) {
+            while(keymap_cursor(keymap) != row) {
                 keymap_test_tap(keymap, KeymapKeyDown);
             }
             for(size_t k = 0; k < sizeof(keys) / sizeof(keys[0]); k++) {
@@ -1247,12 +1299,42 @@ static void test_side_tap_on_the_options_switches_the_option_under_the_cursor(vo
                 for(Option other = OptionVibration; other < OptionMAX; other++) {
                     assert(keymap_option(keymap, other) == (other != option || k % 2 == 1));
                 }
-                assert(keymap_cursor(keymap) == option);
+                assert(keymap_cursor(keymap) == row);
             }
             assert(keymap_mode(keymap) == mode);
             keymap_free(keymap);
         }
     }
+}
+
+static void assert_side_taps_step_the_option(KeymapKey key, const size_t* values, size_t count) {
+    Keymap* keymap = keymap_test_alloc_long_options();
+    for(size_t k = 0; k < count; k++) {
+        assert(keymap_test_tap(keymap, key) == ActionNone);
+        assert(keymap_option(keymap, OptionVibration) == values[k]);
+        assert(keymap_option(keymap, OptionBacklight) == 2);
+        assert(keymap_cursor(keymap) == 0);
+    }
+    keymap_free(keymap);
+}
+
+static void test_right_tap_steps_round_the_option_values(void) {
+    const size_t values[] = {1, 2, 0};
+    assert_side_taps_step_the_option(KeymapKeyRight, values, sizeof(values) / sizeof(values[0]));
+}
+
+static void test_left_tap_steps_round_the_option_values_back(void) {
+    const size_t values[] = {2, 1, 0};
+    assert_side_taps_step_the_option(KeymapKeyLeft, values, sizeof(values) / sizeof(values[0]));
+}
+
+static void test_side_tap_steps_the_option_its_row_names(void) {
+    Keymap* keymap = keymap_test_alloc_long_options();
+    keymap_test_tap(keymap, KeymapKeyDown);
+    assert(keymap_test_tap(keymap, KeymapKeyRight) == ActionNone);
+    assert(keymap_option(keymap, OptionVibration) == 1);
+    assert(keymap_option(keymap, OptionBacklight) == 2);
+    keymap_free(keymap);
 }
 
 static void test_up_or_down_tap_on_the_options_moves_the_cursor(void) {
@@ -1267,13 +1349,35 @@ static void test_up_or_down_tap_on_the_options_moves_the_cursor(void) {
         keymap_test_tap(keymap, KeymapKeyRight);
         for(size_t k = 0; k < sizeof(keys) / sizeof(keys[0]); k++) {
             assert(keymap_test_tap(keymap, keys[k]) == ActionNone);
-            assert(keymap_cursor(keymap) == (k % 2 == 0 ? OptionBacklight : OptionVibration));
+            assert(keymap_cursor(keymap) == (k % 2 == 0 ? 1 : 0));
             assert(!keymap_option(keymap, OptionVibration));
             assert(keymap_option(keymap, OptionBacklight));
         }
         assert(keymap_mode(keymap) == mode);
         keymap_free(keymap);
     }
+}
+
+static void test_up_or_down_tap_steps_round_the_rows(void) {
+    Keymap* keymap = keymap_test_alloc_long_options();
+    const KeymapKey keys[] = {
+        KeymapKeyDown,
+        KeymapKeyDown,
+        KeymapKeyDown,
+        KeymapKeyDown,
+        KeymapKeyUp,
+        KeymapKeyUp,
+        KeymapKeyUp,
+        KeymapKeyUp,
+    };
+    const size_t rows[] = {1, 2, 3, 0, 3, 2, 1, 0};
+    for(size_t k = 0; k < sizeof(keys) / sizeof(keys[0]); k++) {
+        assert(keymap_test_tap(keymap, keys[k]) == ActionNone);
+        assert(keymap_cursor(keymap) == rows[k]);
+        assert(keymap_option(keymap, OptionVibration) == 0);
+        assert(keymap_option(keymap, OptionBacklight) == 2);
+    }
+    keymap_free(keymap);
 }
 
 static void test_nothing_else_switches_an_option(void) {
@@ -1338,18 +1442,18 @@ static void test_nothing_else_moves_the_cursor(void) {
                         keymap_handle(keymap, key, KeymapEventPress);
                     }
                     keymap_handle(keymap, key, event);
-                    assert(keymap_cursor(keymap) == OptionVibration);
+                    assert(keymap_cursor(keymap) == 0);
                 }
                 keymap_free(keymap);
             }
         }
         Keymap* keymap = allocs[i]();
         keymap_set_connected(keymap, false);
-        assert(keymap_cursor(keymap) == OptionVibration);
+        assert(keymap_cursor(keymap) == 0);
         keymap_set_connected(keymap, true);
-        assert(keymap_cursor(keymap) == OptionVibration);
+        assert(keymap_cursor(keymap) == 0);
         keymap_time_out(keymap);
-        assert(keymap_cursor(keymap) == OptionVibration);
+        assert(keymap_cursor(keymap) == 0);
         keymap_free(keymap);
     }
 }
@@ -1380,20 +1484,20 @@ static void test_cursor_outlasts_the_options(void) {
     keymap_test_tap(keymap, KeymapKeyDown);
     keymap_test_tap(keymap, KeymapKeyBack);
     assert(keymap_mode(keymap) == ModeMain);
-    assert(keymap_cursor(keymap) == OptionBacklight);
+    assert(keymap_cursor(keymap) == 1);
     assert(keymap_test_tap(keymap, KeymapKeyDown) == ActionSend);
-    assert(keymap_cursor(keymap) == OptionBacklight);
+    assert(keymap_cursor(keymap) == 1);
     keymap_set_connected(keymap, false);
-    assert(keymap_cursor(keymap) == OptionBacklight);
+    assert(keymap_cursor(keymap) == 1);
     keymap_time_out(keymap);
     assert(keymap_mode(keymap) == ModeStopped);
-    assert(keymap_cursor(keymap) == OptionBacklight);
+    assert(keymap_cursor(keymap) == 1);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_set_connected(keymap, true);
-    assert(keymap_cursor(keymap) == OptionBacklight);
+    assert(keymap_cursor(keymap) == 1);
     keymap_test_tap(keymap, KeymapKeyBack);
     assert(keymap_mode(keymap) == ModeOptions);
-    assert(keymap_cursor(keymap) == OptionBacklight);
+    assert(keymap_cursor(keymap) == 1);
     keymap_free(keymap);
 }
 
@@ -1418,7 +1522,7 @@ static void test_tap_through_a_drop_on_the_options_does_nothing(void) {
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventShort) == ActionNone);
     assert(keymap_option(keymap, OptionVibration));
     assert(keymap_handle(keymap, KeymapKeyDown, KeymapEventShort) == ActionNone);
-    assert(keymap_cursor(keymap) == OptionVibration);
+    assert(keymap_cursor(keymap) == 0);
     keymap_handle(keymap, KeymapKeyBack, KeymapEventPress);
     keymap_set_connected(keymap, true);
     assert(keymap_handle(keymap, KeymapKeyBack, KeymapEventShort) == ActionNone);
@@ -1748,9 +1852,15 @@ int main(void) {
     test_run(test_options_act_only_on_held_back);
     test_run(test_fresh_keymap_has_every_option_on);
     test_run(test_fresh_keymap_has_the_cursor_on_vibration);
+    test_run(test_fresh_keymap_opens_each_option_as_its_list_does);
+    test_run(test_keymap_answers_its_option_list);
     test_run(test_keymap_takes_each_saved_option);
     test_run(test_side_tap_on_the_options_switches_the_option_under_the_cursor);
+    test_run(test_right_tap_steps_round_the_option_values);
+    test_run(test_left_tap_steps_round_the_option_values_back);
+    test_run(test_side_tap_steps_the_option_its_row_names);
     test_run(test_up_or_down_tap_on_the_options_moves_the_cursor);
+    test_run(test_up_or_down_tap_steps_round_the_rows);
     test_run(test_nothing_else_switches_an_option);
     test_run(test_nothing_else_moves_the_cursor);
     test_run(test_every_option_outlasts_the_options);
