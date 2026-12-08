@@ -7,11 +7,12 @@ so the application opens with them at the next launch.
 ## Requirements
 
 ### Requirement: The options are kept on the SD card
-A change of an option SHALL be written at once to `apps_data/f0_claude_remote/options.txt` on the SD card,
-as text: the file's type, its version and a line for each option.
+A change of an option or a move to another layout SHALL be written at once
+to `apps_data/f0_claude_remote/options.txt` on the SD card,
+as text: the file's type, its version, a line `Layout:` naming the file moved to last, once there is one,
+and a line for each option.
 No other event SHALL write the file.
-The application SHALL open with the options a file of this type and version gives,
-and with every other option as it is by default.
+The application SHALL open with the options a file of this type and version gives, and every other by default.
 A file that cannot be written SHALL change nothing else.
 
 #### Scenario: Written
@@ -34,3 +35,8 @@ A file that cannot be written SHALL change nothing else.
 #### Scenario: Not written
 - **WHEN** a folder stands in the file's place, and Vibration is changed
 - **THEN** the options show the new value, and the next launch opens with Vibration `On`
+
+#### Scenario: The layout's line
+- **WHEN** Up is held once as in `layout-switch`'s `Next and round`, then Vibration is turned `Off` on the options
+- **THEN** the file reads `Filetype: Claude Remote Options`, `Version: 1`, `Layout: 30-spec`, `Vibration: true`
+  and `Backlight: true`, a line each, then the same with `Vibration: false`

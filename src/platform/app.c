@@ -105,6 +105,7 @@ static void app_perform(App* app, Action action) {
         feedback_no_next_layout_ms(action, layout));
     if(layout != NULL) {
         keymap_set_layout(app->keymap, layout);
+        options_file_set_layout(app->options_file, layout_choice_in_use(app->layout_choice));
         app_show_keymap(app);
     }
     if(action == ActionExit) {
@@ -191,11 +192,15 @@ App* app_alloc(void) {
     app->notification = furi_record_open(RECORD_NOTIFICATION);
     app->layout_folder = layout_folder_card_alloc();
     app->layout_choice = layout_choice_alloc(app->layout_folder);
+    app->options_file = options_file_alloc();
     app->keymap = keymap_alloc(
-        layout_choice_first(app->layout_choice, &layout_builtin, &app->layout_notice),
+        layout_choice_first(
+            app->layout_choice,
+            options_file_read_layout(app->options_file),
+            &layout_builtin,
+            &app->layout_notice),
         &app->layout_notice,
         &option_list_builtin);
-    app->options_file = options_file_alloc();
     for(Option option = OptionVibration; option < OptionMAX; option++) {
         bool fallback = keymap_option(app->keymap, option);
         keymap_set_option(
@@ -218,8 +223,8 @@ void app_free(App* app) {
     screen_free(app->screen);
     transport_hid_free(app->transport);
     battery_free(app->battery);
-    options_file_free(app->options_file);
     keymap_free(app->keymap);
+    options_file_free(app->options_file);
     layout_choice_free(app->layout_choice);
     layout_folder_card_free(app->layout_folder);
     backlight_free(app->backlight);

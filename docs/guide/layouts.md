@@ -15,7 +15,8 @@ Layout files lie in `apps_data/f0_claude_remote/layout/` on the SD card,
 under any names.
 A folder inside it, and a name that opens with a dot, as the Mac's `._` files do, are passed over.
 
-The remote opens with the first file by name that loads.
+The remote opens with the file `next layout` moved to last, if it loads,
+and with the first file by name that loads otherwise.
 Names are ordered by their bytes:
 `10-` before `20-`, and before `9-` too, a digit before a letter, a capital before a small letter.
 The files are read at launch and at each press of `next layout`.

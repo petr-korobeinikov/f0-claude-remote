@@ -63,7 +63,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/platform/keymap_input.h`, `src/platform/keymap_input.c` | Translates a firmware event for the keymap |
 | `src/platform/layout_folder_card.h`, `src/platform/layout_folder_card.c` | Reads the SD card's folder of layout files |
 | `src/platform/layout_source_file.h`, `src/platform/layout_source_file.c` | Hands the core a layout file's fields |
-| `src/platform/options_file.h`, `src/platform/options_file.c` | Keeps the options in a file on the SD card |
+| `src/platform/options_file.h`, `src/platform/options_file.c` | Keeps what the user chose on the SD card |
 | `src/platform/screen.h`, `src/platform/screen.c` | Keeps what the display shows |
 | `src/platform/transport_hid.h`, `src/platform/transport_hid.c` | Routes the core's keys to the link in use |
 | `src/platform/transport_link.h` | Names what `transport_hid.c` needs of a link |
@@ -89,7 +89,9 @@ After step 7, it hands the firmware's dolphin the deed `deed.c` names,
 buzzes as `feedback.c` says of the action and Vibration,
 asks `layout_choice.c` of the action,
 has `screen.c` flash that cell and name it, or say there is no next layout, each for `feedback.c`'s time,
-and hands `keymap.c` the layout `layout_choice.c` answers, if any, then sets the `ViewState` again.
+and hands `keymap.c` the layout `layout_choice.c` answers, if any,
+and `options_file.c` the name `layout_choice_in_use` answers, which writes it to the SD card,
+then sets the `ViewState` again.
 Then, after every event, `backlight.c` takes the light `display.c` gives the mode and Backlight.
 
 The link takes a second queue:
@@ -107,8 +109,8 @@ The wait takes a timer in `app.c`, started and stopped as `keymap.c`'s `keymap_w
 Its end goes to `keymap.c` too, whose answer `actions.c` turns into withdrawing the link,
 and `backlight.c` goes dark, as `display.c` says of the new mode.
 
-At the opening, `app.c` hands `layout_choice.c` the folder `layout_folder_card.c` reads, the built-in layout
-and the notice it writes,
+At the opening, `app.c` hands `layout_choice.c` the name `options_file.c` reads from the SD card,
+the folder `layout_folder_card.c` reads, the built-in layout and the notice it writes,
 then `keymap.c` the layout it answers, that notice and the list `option_list_builtin.c` holds,
 then `options_file.c` each option `keymap.c` opens with,
 and `keymap.c` the one `options_file.c` answers: read from the SD card, or the one handed where it reads none.

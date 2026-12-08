@@ -55,30 +55,69 @@ void layout_choice_free(LayoutChoice* layout_choice) {
     free(layout_choice);
 }
 
+/* The kept file, read last, must not hide a mistake of a file before it by name. */
+static void layout_choice_note(
+    const LayoutChoice* layout_choice,
+    const Layout* layout,
+    const LayoutRejection* rejection,
+    LayoutNotice* notice) {
+    if(rejection->reason == LayoutRejectionReasonNone) {
+        return;
+    }
+    if(notice->file[0] != '\0' && strcmp(notice->file, layout_choice->nearest) < 0) {
+        return;
+    }
+    strcpy(notice->file, layout_choice->nearest);
+    notice->loaded = layout != NULL;
+    notice->rejection = *rejection;
+}
+
+static const Layout* layout_choice_read_nearest(
+    LayoutChoice* layout_choice,
+    const Layout* answer,
+    LayoutNotice* notice) {
+    LayoutRejection rejection;
+    const Layout* layout =
+        layout_folder_read(layout_choice->layout_folder, layout_choice->nearest, &rejection);
+    layout_choice_note(layout_choice, layout, &rejection, notice);
+    if(layout == NULL) {
+        return answer;
+    }
+    strcpy(layout_choice->in_use, layout_choice->nearest);
+    return layout;
+}
+
 /* Downward, since a layout lives until the read after the next layout's: the first by name that
- * gives one, read last, stands, and the last reason written is the first file's by name. */
-const Layout*
-    layout_choice_first(LayoutChoice* layout_choice, const Layout* fallback, LayoutNotice* notice) {
+ * gives one, read last, stands. The kept file is read after the pass, so where it gives no layout
+ * the first by name still stands; a kept name the pass does not meet is not read, since a missing
+ * file would bring a notice. */
+const Layout* layout_choice_first(
+    LayoutChoice* layout_choice,
+    const char* kept,
+    const Layout* fallback,
+    LayoutNotice* notice) {
     layout_choice->tried[0] = '\0';
     layout_choice->in_use[0] = '\0';
     notice->file[0] = '\0';
     const Layout* answer = fallback;
-    LayoutRejection rejection;
+    bool kept_listed = false;
     while(layout_choice_nearest_past(layout_choice, layout_choice_descending)) {
-        const Layout* layout =
-            layout_folder_read(layout_choice->layout_folder, layout_choice->nearest, &rejection);
-        if(layout != NULL) {
-            answer = layout;
-            strcpy(layout_choice->in_use, layout_choice->nearest);
-        }
-        if(rejection.reason != LayoutRejectionReasonNone) {
-            strcpy(notice->file, layout_choice->nearest);
-            notice->loaded = layout != NULL;
-            notice->rejection = rejection;
+        if(strcmp(layout_choice->nearest, kept) == 0) {
+            kept_listed = true;
+        } else {
+            answer = layout_choice_read_nearest(layout_choice, answer, notice);
         }
         strcpy(layout_choice->tried, layout_choice->nearest);
     }
+    if(kept_listed) {
+        strcpy(layout_choice->nearest, kept);
+        answer = layout_choice_read_nearest(layout_choice, answer, notice);
+    }
     return answer;
+}
+
+const char* layout_choice_in_use(const LayoutChoice* layout_choice) {
+    return layout_choice->in_use;
 }
 
 /* A NULL end reads to the last name; the end is never read itself. */

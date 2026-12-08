@@ -10,8 +10,9 @@ chosen with three names in memory and no folder left open.
 
 ### Requirement: The first file by name not rejected is chosen
 The core SHALL read once every file of the folder it does not pass over,
-from the last to the first in the order of their names' bytes,
-and SHALL answer the layout of the buttons of the first by name it does not reject: the last layout it reads.
+from the last to the first in the order of their names' bytes, a kept file last, as `layout-kept-file` says,
+and SHALL answer the layout of the buttons of the first by name it does not reject: the last layout it reads,
+unless the kept file gives one.
 Where it rejects every file, or the folder lists none, it SHALL answer the layout it was handed to fall back on.
 
 #### Scenario: The first by name
@@ -43,7 +44,7 @@ It SHALL end each listing of the folder before it reads a file, and leave none o
 - **THEN** the core answers the second's, never reads the first, and the sanitizers report nothing
 
 #### Scenario: Listings ended
-- **WHEN** the choice's suite runs its fifteen tests on its own folder,
+- **WHEN** the choice's suite runs its twenty tests on its own folder,
   which stops at a file read during a listing and at a listing left open
 - **THEN** that folder stops none
 
