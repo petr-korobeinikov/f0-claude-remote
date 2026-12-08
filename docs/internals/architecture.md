@@ -29,6 +29,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/key_sequence.h` | Names the keys a tap or a hold sends, in their order |
 | `src/core/layout.h` | Names what a layout holds |
 | `src/core/layout_builtin.h`, `src/core/layout_builtin.c` | Holds the built-in layout |
+| `src/core/layout_cell.h`, `src/core/layout_cell.c` | Says whether a layout assigns a tap or a hold |
 | `src/core/layout_source.h` | Names what the core needs of a layout file |
 | `src/core/layout_reader.h`, `src/core/layout_reader.c` | Reads a layout file into a layout |
 | `src/core/layout_rejection.h` | Names what the core says of a layout file it rejects |
@@ -50,6 +51,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/ui/view_options.h`, `src/ui/view_options.c` | Draws the options board's controls |
 | `src/ui/view_notice.h`, `src/ui/view_notice.c` | Draws the launch's notice |
 | `src/ui/view_plate.h`, `src/ui/view_plate.c` | Draws the parts of a plate |
+| `src/ui/view_unassigned.h`, `src/ui/view_unassigned.c` | Draws what an unassigned half shows |
 | `src/ui/view_line.h`, `src/ui/view_line.c` | Places a picture or a text on a line of the small font |
 | `src/ui/view_fit.h`, `src/ui/view_fit.c` | Cuts a text to a width |
 | `src/platform/main.c` | Hands the firmware's entry point to `app` |

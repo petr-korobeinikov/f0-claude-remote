@@ -3,8 +3,10 @@
 #include <f0_claude_remote_icons.h>
 
 #include "../core/charge.h"
+#include "../core/layout_cell.h"
 #include "view_line.h"
 #include "view_plate.h"
+#include "view_unassigned.h"
 
 static const uint8_t view_main_battery_cells = 20;
 static const int32_t view_main_label_inset = 2;
@@ -14,6 +16,14 @@ static const size_t view_main_mark_alone = 0;
 static const int32_t view_main_sent_x = 41;
 /* 2 px before the battery, which follows a press as the legend ends (keymap.c). */
 static const int32_t view_main_sent_end = 97;
+static const int32_t view_main_ok_left = 47;
+static const int32_t view_main_ok_right = 74;
+static const int32_t view_main_ok_top = 29;
+static const int32_t view_main_ok_bottom = 47;
+/* x + y along the diagonal, the hold's last column in each row. */
+static const int32_t view_main_ok_diagonal = 101;
+/* The canvas's D_layout_fill_dots: the dots 2 px clear of the diagonal's line. */
+static const int32_t view_main_ok_dots_gap = 3;
 
 typedef struct {
     int32_t x;
@@ -145,10 +155,15 @@ static void view_main_draw_plate(
     const ViewMainHalf* hold = &plate->halves[LayoutGestureHold];
     const ViewMainHalf* left = tap->x < hold->x ? tap : hold;
     view_plate_draw_outline(canvas, left->x - 1, plate->y, tap->width + hold->width + 3);
-    view_plate_draw_fill(canvas, hold->x - 1, plate->y, hold->width + 2);
+    if(layout_cell_assigned(&layout->cells[plate->key][LayoutGestureHold])) {
+        view_plate_draw_fill(canvas, hold->x - 1, plate->y, hold->width + 2);
+    }
     for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
         const ViewMainHalf* half = &plate->halves[gesture];
         const LayoutCell* cell = &layout->cells[plate->key][gesture];
+        if(!layout_cell_assigned(cell)) {
+            view_plate_draw_unassigned(canvas, half->x, plate->y, half->width);
+        }
         Color color = gesture == LayoutGestureHold ? ColorWhite : ColorBlack;
         size_t width = gesture == LayoutGestureHold ?
                            half->width - (size_t)view_main_label_inset - view_main_text_margin :
@@ -173,20 +188,52 @@ static void view_main_draw_ring(Canvas* canvas, const Layout* layout, const Layo
 /* The canvas fills no triangle, so both halves of the diagonal go row by row. */
 static void view_main_draw_ok_half(Canvas* canvas, LayoutGesture gesture, Color color) {
     canvas_set_color(canvas, color);
-    for(int32_t y = 29; y <= 47; y++) {
+    for(int32_t y = view_main_ok_top; y <= view_main_ok_bottom; y++) {
         if(gesture == LayoutGestureHold) {
-            canvas_draw_line(canvas, 47, y, 101 - y, y);
+            canvas_draw_line(canvas, view_main_ok_left, y, view_main_ok_diagonal - y, y);
         } else {
-            canvas_draw_line(canvas, 102 - y, y, 74, y);
+            canvas_draw_line(canvas, view_main_ok_diagonal + 1 - y, y, view_main_ok_right, y);
         }
     }
     canvas_set_color(canvas, ColorBlack);
 }
 
+static void view_main_draw_ok_unassigned(Canvas* canvas, LayoutGesture gesture) {
+    ViewUnassignedHalf half = {
+        .x = view_main_ok_left,
+        .y = view_main_ok_top,
+        .width = (size_t)(view_main_ok_right - view_main_ok_left + 1),
+        .height = (size_t)(view_main_ok_bottom - view_main_ok_top + 1),
+        .sum_min = INT32_MIN,
+        .sum_max = INT32_MAX,
+    };
+    if(gesture == LayoutGestureHold) {
+        half.sum_max = view_main_ok_diagonal - view_main_ok_dots_gap;
+    } else {
+        half.sum_min = view_main_ok_diagonal + view_main_ok_dots_gap;
+    }
+    view_unassigned_draw(canvas, &half);
+}
+
 static void
     view_main_draw_ok_button(Canvas* canvas, const Layout* layout, const LayoutCell* flash) {
-    canvas_draw_rframe(canvas, 46, 28, 30, 21, 2);
-    view_main_draw_ok_half(canvas, LayoutGestureHold, ColorBlack);
+    canvas_draw_rframe(
+        canvas,
+        view_main_ok_left - 1,
+        view_main_ok_top - 1,
+        (size_t)(view_main_ok_right - view_main_ok_left + 3),
+        (size_t)(view_main_ok_bottom - view_main_ok_top + 3),
+        2);
+    /* Drawn whatever the hold: an assigned hold's rows cover it. */
+    canvas_draw_line(
+        canvas,
+        view_main_ok_diagonal - view_main_ok_top,
+        view_main_ok_top,
+        view_main_ok_diagonal - view_main_ok_bottom,
+        view_main_ok_bottom);
+    if(layout_cell_assigned(&layout->cells[KeymapKeyOk][LayoutGestureHold])) {
+        view_main_draw_ok_half(canvas, LayoutGestureHold, ColorBlack);
+    }
     view_main_draw_label(
         canvas,
         49,
@@ -202,6 +249,9 @@ static void
         &layout->cells[KeymapKeyOk][LayoutGestureTap].label,
         ColorBlack);
     for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
+        if(!layout_cell_assigned(&layout->cells[KeymapKeyOk][gesture])) {
+            view_main_draw_ok_unassigned(canvas, gesture);
+        }
         if(&layout->cells[KeymapKeyOk][gesture] == flash) {
             view_main_draw_ok_half(canvas, gesture, ColorXOR);
         }

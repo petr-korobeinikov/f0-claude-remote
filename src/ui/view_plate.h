@@ -9,3 +9,5 @@ void view_plate_draw_white_icon(Canvas* canvas, int32_t x, int32_t y, const Icon
 void view_plate_draw_outline(Canvas* canvas, int32_t x, int32_t y, size_t width);
 
 void view_plate_draw_fill(Canvas* canvas, int32_t x, int32_t y, size_t width);
+
+void view_plate_draw_unassigned(Canvas* canvas, int32_t x, int32_t y, size_t width);
