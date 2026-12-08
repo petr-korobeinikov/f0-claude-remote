@@ -193,15 +193,15 @@ each with its download link and its `keybindings.json` lines, and the site SHALL
 #### Scenario: The cells
 - **WHEN** the three files are read
 - **THEN** `Default` is the built-in layout but Right's hold, `next layout`;
-  `OpenSpec` keeps the built-in's taps of Up, Down and OK, OK's hold and Left's `/clear`,
-  with propose on Up's hold, apply on Down's, explore on Left's tap, archive on Right's, Right's hold `next layout`;
+  `OpenSpec` keeps the built-in's taps of Up, Down, Left, Right and OK, OK's hold and Left's `/clear`,
+  with propose on Up's hold, apply on Down's, Right's hold `next layout`;
   `Read` gives Up's tap `pageup`, Down's `pagedown`, Left's hold `esc`, Right's `next layout`,
   OK's two as the built-in, nothing else
 
 #### Scenario: The chords
 - **WHEN** the page is read
-- **THEN** `OpenSpec`'s block binds `ctrl+x ctrl+o` with `ctrl+p`, `ctrl+g`, `ctrl+e` and `ctrl+r`, in turn,
-  to `command:` `openspec-propose`, `openspec-apply-change`, `openspec-explore` and `openspec-archive-change`,
+- **THEN** `OpenSpec`'s block binds `ctrl+x ctrl+o` with `ctrl+p` and `ctrl+g`, in turn,
+  to `command:` `openspec-propose` and `openspec-apply-change`, and to no other command,
   apply taking `g` as `ctrl+a` is reserved;
   and `Read`'s page keys scroll only under fullscreen rendering, linking `https://code.claude.com/docs/en/fullscreen`
 

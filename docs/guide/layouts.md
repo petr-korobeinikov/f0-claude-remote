@@ -157,8 +157,7 @@ It takes the block from [Claude Code setup](claude-code-setup.md) alone.
 ### OpenSpec
 
 [`20-openspec.txt`](../layouts/20-openspec.txt){ download }:
-`Default` with OpenSpec's four commands on Up's and Down's holds and on Left's and Right's taps,
-so Left and Right no longer move in menus or the `/effort` slider.
+`Default` with OpenSpec's two commands on Up's and Down's holds.
 
 ```text
 --8<-- "docs/layouts/20-openspec.txt"
@@ -172,9 +171,7 @@ apply takes `g`, as `ctrl+a` is reserved:
   "context": "Chat",
   "bindings": {
     "ctrl+x ctrl+o ctrl+p": "command:openspec-propose",
-    "ctrl+x ctrl+o ctrl+g": "command:openspec-apply-change",
-    "ctrl+x ctrl+o ctrl+e": "command:openspec-explore",
-    "ctrl+x ctrl+o ctrl+r": "command:openspec-archive-change"
+    "ctrl+x ctrl+o ctrl+g": "command:openspec-apply-change"
   }
 }
 ```

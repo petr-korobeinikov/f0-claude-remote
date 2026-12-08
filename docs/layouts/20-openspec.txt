@@ -26,9 +26,8 @@ text: apply
 
 button: Left
 gesture: tap
-action: ctrl+x ctrl+o ctrl+e
-mark: Command
-text: explore
+action: left
+mark: Left
 
 button: Left
 gesture: hold
@@ -38,9 +37,8 @@ text: clear
 
 button: Right
 gesture: tap
-action: ctrl+x ctrl+o ctrl+r
-mark: Command
-text: archive
+action: right
+mark: Right
 
 button: Right
 gesture: hold
