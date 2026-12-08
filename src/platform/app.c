@@ -98,7 +98,11 @@ static void app_perform(App* app, Action action) {
      * cells of the layout before. */
     const Layout* layout = layout_choice_next(app->layout_choice, action);
     screen_confirm(
-        app->screen, cell, feedback_flash_ms(action, &cell->keys), feedback_sent_ms(action));
+        app->screen,
+        cell,
+        feedback_flash_ms(action, &cell->keys),
+        feedback_sent_ms(action),
+        feedback_no_next_layout_ms(action, layout));
     if(layout != NULL) {
         keymap_set_layout(app->keymap, layout);
         app_show_keymap(app);
@@ -199,7 +203,7 @@ App* app_alloc(void) {
     }
     app->backlight = backlight_alloc(
         display_light(keymap_mode(app->keymap), keymap_option(app->keymap, OptionBacklight)));
-    ViewState state = {.flash = NULL, .sent = NULL};
+    ViewState state = {.flash = NULL, .sent = NULL, .no_next_layout = false};
     app_follow_keymap(app, &state);
     app->screen = screen_alloc(app->event_loop, app->input_queue, &state);
     /* Ahead of the transport: the loop serves the first reading before any link report

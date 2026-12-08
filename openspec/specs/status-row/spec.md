@@ -3,14 +3,15 @@
 ## Purpose
 
 Says what the status row reads after the link's mark:
-the name of the layout of the buttons in use, and for 3 s the action sent.
+the name of the layout of the buttons in use,
+and for 3 s the action sent or that there is no next layout.
 
 ## Requirements
 
 ### Requirement: The status row names the layout
 The status row of the main screen and of the voice screen SHALL read, after the link's mark,
 the name of the layout of the buttons in use, its file's `Name` or the built-in layout's `Default`,
-except while it names an action sent.
+except while it names an action sent or says there is no next layout.
 A board that reads `Connected` was drawn before the name:
 a frame SHALL equal it outside x 11..73 of rows 0..11, the name's place, and read the name there.
 
@@ -47,7 +48,8 @@ From an action's flash on, the main screen's status row SHALL read `Sent:` and t
 as `A sent label is cut to the row` draws it,
 in place of the layout's name, for 3 s or until another cell acts:
 one that flashes takes the row for 3 s of its own,
-and the start of voice or the next layout's cell leaves it to the name.
+the start of voice leaves it to the name,
+and the next layout's cell to the name or to `No next layout`.
 
 #### Scenario: Three seconds
 - **WHEN** an action flashes, and no other is sent
@@ -80,3 +82,21 @@ and whole or cut the label SHALL end short of x 98, a column before the battery.
 - **WHEN** Up's tap of that file adds `text: scroll`, and the row is drawn naming Up's tap
 - **THEN** the row equals `D_sent_up`'s with `scroll` in x 49..69 after the arrow,
   while Up's tap on the ring shows the arrow alone
+
+### Requirement: The status row says there is no next layout
+From a press of the next layout's cell that `layout-switch` finds no other layout for,
+the main screen's status row SHALL read `No next layout`, whole, short of x 98,
+in place of the name or of `Sent:`, for 3 s or until another cell acts,
+as `The status row names the action sent` has it of `Sent:`.
+A press SHALL set every state of the row at once.
+
+#### Scenario: Three seconds
+- **WHEN** the folder holds `layout-switch`'s `10-read` alone, the application is launched,
+  and Up is held twice, a second apart
+- **THEN** after each hold a frame equals `Next and round`'s first outside x 11..127 of rows 0..11,
+  with `No next layout` in x 12..84 and no other ink to x 97;
+  3 s after the second, not before, one equals that first again, the battery's box aside
+
+#### Scenario: Set at once
+- **WHEN** `git grep -n -A10 '^void screen_confirm' -- src/platform/screen.c` runs
+- **THEN** it prints the flash, the action sent and `No next layout` each set from its time, then one set of the state

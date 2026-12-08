@@ -23,6 +23,7 @@ typedef struct {
     const LayoutNotice* notice;
     const LayoutCell* flash;
     const LayoutCell* sent;
+    bool no_next_layout;
     const OptionList* option_list;
     size_t options[OptionMAX];
     size_t cursor;

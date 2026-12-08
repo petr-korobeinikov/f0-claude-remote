@@ -9,6 +9,7 @@ struct Screen {
     ViewPort* view_port;
     FuriEventLoopTimer* flash_timer;
     FuriEventLoopTimer* sent_timer;
+    FuriEventLoopTimer* no_next_layout_timer;
     /* The draw callback reads the state on the GUI thread. */
     FuriMutex* mutex;
     ViewState state;
@@ -43,6 +44,13 @@ static void screen_sent_callback(void* context) {
     screen_set_state(screen, &state);
 }
 
+static void screen_no_next_layout_callback(void* context) {
+    Screen* screen = context;
+    ViewState state = screen_state(screen);
+    state.no_next_layout = false;
+    screen_set_state(screen, &state);
+}
+
 /* The state comes before the view port joins the GUI, which asks for a frame at once (gui.c:245-270). */
 Screen*
     screen_alloc(FuriEventLoop* event_loop, FuriMessageQueue* input_queue, const ViewState* state) {
@@ -53,6 +61,8 @@ Screen*
         event_loop, screen_flash_callback, FuriEventLoopTimerTypeOnce, screen);
     screen->sent_timer = furi_event_loop_timer_alloc(
         event_loop, screen_sent_callback, FuriEventLoopTimerTypeOnce, screen);
+    screen->no_next_layout_timer = furi_event_loop_timer_alloc(
+        event_loop, screen_no_next_layout_callback, FuriEventLoopTimerTypeOnce, screen);
 
     screen->view_port = view_port_alloc();
     view_port_draw_callback_set(screen->view_port, screen_draw_callback, screen);
@@ -69,6 +79,7 @@ void screen_free(Screen* screen) {
     gui_remove_view_port(screen->gui, screen->view_port);
     furi_record_close(RECORD_GUI);
     view_port_free(screen->view_port);
+    furi_event_loop_timer_free(screen->no_next_layout_timer);
     furi_event_loop_timer_free(screen->sent_timer);
     furi_event_loop_timer_free(screen->flash_timer);
     furi_mutex_free(screen->mutex);
@@ -102,11 +113,18 @@ static void screen_set_timer(FuriEventLoopTimer* timer, uint32_t duration_ms) {
 }
 
 /* One set asks for one frame (screen_set_state): two would flash under the layout's name first. */
-void screen_confirm(Screen* screen, const LayoutCell* cell, uint32_t flash_ms, uint32_t sent_ms) {
+void screen_confirm(
+    Screen* screen,
+    const LayoutCell* cell,
+    uint32_t flash_ms,
+    uint32_t sent_ms,
+    uint32_t no_next_layout_ms) {
     ViewState state = screen_state(screen);
     state.flash = flash_ms > 0 ? cell : NULL;
     state.sent = sent_ms > 0 ? cell : NULL;
+    state.no_next_layout = no_next_layout_ms > 0;
     screen_set_state(screen, &state);
     screen_set_timer(screen->flash_timer, flash_ms);
     screen_set_timer(screen->sent_timer, sent_ms);
+    screen_set_timer(screen->no_next_layout_timer, no_next_layout_ms);
 }

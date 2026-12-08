@@ -33,6 +33,8 @@ static const ViewLink view_links[LinkMAX] = {
 };
 
 static const size_t view_title_width = 60;
+/* Short of the battery, which follows the press as the legend ends (keymap.c). */
+static const size_t view_no_next_layout_width = 85;
 
 static const int32_t view_voice_hint_top = 41;
 static const int32_t view_no_link_hint_top = 34;
@@ -47,17 +49,29 @@ static const Icon* const view_voice_arrows[KeymapKeyMAX] = {
 };
 
 /* The title starts 3 px past its mark, whichever mark it is. */
-static void view_draw_title_row(Canvas* canvas, const Icon* mark, const char* title) {
+static void
+    view_draw_title_row(Canvas* canvas, const Icon* mark, size_t width, const char* title) {
     canvas_draw_icon(canvas, 2, 1, mark);
     canvas_set_font(canvas, FontPrimary);
-    view_fit_draw_str(canvas, icon_get_width(mark) + 5, 9, view_title_width, title);
+    view_fit_draw_str(canvas, icon_get_width(mark) + 5, 9, width, title);
     canvas_draw_line(canvas, 0, 12, 127, 12);
+}
+
+static void view_draw_main_title_row(Canvas* canvas, const ViewState* state) {
+    const Icon* mark = view_links[state->link].mark;
+    if(state->no_next_layout) {
+        view_draw_title_row(canvas, mark, view_no_next_layout_width, "No next layout");
+    } else if(state->sent != NULL) {
+        view_draw_title_row(canvas, mark, view_title_width, "Sent:");
+    } else {
+        view_draw_title_row(canvas, mark, view_title_width, state->layout->name);
+    }
 }
 
 static void view_draw_voice(Canvas* canvas, Link link, const char* name, KeymapKey key) {
     canvas_draw_box(canvas, 0, 0, 128, 64);
     canvas_set_color(canvas, ColorWhite);
-    view_draw_title_row(canvas, view_links[link].mark, name);
+    view_draw_title_row(canvas, view_links[link].mark, view_title_width, name);
     canvas_draw_icon(canvas, 13, 27, &I_microphone_large);
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(canvas, 39, 37, "Listening");
@@ -75,7 +89,7 @@ static void view_draw_voice(Canvas* canvas, Link link, const char* name, KeymapK
 }
 
 static void view_draw_no_link(Canvas* canvas, Link link, int32_t hint_x, const char* hint) {
-    view_draw_title_row(canvas, view_links[link].no_link_mark, "No link");
+    view_draw_title_row(canvas, view_links[link].no_link_mark, view_title_width, "No link");
     canvas_draw_str_aligned(
         canvas, 64, 28, AlignCenter, AlignBottom, view_links[link].no_link_message);
     canvas_set_font(canvas, FontSecondary);
@@ -109,7 +123,7 @@ static void view_draw_hold_legend(Canvas* canvas) {
 }
 
 static void view_draw_stopped(Canvas* canvas, Link link) {
-    view_draw_title_row(canvas, view_links[link].no_link_mark, "No link");
+    view_draw_title_row(canvas, view_links[link].no_link_mark, view_title_width, "No link");
     canvas_draw_str(canvas, 17, 28, "Reconnect stopped");
     canvas_set_font(canvas, FontSecondary);
     canvas_draw_str(canvas, 28, 41, "Any button: retry");
@@ -121,17 +135,14 @@ static void view_draw_stopped(Canvas* canvas, Link link) {
 void view_draw(Canvas* canvas, const ViewState* state) {
     switch(state->mode) {
     case ModeMain:
-        view_draw_title_row(
-            canvas,
-            view_links[state->link].mark,
-            state->sent == NULL ? state->layout->name : "Sent:");
+        view_draw_main_title_row(canvas, state);
         view_main_draw(canvas, state);
         break;
     case ModeVoice:
         view_draw_voice(canvas, state->link, state->layout->name, state->voice_key);
         break;
     case ModeOptions:
-        view_draw_title_row(canvas, view_links[state->link].mark, "Options");
+        view_draw_title_row(canvas, view_links[state->link].mark, view_title_width, "Options");
         view_options_draw(canvas, state);
         break;
     case ModeNoLink:
@@ -143,15 +154,18 @@ void view_draw(Canvas* canvas, const ViewState* state) {
         view_draw_voice_cut(canvas, state->link, state->voice_key);
         break;
     case ModeOptionsNoLink:
-        view_draw_title_row(canvas, view_links[state->link].no_link_mark, "Options");
+        view_draw_title_row(
+            canvas, view_links[state->link].no_link_mark, view_title_width, "Options");
         view_options_draw(canvas, state);
         break;
     case ModeNotice:
-        view_draw_title_row(canvas, view_links[state->link].mark, state->layout->name);
+        view_draw_title_row(
+            canvas, view_links[state->link].mark, view_title_width, state->layout->name);
         view_notice_draw(canvas, state->notice);
         break;
     case ModeNoticeNoLink:
-        view_draw_title_row(canvas, view_links[state->link].no_link_mark, state->layout->name);
+        view_draw_title_row(
+            canvas, view_links[state->link].no_link_mark, view_title_width, state->layout->name);
         view_notice_draw(canvas, state->notice);
         break;
     case ModeStopped:

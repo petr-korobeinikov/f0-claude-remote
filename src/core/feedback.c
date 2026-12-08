@@ -1,5 +1,7 @@
 #include "feedback.h"
 
+static const uint32_t feedback_row_ms = 3000;
+
 bool feedback_vibrates(Action action, bool vibration) {
     switch(action) {
     case ActionSend:
@@ -53,5 +55,21 @@ uint32_t feedback_flash_ms(Action action, const KeySequence* sequence) {
 }
 
 uint32_t feedback_sent_ms(Action action) {
-    return feedback_flashes(action) ? 3000 : 0;
+    return feedback_flashes(action) ? feedback_row_ms : 0;
+}
+
+uint32_t feedback_no_next_layout_ms(Action action, const Layout* next) {
+    switch(action) {
+    case ActionNextLayout:
+        return next == NULL ? feedback_row_ms : 0;
+    case ActionNone:
+    case ActionSend:
+    case ActionVoiceStart:
+    case ActionVoiceStop:
+    case ActionExit:
+    case ActionGiveUp:
+    case ActionStartOver:
+        break;
+    }
+    return 0;
 }

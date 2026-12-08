@@ -88,7 +88,7 @@ then `transport_hid.c` that link, which switches to it unless it is the one in u
 After step 7, it hands the firmware's dolphin the deed `deed.c` names,
 buzzes as `feedback.c` says of the action and Vibration,
 asks `layout_choice.c` of the action,
-has `screen.c` flash that cell and name it, each for `feedback.c`'s time,
+has `screen.c` flash that cell and name it, or say there is no next layout, each for `feedback.c`'s time,
 and hands `keymap.c` the layout `layout_choice.c` answers, if any, then sets the `ViewState` again.
 Then, after every event, `backlight.c` takes the light `display.c` gives the mode and Backlight.
 

@@ -38,6 +38,8 @@ static const KeySequence feedback_test_others[] = {
     {0},
 };
 
+static const Layout feedback_test_layout = {.name = "Next"};
+
 static void test_a_sent_action_and_voice_start_vibrate(void) {
     assert(feedback_vibrates(ActionSend, true));
     assert(feedback_vibrates(ActionVoiceStart, true));
@@ -105,6 +107,26 @@ static void test_the_rest_are_not_named(void) {
     assert(feedback_sent_ms(ActionNextLayout) == 0);
 }
 
+static void test_no_next_layout_is_said_for_3_s(void) {
+    assert(feedback_no_next_layout_ms(ActionNextLayout, NULL) == 3000);
+}
+
+static void test_a_move_says_nothing(void) {
+    assert(feedback_no_next_layout_ms(ActionNextLayout, &feedback_test_layout) == 0);
+}
+
+static void test_the_rest_never_say_it(void) {
+    assert(feedback_no_next_layout_ms(ActionSend, NULL) == 0);
+    assert(feedback_no_next_layout_ms(ActionSend, &feedback_test_layout) == 0);
+    for(size_t i = 0; i < sizeof(feedback_test_rest) / sizeof(feedback_test_rest[0]); i++) {
+        if(feedback_test_rest[i] == ActionNextLayout) {
+            continue;
+        }
+        assert(feedback_no_next_layout_ms(feedback_test_rest[i], NULL) == 0);
+        assert(feedback_no_next_layout_ms(feedback_test_rest[i], &feedback_test_layout) == 0);
+    }
+}
+
 int main(void) {
     test_run(test_a_sent_action_and_voice_start_vibrate);
     test_run(test_the_rest_stay_silent);
@@ -115,5 +137,8 @@ int main(void) {
     test_run(test_the_rest_do_not_flash);
     test_run(test_what_flashes_stays_named_for_3_s);
     test_run(test_the_rest_are_not_named);
+    test_run(test_no_next_layout_is_said_for_3_s);
+    test_run(test_a_move_says_nothing);
+    test_run(test_the_rest_never_say_it);
     return 0;
 }
