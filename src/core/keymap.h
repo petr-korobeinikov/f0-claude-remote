@@ -38,6 +38,8 @@ Action keymap_set_connected(Keymap* keymap, bool connected);
 
 Action keymap_time_out(Keymap* keymap);
 
+void keymap_set_layout(Keymap* keymap, const Layout* layout);
+
 void keymap_set_option(Keymap* keymap, Option option, bool on);
 
 const LayoutCell* keymap_action_cell(const Keymap* keymap);

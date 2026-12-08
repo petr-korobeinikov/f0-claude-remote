@@ -11,7 +11,7 @@ and which mistakes cost the file that one block's cell alone.
 A block's `action` SHALL read `voice` or `next layout`, in either case of their letters, or the keys `layout-keys` names.
 Keys SHALL give the action that sends them,
 `voice` on a hold the start of voice, with no key,
-and `next layout` no action, its label standing: one layout alone is read.
+and `next layout`, on a tap as on a hold, the action that asks for the next layout, as `layout-switch` has it, with no key.
 
 #### Scenario: Keys
 - **WHEN** the block for Right's hold reads `action: ctrl+x ctrl+o ctrl+p`, and the one for Up's tap `action: up`
@@ -22,8 +22,8 @@ and `next layout` no action, its label standing: one layout alone is read.
 - **THEN** each hold gives the start of voice, and no key
 
 #### Scenario: Next layout
-- **WHEN** the block for OK's tap reads `action: Next Layout` and `text: next`
-- **THEN** OK's tap gives no action and no key, and its label reads `next`
+- **WHEN** the block for OK's tap reads `action: Next Layout` and `text: next`, and the one for OK's hold `action: next layout`
+- **THEN** each gives the action that asks for the next layout, and no key, and the tap's label reads `next`
 
 ### Requirement: A broken block costs its own cell
 The core SHALL drop a block's cell, leaving its tap or hold with no action and no label, and SHALL read the file on,

@@ -8,9 +8,10 @@ when it reads them, and what it opens with when the core takes one and when it t
 ## Requirements
 
 ### Requirement: Layout files lie in one folder of the SD card
-At its opening, and then alone, the application SHALL choose among the files of `apps_data/f0_claude_remote/layout/`
+At its opening the application SHALL choose among the files of `apps_data/f0_claude_remote/layout/`
 on the SD card, whatever their names, as `layout-choice` says, and SHALL open with the layout of the buttons chosen.
-A rejected file SHALL bring the notice `layout-notice` gives it and change nothing else,
+After it, it SHALL read them at a press of the next layout's cell alone, as `layout-switch` says.
+A file rejected at the opening SHALL bring the notice `layout-notice` gives it and change nothing else,
 and the application SHALL neither make that folder nor write to it.
 
 #### Scenario: On the card

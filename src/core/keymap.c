@@ -285,6 +285,12 @@ Action keymap_time_out(Keymap* keymap) {
     return ActionGiveUp;
 }
 
+void keymap_set_layout(Keymap* keymap, const Layout* layout) {
+    keymap->layout = layout;
+    keymap->action_cell = &keymap_no_cell;
+    keymap_forget_presses(keymap);
+}
+
 void keymap_set_option(Keymap* keymap, Option option, bool on) {
     keymap->options[option] = on;
 }

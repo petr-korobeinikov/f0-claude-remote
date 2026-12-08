@@ -34,6 +34,8 @@ and the UI SHALL draw a frame from it alone.
 The platform SHALL keep one copy of it, with one setter, which takes it whole,
 and no word for a value of its own,
 so a frame never shows a state half set.
+It SHALL draw a frame with that copy held,
+so a state once set finds no frame reading what the state before it named.
 
 #### Scenario: Drawn from one state
 - **WHEN** `git grep -n -E '_draw\([^,]*, const ViewState\* state\);' -- src/ui` runs
@@ -46,3 +48,7 @@ so a frame never shows a state half set.
 #### Scenario: No word of its own
 - **WHEN** `git grep -n '_Atomic' -- src` runs
 - **THEN** it prints nothing
+
+#### Scenario: Drawn with the copy held
+- **WHEN** `git grep -n -B1 -A1 'view_draw(' -- src/platform/screen.c` runs
+- **THEN** it prints three lines: the mutex acquired, the frame drawn from the screen's own state, and the mutex released

@@ -212,6 +212,50 @@ static void test_layout_is_the_one_handed(void) {
     keymap_free(keymap);
 }
 
+static void test_layout_set_is_the_one_answered(void) {
+    Keymap* keymap = keymap_test_alloc_other_layout();
+    keymap_test_tap(keymap, KeymapKeyUp);
+    keymap_set_option(keymap, OptionBacklight, false);
+
+    keymap_set_layout(keymap, &keymap_test_layout);
+
+    assert(keymap_layout(keymap) == &keymap_test_layout);
+    assert(keymap_action_cell(keymap)->keys.count == 0);
+    assert(keymap_wait(keymap) == KeymapWaitKeep);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_link(keymap) == LinkBluetooth);
+    assert(!keymap_legend(keymap));
+    assert(keymap_option(keymap, OptionVibration));
+    assert(!keymap_option(keymap, OptionBacklight));
+    assert(keymap_cursor(keymap) == OptionVibration);
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventShort);
+    assert(keymap_action_cell(keymap) == &keymap_test_layout.cells[KeymapKeyUp][LayoutGestureTap]);
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventRelease);
+
+    keymap_set_connected(keymap, false);
+    keymap_set_connected(keymap, true);
+    keymap_set_layout(keymap, &keymap_test_other_layout);
+    assert(keymap_wait(keymap) == KeymapWaitStop);
+    keymap_free(keymap);
+}
+
+static void test_press_before_a_layout_set_never_acts(void) {
+    Keymap* keymap = keymap_test_alloc_connected();
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
+
+    keymap_set_layout(keymap, &keymap_test_other_layout);
+
+    assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventLong) == ActionNone);
+    assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventRelease) == ActionNone);
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
+    assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventShort) == ActionSend);
+    assert(
+        keymap_action_cell(keymap) ==
+        &keymap_test_other_layout.cells[KeymapKeyUp][LayoutGestureTap]);
+    keymap_free(keymap);
+}
+
 static void test_tap_and_hold_answer_their_own_cell(void) {
     for(KeymapKey key = KeymapKeyUp; key < KeymapKeyBack; key++) {
         Keymap* keymap = keymap_test_alloc_connected();
@@ -1621,6 +1665,8 @@ int main(void) {
     test_run(test_tap_and_hold_given_nothing_answer_nothing);
     test_run(test_back_stays_the_keymaps_in_any_layout);
     test_run(test_layout_is_the_one_handed);
+    test_run(test_layout_set_is_the_one_answered);
+    test_run(test_press_before_a_layout_set_never_acts);
     test_run(test_tap_and_hold_answer_their_own_cell);
     test_run(test_tap_and_hold_answer_their_cells_keys);
     test_run(test_keys_last_until_the_next_event);

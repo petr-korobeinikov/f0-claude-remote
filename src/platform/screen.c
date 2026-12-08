@@ -9,15 +9,18 @@ struct Screen {
     ViewPort* view_port;
     FuriEventLoopTimer* flash_timer;
     FuriEventLoopTimer* sent_timer;
-    /* The draw callback copies the state on the GUI thread. */
+    /* The draw callback reads the state on the GUI thread. */
     FuriMutex* mutex;
     ViewState state;
 };
 
+/* Drawn with the state held, as the firmware's own views are (view.h:87-90): a state set waits for
+ * the frame being drawn, so none reads a layout the state no longer names. */
 static void screen_draw_callback(Canvas* canvas, void* context) {
     Screen* screen = context;
-    ViewState state = screen_state(screen);
-    view_draw(canvas, &state);
+    furi_check(furi_mutex_acquire(screen->mutex, FuriWaitForever) == FuriStatusOk);
+    view_draw(canvas, &screen->state);
+    furi_check(furi_mutex_release(screen->mutex) == FuriStatusOk);
 }
 
 /* Runs on the GUI thread, and event_loop.h binds its functions to the loop's own thread. */

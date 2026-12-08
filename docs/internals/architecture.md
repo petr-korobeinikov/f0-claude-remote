@@ -36,7 +36,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/layout_folder_name.h` | Names the size of a layout file's name |
 | `src/core/layout_folder.h` | Names what the core needs of the folder of layout files |
 | `src/core/layout_notice.h` | Names what the launch tells of a layout file |
-| `src/core/layout_choice.h`, `src/core/layout_choice.c` | Chooses the layout of the buttons the remote opens with |
+| `src/core/layout_choice.h`, `src/core/layout_choice.c` | Chooses which of the folder's layouts of the buttons the remote uses |
 | `src/core/keymap.h`, `src/core/keymap.c` | Maps a button event, a link change or the wait's end to an action, given the mode, by its layout |
 | `src/core/feedback.h`, `src/core/feedback.c` | Says how an action confirms itself |
 | `src/core/deed.h`, `src/core/deed.c` | Says which deed an action earns |
@@ -85,7 +85,9 @@ hands `options_file.c` each option, which writes the options to the SD card unle
 then `transport_hid.c` that link, which switches to it unless it is the one in use.
 After step 7, it hands the firmware's dolphin the deed `deed.c` names,
 buzzes as `feedback.c` says of the action and Vibration,
-and has `screen.c` flash that cell and name it, each for `feedback.c`'s time.
+asks `layout_choice.c` of the action,
+has `screen.c` flash that cell and name it, each for `feedback.c`'s time,
+and hands `keymap.c` the layout `layout_choice.c` answers, if any, then sets the `ViewState` again.
 Then, after every event, `backlight.c` takes the light `display.c` gives the mode and Backlight.
 
 The link takes a second queue:
@@ -111,4 +113,4 @@ and `keymap.c` the one `options_file.c` answers: read from the SD card, or the o
 
 The queues exist because every function of an event loop must be called from the thread that made it
 (documented: [`event_loop.h`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/furi/core/event_loop.h#L15)).
-`screen.c` keeps the `ViewState` behind a mutex, set whole on the event loop's thread and copied whole by the draw callback, on the GUI thread.
+`screen.c` keeps the `ViewState` behind a mutex, set whole on the event loop's thread and drawn by the draw callback with the mutex held, on the GUI thread.

@@ -700,14 +700,23 @@ static void test_a_bad_label(void) {
 
 static void test_next_layout(void) {
     const LayoutSourceFakeField blocks[] = {
-        {"button", "OK"}, {"gesture", "tap"}, {"action", "Next Layout"}, {"text", "next"}};
+        {"button", "OK"},
+        {"gesture", "tap"},
+        {"action", "Next Layout"},
+        {"text", "next"},
+        {"button", "OK"},
+        {"gesture", "hold"},
+        {"action", "next layout"},
+    };
     LayoutReader* layout_reader = layout_reader_alloc();
     const Layout* layout =
         layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
     assert(layout != NULL);
-    assert(layout->cells[KeymapKeyOk][LayoutGestureTap].action == ActionNone);
+    assert(layout->cells[KeymapKeyOk][LayoutGestureTap].action == ActionNextLayout);
     assert(layout->cells[KeymapKeyOk][LayoutGestureTap].keys.count == 0);
     assert_label(layout, KeymapKeyOk, LayoutGestureTap, LayoutMarkNone, "next");
+    assert(layout->cells[KeymapKeyOk][LayoutGestureHold].action == ActionNextLayout);
+    assert(layout->cells[KeymapKeyOk][LayoutGestureHold].keys.count == 0);
     layout_reader_free(layout_reader);
 }
 

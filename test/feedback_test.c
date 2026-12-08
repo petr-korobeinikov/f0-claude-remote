@@ -8,6 +8,7 @@ static const Action feedback_test_rest[] = {
     ActionExit,
     ActionGiveUp,
     ActionStartOver,
+    ActionNextLayout,
 };
 
 static const KeySequence feedback_test_arrows[] = {
@@ -48,6 +49,7 @@ static void test_the_rest_stay_silent(void) {
     assert(!feedback_vibrates(ActionExit, true));
     assert(!feedback_vibrates(ActionGiveUp, true));
     assert(!feedback_vibrates(ActionStartOver, true));
+    assert(!feedback_vibrates(ActionNextLayout, true));
 }
 
 static void test_nothing_vibrates_with_vibration_off(void) {
@@ -58,6 +60,7 @@ static void test_nothing_vibrates_with_vibration_off(void) {
     assert(!feedback_vibrates(ActionExit, false));
     assert(!feedback_vibrates(ActionGiveUp, false));
     assert(!feedback_vibrates(ActionStartOver, false));
+    assert(!feedback_vibrates(ActionNextLayout, false));
 }
 
 static void assert_sent_flash_ms(const KeySequence* sequence, uint32_t ms) {
@@ -99,6 +102,7 @@ static void test_the_rest_are_not_named(void) {
     assert(feedback_sent_ms(ActionExit) == 0);
     assert(feedback_sent_ms(ActionGiveUp) == 0);
     assert(feedback_sent_ms(ActionStartOver) == 0);
+    assert(feedback_sent_ms(ActionNextLayout) == 0);
 }
 
 int main(void) {

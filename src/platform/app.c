@@ -30,6 +30,7 @@ struct App {
     Battery* battery;
     Keymap* keymap;
     LayoutFolder* layout_folder;
+    LayoutChoice* layout_choice;
     LayoutNotice layout_notice;
     OptionsFile* options_file;
     Screen* screen;
@@ -41,23 +42,6 @@ static const DolphinDeed app_dolphin_deeds[DeedMAX] = {
     [DeedDictation] = DolphinDeedPluginGameStart,
     [DeedClear] = DolphinDeedPluginGameWin,
 };
-
-static void app_perform(App* app, Action action) {
-    const LayoutCell* cell = keymap_action_cell(app->keymap);
-    actions_perform(app->transport, action, &cell->keys);
-    Deed deed = deed_earned(action, cell->clears);
-    if(deed != DeedNone) {
-        dolphin_deed(app_dolphin_deeds[deed]);
-    }
-    if(feedback_vibrates(action, keymap_option(app->keymap, OptionVibration))) {
-        notification_message(app->notification, &sequence_single_vibro);
-    }
-    screen_confirm(
-        app->screen, cell, feedback_flash_ms(action, &cell->keys), feedback_sent_ms(action));
-    if(action == ActionExit) {
-        furi_event_loop_stop(app->event_loop);
-    }
-}
 
 static void app_follow_wait(App* app) {
     switch(keymap_wait(app->keymap)) {
@@ -92,11 +76,39 @@ static void app_follow_options(App* app) {
     }
 }
 
-/* The board goes first: a switch then holds this loop at least 700 ms. */
-static void app_settle(App* app, Action action) {
+static void app_show_keymap(App* app) {
     ViewState state = screen_state(app->screen);
     app_follow_keymap(app, &state);
     screen_set_state(app->screen, &state);
+}
+
+static void app_perform(App* app, Action action) {
+    const LayoutCell* cell = keymap_action_cell(app->keymap);
+    actions_perform(app->transport, action, &cell->keys);
+    Deed deed = deed_earned(action, cell->clears);
+    if(deed != DeedNone) {
+        dolphin_deed(app_dolphin_deeds[deed]);
+    }
+    if(feedback_vibrates(action, keymap_option(app->keymap, OptionVibration))) {
+        notification_message(app->notification, &sequence_single_vibro);
+    }
+    /* The confirm goes before the hand-over: it ends a `Sent:` and a flash, which name the
+     * cells of the layout before. */
+    const Layout* layout = layout_choice_next(app->layout_choice, action);
+    screen_confirm(
+        app->screen, cell, feedback_flash_ms(action, &cell->keys), feedback_sent_ms(action));
+    if(layout != NULL) {
+        keymap_set_layout(app->keymap, layout);
+        app_show_keymap(app);
+    }
+    if(action == ActionExit) {
+        furi_event_loop_stop(app->event_loop);
+    }
+}
+
+/* The board goes first: a switch then holds this loop at least 700 ms. */
+static void app_settle(App* app, Action action) {
+    app_show_keymap(app);
     app_follow_options(app);
     transport_hid_set_link(app->transport, keymap_link(app->keymap));
     if(action != ActionNone) {
@@ -172,8 +184,9 @@ App* app_alloc(void) {
         app->event_loop, app_wait_callback, FuriEventLoopTimerTypeOnce, app);
     app->notification = furi_record_open(RECORD_NOTIFICATION);
     app->layout_folder = layout_folder_card_alloc();
+    app->layout_choice = layout_choice_alloc(app->layout_folder);
     app->keymap = keymap_alloc(
-        layout_choice_first(app->layout_folder, &layout_builtin, &app->layout_notice),
+        layout_choice_first(app->layout_choice, &layout_builtin, &app->layout_notice),
         &app->layout_notice);
     app->options_file = options_file_alloc();
     for(Option option = OptionVibration; option < OptionMAX; option++) {
@@ -200,6 +213,7 @@ void app_free(App* app) {
     battery_free(app->battery);
     options_file_free(app->options_file);
     keymap_free(app->keymap);
+    layout_choice_free(app->layout_choice);
     layout_folder_card_free(app->layout_folder);
     backlight_free(app->backlight);
     furi_record_close(RECORD_NOTIFICATION);

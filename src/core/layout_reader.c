@@ -213,6 +213,7 @@ static LayoutRejectionReason layout_reader_take_action(
                                               LayoutRejectionReasonVoice;
     }
     if(layout_reader_names(value, strlen(value), layout_reader_next_layout)) {
+        cell->action = ActionNextLayout;
         return LayoutRejectionReasonNone;
     }
     cell->action = ActionSend;

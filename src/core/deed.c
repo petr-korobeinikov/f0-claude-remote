@@ -11,6 +11,7 @@ Deed deed_earned(Action action, bool clears) {
     case ActionExit:
     case ActionGiveUp:
     case ActionStartOver:
+    case ActionNextLayout:
         break;
     }
     return DeedNone;

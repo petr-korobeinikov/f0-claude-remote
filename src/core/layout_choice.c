@@ -4,43 +4,109 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* A pass per name keeps two names in memory however many files there are, and the folder is
+struct LayoutChoice {
+    LayoutFolder* layout_folder;
+    char in_use[LAYOUT_FOLDER_NAME_SIZE];
+    char tried[LAYOUT_FOLDER_NAME_SIZE];
+    char least[LAYOUT_FOLDER_NAME_SIZE];
+};
+
+/* A pass per name keeps three names in memory however many files there are, and the folder is
  * closed before a read, since an open one holds its next opener (storage_external_api.c:351).
  * A name opening with a dot is the Mac's: it keeps a file's metadata in a `._` file beside it
  * (ditto(1), --rsrc). */
-static bool layout_choice_least_past(LayoutFolder* layout_folder, const char* tried, char* least) {
+static bool layout_choice_least_past(LayoutChoice* layout_choice) {
     bool found = false;
-    layout_folder_open(layout_folder);
+    layout_folder_open(layout_choice->layout_folder);
     const char* name = NULL;
-    while((name = layout_folder_next(layout_folder)) != NULL) {
-        if(name[0] != '.' && strlen(name) < LAYOUT_FOLDER_NAME_SIZE && strcmp(name, tried) > 0 &&
-           (!found || strcmp(name, least) < 0)) {
-            strcpy(least, name);
+    while((name = layout_folder_next(layout_choice->layout_folder)) != NULL) {
+        bool candidate = name[0] != '.' && strlen(name) < LAYOUT_FOLDER_NAME_SIZE;
+        bool nearer = strcmp(name, layout_choice->tried) > 0 &&
+                      (!found || strcmp(name, layout_choice->least) < 0);
+        if(candidate && nearer) {
+            strcpy(layout_choice->least, name);
             found = true;
         }
     }
-    layout_folder_close(layout_folder);
+    layout_folder_close(layout_choice->layout_folder);
     return found;
 }
 
+LayoutChoice* layout_choice_alloc(LayoutFolder* layout_folder) {
+    LayoutChoice* layout_choice = malloc(sizeof(LayoutChoice));
+    layout_choice->layout_folder = layout_folder;
+    layout_choice->in_use[0] = '\0';
+    return layout_choice;
+}
+
+void layout_choice_free(LayoutChoice* layout_choice) {
+    free(layout_choice);
+}
+
 const Layout*
-    layout_choice_first(LayoutFolder* layout_folder, const Layout* fallback, LayoutNotice* notice) {
-    char* tried = malloc(LAYOUT_FOLDER_NAME_SIZE);
-    char* least = malloc(LAYOUT_FOLDER_NAME_SIZE);
-    tried[0] = '\0';
+    layout_choice_first(LayoutChoice* layout_choice, const Layout* fallback, LayoutNotice* notice) {
+    layout_choice->tried[0] = '\0';
     notice->file[0] = '\0';
     const Layout* layout = NULL;
     LayoutRejection rejection;
-    while(layout == NULL && layout_choice_least_past(layout_folder, tried, least)) {
-        layout = layout_folder_read(layout_folder, least, &rejection);
+    while(layout == NULL && layout_choice_least_past(layout_choice)) {
+        layout =
+            layout_folder_read(layout_choice->layout_folder, layout_choice->least, &rejection);
         if(rejection.reason != LayoutRejectionReasonNone && notice->file[0] == '\0') {
-            strcpy(notice->file, least);
+            strcpy(notice->file, layout_choice->least);
             notice->loaded = layout != NULL;
             notice->rejection = rejection;
         }
-        strcpy(tried, least);
+        strcpy(layout_choice->tried, layout_choice->least);
     }
-    free(least);
-    free(tried);
-    return layout != NULL ? layout : fallback;
+    if(layout == NULL) {
+        layout_choice->in_use[0] = '\0';
+        return fallback;
+    }
+    strcpy(layout_choice->in_use, layout_choice->tried);
+    return layout;
+}
+
+/* A NULL end reads to the last name; the end is never read itself. */
+static const Layout* layout_choice_read_before(LayoutChoice* layout_choice, const char* end) {
+    LayoutRejection rejection;
+    while(layout_choice_least_past(layout_choice) &&
+          (end == NULL || strcmp(layout_choice->least, end) < 0)) {
+        const Layout* layout =
+            layout_folder_read(layout_choice->layout_folder, layout_choice->least, &rejection);
+        if(layout != NULL) {
+            strcpy(layout_choice->in_use, layout_choice->least);
+            return layout;
+        }
+        strcpy(layout_choice->tried, layout_choice->least);
+    }
+    return NULL;
+}
+
+/* The names wrap from the last to the first, up to the one in use; from the fallback, whose name
+ * is empty, the first pass has read them all. */
+static const Layout* layout_choice_after_in_use(LayoutChoice* layout_choice) {
+    strcpy(layout_choice->tried, layout_choice->in_use);
+    const Layout* layout = layout_choice_read_before(layout_choice, NULL);
+    if(layout != NULL) {
+        return layout;
+    }
+    layout_choice->tried[0] = '\0';
+    return layout_choice_read_before(layout_choice, layout_choice->in_use);
+}
+
+const Layout* layout_choice_next(LayoutChoice* layout_choice, Action action) {
+    switch(action) {
+    case ActionNextLayout:
+        return layout_choice_after_in_use(layout_choice);
+    case ActionNone:
+    case ActionSend:
+    case ActionVoiceStart:
+    case ActionVoiceStop:
+    case ActionExit:
+    case ActionGiveUp:
+    case ActionStartOver:
+        break;
+    }
+    return NULL;
 }

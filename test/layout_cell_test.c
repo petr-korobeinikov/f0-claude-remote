@@ -9,8 +9,10 @@ static void test_a_cell_of_nothing_is_unassigned(void) {
 static void test_a_cell_with_an_action_is_assigned(void) {
     LayoutCell sends = {.action = ActionSend, .keys = KEY_SEQUENCE(TransportKeyEnter)};
     LayoutCell voice = {.action = ActionVoiceStart};
+    LayoutCell next = {.action = ActionNextLayout};
     assert(layout_cell_assigned(&sends) == true);
     assert(layout_cell_assigned(&voice) == true);
+    assert(layout_cell_assigned(&next) == true);
 }
 
 static void test_a_cell_with_a_label_alone_is_assigned(void) {

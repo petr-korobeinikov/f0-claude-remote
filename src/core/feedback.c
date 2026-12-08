@@ -10,6 +10,7 @@ bool feedback_vibrates(Action action, bool vibration) {
     case ActionExit:
     case ActionGiveUp:
     case ActionStartOver:
+    case ActionNextLayout:
         break;
     }
     return false;
@@ -26,6 +27,7 @@ static bool feedback_flashes(Action action) {
     case ActionExit:
     case ActionGiveUp:
     case ActionStartOver:
+    case ActionNextLayout:
         break;
     }
     return false;
