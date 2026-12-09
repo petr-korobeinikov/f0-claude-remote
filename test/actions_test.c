@@ -21,7 +21,6 @@ static void
 
 static void test_a_sent_action_taps_one_key_handed(void) {
     Transport* transport = transport_fake_alloc();
-
     actions_perform(transport, ActionSend, &actions_test_one_key);
 
     assert(transport_fake_count(transport) == 2);
@@ -32,7 +31,6 @@ static void test_a_sent_action_taps_one_key_handed(void) {
 
 static void test_a_sent_action_taps_two_keys_in_order(void) {
     Transport* transport = transport_fake_alloc();
-
     actions_perform(transport, ActionSend, &actions_test_two_keys);
 
     assert(transport_fake_count(transport) == 4);
@@ -45,7 +43,6 @@ static void test_a_sent_action_taps_two_keys_in_order(void) {
 
 static void test_a_sent_action_taps_three_keys_in_order(void) {
     Transport* transport = transport_fake_alloc();
-
     actions_perform(transport, ActionSend, &actions_test_three_keys);
 
     assert(transport_fake_count(transport) == 6);
@@ -60,7 +57,6 @@ static void test_a_sent_action_taps_three_keys_in_order(void) {
 
 static void test_a_sent_action_handed_no_key_sends_nothing(void) {
     Transport* transport = transport_fake_alloc();
-
     actions_perform(transport, ActionSend, &actions_test_no_key);
 
     assert(transport_fake_count(transport) == 0);
@@ -69,7 +65,6 @@ static void test_a_sent_action_handed_no_key_sends_nothing(void) {
 
 static void test_voice_start_leaves_ctrl_q_down(void) {
     Transport* transport = transport_fake_alloc();
-
     actions_perform(transport, ActionVoiceStart, &actions_test_two_keys);
 
     assert(transport_fake_count(transport) == 1);
@@ -79,7 +74,6 @@ static void test_voice_start_leaves_ctrl_q_down(void) {
 
 static void test_voice_stop_releases_ctrl_q(void) {
     Transport* transport = transport_fake_alloc();
-
     actions_perform(transport, ActionVoiceStop, &actions_test_two_keys);
 
     assert(transport_fake_count(transport) == 1);
@@ -89,7 +83,6 @@ static void test_voice_stop_releases_ctrl_q(void) {
 
 static void test_none_and_exit_send_nothing(void) {
     Transport* transport = transport_fake_alloc();
-
     actions_perform(transport, ActionNone, &actions_test_two_keys);
     actions_perform(transport, ActionExit, &actions_test_two_keys);
 
@@ -99,7 +92,6 @@ static void test_none_and_exit_send_nothing(void) {
 
 static void test_a_move_of_the_layout_sends_nothing(void) {
     Transport* transport = transport_fake_alloc();
-
     actions_perform(transport, ActionNextLayout, &actions_test_two_keys);
     actions_perform(transport, ActionPreviousLayout, &actions_test_two_keys);
 
@@ -141,5 +133,6 @@ int main(void) {
     test_run(test_a_move_of_the_layout_sends_nothing);
     test_run(test_give_up_withdraws_sending_nothing);
     test_run(test_start_over_offers_sending_nothing);
+
     return 0;
 }

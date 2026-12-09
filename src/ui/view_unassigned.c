@@ -85,9 +85,11 @@ static void view_unassigned_walk(
     const ViewUnassignedHalf* half,
     const ViewUnassignedLattice* lattice) {
     size_t span = lattice->motif_width + lattice->row_shift;
+
     if(!view_unassigned_fits(half, span, lattice->motif_height)) {
         return;
     }
+
     size_t width = half->area.width - 2 * view_unassigned_inset;
     size_t height = half->area.height - 2 * view_unassigned_inset;
     size_t columns = view_unassigned_count(width, span, lattice->column_step);
@@ -96,13 +98,16 @@ static void view_unassigned_walk(
         view_unassigned_inset + view_unassigned_spare(width, columns, span, lattice->column_step);
     size_t top = view_unassigned_inset +
                  view_unassigned_spare(height, rows, lattice->motif_height, lattice->row_step);
+
     for(size_t row = 0; row < rows; row++) {
         int32_t y = half->area.y + (int32_t)(top + row * lattice->row_step);
         size_t shift = row % 2 == 1 ? lattice->row_shift : 0;
+
         for(size_t column = 0; column < columns; column++) {
             int32_t x = half->area.x + (int32_t)(left + shift + column * lattice->column_step);
             const ViewSegment* motif = (column + row) % 2 == 0 ? &lattice->even : &lattice->odd;
             ViewSegment stroke = view_segment_moved(motif, (ViewPoint){.x = x, .y = y});
+
             if(view_unassigned_holds(half, &stroke)) {
                 view_segment_draw(canvas, &stroke);
             }
@@ -121,10 +126,12 @@ static void view_unassigned_draw_tread(Canvas* canvas, const ViewUnassignedHalf*
 static void view_unassigned_draw_cross(Canvas* canvas, const ViewUnassignedHalf* half) {
     ViewSegment down = view_segment_moved(&view_unassigned_cross_down, half->cross);
     ViewSegment up = view_segment_moved(&view_unassigned_cross_up, half->cross);
+
     if(!view_unassigned_fits(half, view_unassigned_cross_size, view_unassigned_cross_size) ||
        !view_unassigned_holds(half, &down) || !view_unassigned_holds(half, &up)) {
         return;
     }
+
     view_segment_draw(canvas, &down);
     view_segment_draw(canvas, &up);
 }

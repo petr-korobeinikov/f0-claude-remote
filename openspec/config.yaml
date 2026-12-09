@@ -91,6 +91,20 @@ context: |
   rules are Flipper's: `CODING_STYLE.md` for names, its `.clang-format` for
   the look, and `.editorconfig` holds what an editor can enforce.
 
+  Blank lines split a body into paragraphs, each one step of its work.
+  One blank line separates two paragraphs; none stands inside a paragraph,
+  right after an opening brace or before a closing one, and never two in a
+  row.
+
+  - Declarations are grouped by what they describe; a blank line follows
+    each group, unless the statement right after it uses a name the group
+    declares: then the two are one paragraph.
+  - A compound statement - `if` with its `else`, `for`, `while`, `do`,
+    `switch` - is a paragraph of its own: a blank line before and after it
+    wherever a statement of its own level stands there.
+  - A `return` follows a blank line unless it is the first statement of its
+    block.
+
   A `switch` over an enum names every enumerator and has no `default:`:
   both builds run `-Wall -Werror`, so `-Wswitch` stops them at an
   enumerator a switch leaves out. What a function returns for a value no

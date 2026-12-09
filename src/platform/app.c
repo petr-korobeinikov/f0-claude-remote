@@ -66,9 +66,11 @@ static void app_follow_keymap(App* app, ViewState* state) {
     state->link = keymap_link(app->keymap);
     state->legend = keymap_legend(app->keymap);
     state->option_list = keymap_option_list(app->keymap);
+
     for(Option option = OptionVibration; option < OptionMAX; option++) {
         state->options[option] = keymap_option(app->keymap, option);
     }
+
     state->cursor = keymap_cursor(app->keymap);
     state->first_shown_row = keymap_first_shown_row(app->keymap);
 }
@@ -88,27 +90,34 @@ static void app_show_keymap(App* app) {
 static void app_perform(App* app, Action action) {
     const LayoutCell* cell = keymap_action_cell(app->keymap);
     actions_perform(app->transport, action, &cell->keys);
+
     Deed deed = deed_earned(action, cell->clears);
+
     if(deed != DeedNone) {
         dolphin_deed(app_dolphin_deeds[deed]);
     }
+
     if(feedback_vibrates(action, keymap_option(app->keymap, OptionVibration))) {
         notification_message(app->notification, &sequence_single_vibro);
     }
+
     /* The confirm goes before the hand-over: it ends a `Sent:` and a flash, which name the
      * cells of the layout before. */
     const Layout* layout = layout_choice_next(app->layout_choice, action);
+
     screen_confirm(
         app->screen,
         cell,
         feedback_flash_ms(action, &cell->keys),
         feedback_sent_ms(action),
         feedback_no_next_layout_ms(action, layout));
+
     if(layout != NULL) {
         keymap_set_layout(app->keymap, layout);
         options_file_set_layout(app->options_file, layout_choice_in_use(app->layout_choice));
         app_show_keymap(app);
     }
+
     if(action == ActionExit) {
         furi_event_loop_stop(app->event_loop);
     }
@@ -119,9 +128,11 @@ static void app_settle(App* app, Action action) {
     app_show_keymap(app);
     app_follow_options(app);
     transport_hid_set_link(app->transport, keymap_link(app->keymap));
+
     if(action != ActionNone) {
         app_perform(app, action);
     }
+
     backlight_set(
         app->backlight,
         display_light(keymap_mode(app->keymap), keymap_option(app->keymap, OptionBacklight)));
@@ -170,6 +181,7 @@ static void app_wait_callback(void* context) {
 static bool app_closing_signal_callback(uint32_t signal, void* arg, void* context) {
     UNUSED(arg);
     UNUSED(context);
+
     return signal == FuriSignalExit;
 }
 
@@ -194,6 +206,7 @@ App* app_alloc(void) {
     app->layout_folder = layout_folder_card_alloc();
     app->layout_choice = layout_choice_alloc(app->layout_folder);
     app->options_file = options_file_alloc();
+
     const Layout* layout = layout_choice_first(
         app->layout_choice,
         options_file_read_layout(app->options_file),
@@ -203,13 +216,16 @@ App* app_alloc(void) {
         layout,
         &app->layout_notice,
         option_list_builtin_for(layout_choice_in_use(app->layout_choice)));
+
     for(Option option = OptionVibration; option < OptionMAX; option++) {
         size_t fallback = keymap_option(app->keymap, option);
         keymap_set_option(
             app->keymap, option, options_file_read_option(app->options_file, option, fallback));
     }
+
     app->backlight = backlight_alloc(
         display_light(keymap_mode(app->keymap), keymap_option(app->keymap, OptionBacklight)));
+
     ViewState state = {.flash = NULL, .sent = NULL, .no_next_layout = false};
     app_follow_keymap(app, &state);
     app->screen = screen_alloc(app->event_loop, app->input_queue, &state);
@@ -218,6 +234,7 @@ App* app_alloc(void) {
     app->battery = battery_alloc(app->charge_queue, app->charging_queue);
     app->transport = transport_hid_alloc(app->link_queue, keymap_link(app->keymap));
     app_follow_wait(app);
+
     return app;
 }
 

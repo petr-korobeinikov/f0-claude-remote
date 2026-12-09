@@ -14,6 +14,7 @@ Backlight* backlight_alloc(DisplayLight light) {
     backlight->notification = furi_record_open(RECORD_NOTIFICATION);
     backlight->light = DisplayLightAuto;
     backlight_set(backlight, light);
+
     return backlight;
 }
 
@@ -53,6 +54,7 @@ void backlight_set(Backlight* backlight, DisplayLight light) {
     if(light == backlight->light) {
         return;
     }
+
     backlight_leave(backlight);
     backlight->light = light;
     backlight_enter(backlight);

@@ -29,18 +29,24 @@ static int layout_choice_descending(const char* name, const char* other) {
  * (ditto(1), --rsrc). */
 static bool layout_choice_nearest_past(LayoutChoice* layout_choice, LayoutChoiceOrder order) {
     bool found = false;
+
     layout_folder_open(layout_choice->layout_folder);
+
     const char* name = NULL;
+
     while((name = layout_folder_next(layout_choice->layout_folder)) != NULL) {
         bool candidate = name[0] != '.' && strlen(name) < LAYOUT_FOLDER_NAME_SIZE;
         bool past = layout_choice->tried[0] == '\0' || order(name, layout_choice->tried) > 0;
         bool nearer = past && (!found || order(name, layout_choice->nearest) < 0);
+
         if(candidate && nearer) {
             strcpy(layout_choice->nearest, name);
             found = true;
         }
     }
+
     layout_folder_close(layout_choice->layout_folder);
+
     return found;
 }
 
@@ -48,6 +54,7 @@ LayoutChoice* layout_choice_alloc(LayoutFolder* layout_folder) {
     LayoutChoice* layout_choice = malloc(sizeof(LayoutChoice));
     layout_choice->layout_folder = layout_folder;
     layout_choice->in_use[0] = '\0';
+
     return layout_choice;
 }
 
@@ -64,9 +71,11 @@ static void layout_choice_note(
     if(rejection->reason == LayoutRejectionReasonNone) {
         return;
     }
+
     if(notice->file[0] != '\0' && strcmp(notice->file, layout_choice->nearest) < 0) {
         return;
     }
+
     strcpy(notice->file, layout_choice->nearest);
     notice->loaded = layout != NULL;
     notice->rejection = *rejection;
@@ -80,10 +89,13 @@ static const Layout* layout_choice_read_nearest(
     const Layout* layout =
         layout_folder_read(layout_choice->layout_folder, layout_choice->nearest, &rejection);
     layout_choice_note(layout_choice, layout, &rejection, notice);
+
     if(layout == NULL) {
         return answer;
     }
+
     strcpy(layout_choice->in_use, layout_choice->nearest);
+
     return layout;
 }
 
@@ -99,20 +111,25 @@ const Layout* layout_choice_first(
     layout_choice->tried[0] = '\0';
     layout_choice->in_use[0] = '\0';
     notice->file[0] = '\0';
+
     const Layout* answer = fallback;
     bool kept_listed = false;
+
     while(layout_choice_nearest_past(layout_choice, layout_choice_descending)) {
         if(strcmp(layout_choice->nearest, kept) == 0) {
             kept_listed = true;
         } else {
             answer = layout_choice_read_nearest(layout_choice, answer, notice);
         }
+
         strcpy(layout_choice->tried, layout_choice->nearest);
     }
+
     if(kept_listed) {
         strcpy(layout_choice->nearest, kept);
         answer = layout_choice_read_nearest(layout_choice, answer, notice);
     }
+
     return answer;
 }
 
@@ -126,16 +143,21 @@ static const Layout* layout_choice_read_until(
     LayoutChoiceOrder order,
     const char* end) {
     LayoutRejection rejection;
+
     while(layout_choice_nearest_past(layout_choice, order) &&
           (end == NULL || order(layout_choice->nearest, end) < 0)) {
         const Layout* layout =
             layout_folder_read(layout_choice->layout_folder, layout_choice->nearest, &rejection);
+
         if(layout != NULL) {
             strcpy(layout_choice->in_use, layout_choice->nearest);
+
             return layout;
         }
+
         strcpy(layout_choice->tried, layout_choice->nearest);
     }
+
     return NULL;
 }
 
@@ -144,11 +166,15 @@ static const Layout* layout_choice_read_until(
 static const Layout*
     layout_choice_past_in_use(LayoutChoice* layout_choice, LayoutChoiceOrder order) {
     strcpy(layout_choice->tried, layout_choice->in_use);
+
     const Layout* layout = layout_choice_read_until(layout_choice, order, NULL);
+
     if(layout != NULL || layout_choice->in_use[0] == '\0') {
         return layout;
     }
+
     layout_choice->tried[0] = '\0';
+
     return layout_choice_read_until(layout_choice, order, layout_choice->in_use);
 }
 
@@ -167,5 +193,6 @@ const Layout* layout_choice_next(LayoutChoice* layout_choice, Action action) {
     case ActionStartOver:
         break;
     }
+
     return NULL;
 }

@@ -60,8 +60,10 @@ static void view_options_draw_preview(
     const char* const* words,
     size_t value) {
     UNUSED(words);
+
     ViewRectangle frame = view_rectangle_moved(&view_options_preview, *origin);
     view_rectangle_draw_rframe(canvas, &frame);
+
     ViewRectangle inside = view_rectangle_inside(&frame);
     ViewUnassignedHalf half = view_unassigned_half(&inside);
     view_unassigned_draw(canvas, &half, (UnassignedLook)value);
@@ -112,10 +114,13 @@ static void view_options_draw_layout(
     const ViewState* state,
     Option option) {
     UNUSED(option);
+
     FuriString* fit = furi_string_alloc();
     view_fit_str(canvas, view_options_layout_name_width, state->layout->name, fit);
+
     ViewPoint name = view_point_moved(&view_options_row_name, *origin);
     view_point_draw_str(canvas, &name, "Layout");
+
     ViewPoint layout_name = view_point_moved(&view_options_layout_name, *origin);
     view_point_draw_str_centered(canvas, &layout_name, furi_string_get_cstr(fit));
     furi_string_free(fit);
@@ -135,8 +140,10 @@ static void
     view_options_draw_cursor(Canvas* canvas, const ViewPoint* origin, const ViewOptionsKind* kind) {
     ViewRectangle cursor = view_rectangle_moved(&view_options_cursor, *origin);
     view_rectangle_draw_rframe(canvas, &cursor);
+
     ViewPoint left_arrow = view_point_moved(&kind->left_arrow, *origin);
     view_point_draw_icon(canvas, &left_arrow, &I_left);
+
     ViewPoint right_arrow = view_point_moved(&view_options_right_arrow, *origin);
     view_point_draw_icon(canvas, &right_arrow, &I_right);
 }
@@ -145,10 +152,13 @@ static void view_options_draw_scrollbar(Canvas* canvas, ScrollbarThumb thumb) {
     if(thumb.length == 0) {
         return;
     }
+
     int32_t last_row = view_rectangle_last_row(&view_options_track);
+
     for(int32_t y = view_options_track.y; y <= last_row; y += view_options_track_dot_spacing) {
         canvas_draw_dot(canvas, view_options_track.x, y);
     }
+
     ViewRectangle box = {
         .x = view_options_track.x,
         .y = view_options_track.y + (int32_t)thumb.offset,
@@ -165,15 +175,19 @@ void view_options_draw(Canvas* canvas, const ViewState* state) {
 
     canvas_set_font(canvas, FontSecondary);
     view_options_draw_plate(canvas);
+
     for(size_t row = state->first_shown_row; row < option_list->row_count && row < shown_end;
         row++) {
         const ViewOptionsKind* kind = &view_options_kinds[option_list->rows[row].kind];
         kind->draw(canvas, &origin, state, option_list->rows[row].option);
+
         if(row == state->cursor) {
             view_options_draw_cursor(canvas, &origin, kind);
         }
+
         origin.y += view_options_row_height;
     }
+
     view_options_draw_scrollbar(
         canvas,
         scrollbar_thumb(

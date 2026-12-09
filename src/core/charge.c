@@ -7,5 +7,6 @@ uint8_t charge_cells(uint8_t charge, uint8_t cells) {
     if(charge >= charge_full) {
         return cells;
     }
+
     return (charge * cells + charge_full - 1) / charge_full;
 }

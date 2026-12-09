@@ -2,6 +2,7 @@
 
 static size_t plate_fit_need(const PlateFitLabel* label, size_t least) {
     size_t need = label->before + label->width + label->after;
+
     return need > least ? need : least;
 }
 
@@ -15,6 +16,7 @@ static size_t plate_fit_total(const PlateFitPlate* plate, size_t wanted) {
             return plate->widths[i].least > wanted ? plate->widths[i].least : wanted;
         }
     }
+
     return plate_fit_most(plate);
 }
 
@@ -25,6 +27,7 @@ void plate_fit(
     size_t tap = plate_fit_need(&labels[LayoutGestureTap], plate->least[LayoutGestureTap]);
     size_t hold = plate_fit_need(&labels[LayoutGestureHold], plate->least[LayoutGestureHold]);
     size_t most = plate_fit_most(plate);
+
     if(tap + hold <= most) {
         widths[LayoutGestureTap] = tap;
         widths[LayoutGestureHold] = plate_fit_total(plate, tap + hold) - tap;
@@ -44,8 +47,10 @@ void plate_fit(
  * its room, and a mark whose text was cut away may be wider than its margins allow. */
 size_t plate_fit_offset(size_t width, const PlateFitLabel* label) {
     size_t taken = label->before + label->width + label->after;
+
     if(width >= taken) {
         return label->before + (width - taken) / 2;
     }
+
     return width > label->width ? (width - label->width) / 2 : 0;
 }

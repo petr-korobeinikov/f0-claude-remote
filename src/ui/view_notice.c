@@ -50,6 +50,7 @@ static const char* view_notice_reason(LayoutRejectionReason reason) {
     case LayoutRejectionReasonText:
         return "text empty or not ASCII";
     }
+
     return "";
 }
 
@@ -60,9 +61,11 @@ static void view_notice_draw_centered(Canvas* canvas, int32_t y, const char* str
 
 static void view_notice_draw_file(Canvas* canvas, const LayoutNotice* notice) {
     FuriString* suffix = furi_string_alloc_set_str(":");
+
     if(notice->rejection.line != 0) {
         furi_string_printf(suffix, ", line %zu:", notice->rejection.line);
     }
+
     FuriString* line = furi_string_alloc();
     view_fit_str(
         canvas,

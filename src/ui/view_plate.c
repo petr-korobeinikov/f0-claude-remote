@@ -51,6 +51,7 @@ void view_plate_draw_solid(Canvas* canvas, const ViewPoint* point, size_t width)
 /* Clears first: the recess runs under the plates that lie on it. */
 void view_plate_draw_outline(Canvas* canvas, const ViewPoint* point, size_t width) {
     ViewRectangle outline = view_plate(point, width);
+
     canvas_set_color(canvas, ColorWhite);
     view_rectangle_draw_box(canvas, &outline);
     canvas_set_color(canvas, ColorBlack);

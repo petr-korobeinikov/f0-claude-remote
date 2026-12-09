@@ -16,6 +16,7 @@ bool feedback_vibrates(Action action, bool vibration) {
     case ActionPreviousLayout:
         break;
     }
+
     return false;
 }
 
@@ -34,6 +35,7 @@ static bool feedback_flashes(Action action) {
     case ActionPreviousLayout:
         break;
     }
+
     return false;
 }
 
@@ -41,7 +43,9 @@ static bool feedback_step_alone(const KeySequence* sequence) {
     if(sequence->count != 1) {
         return false;
     }
+
     TransportKey key = sequence->keys[0];
+
     return key == TransportKeyArrowUp || key == TransportKeyArrowDown ||
            key == TransportKeyArrowLeft || key == TransportKeyArrowRight ||
            key == TransportKeyPageUp || key == TransportKeyPageDown;
@@ -53,6 +57,7 @@ uint32_t feedback_flash_ms(Action action, const KeySequence* sequence) {
     if(!feedback_flashes(action)) {
         return 0;
     }
+
     return feedback_step_alone(sequence) ? 100 : 400;
 }
 
@@ -74,5 +79,6 @@ uint32_t feedback_no_next_layout_ms(Action action, const Layout* next) {
     case ActionStartOver:
         break;
     }
+
     return 0;
 }

@@ -36,5 +36,6 @@ int main(void) {
     test_run(test_a_sent_action_that_clears_earns_a_clear);
     test_run(test_a_sent_action_that_does_not_clear_earns_nothing);
     test_run(test_the_rest_earn_nothing);
+
     return 0;
 }

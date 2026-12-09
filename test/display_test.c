@@ -33,5 +33,6 @@ int main(void) {
     test_run(test_lit_while_the_link_is_held_or_offered);
     test_run(test_left_to_the_device_with_backlight_auto);
     test_run(test_dark_once_the_offer_stops);
+
     return 0;
 }

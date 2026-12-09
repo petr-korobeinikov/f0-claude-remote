@@ -25,14 +25,17 @@ LayoutFolder* layout_folder_fake_alloc(const LayoutFolderFakeFile* files, size_t
     layout_folder->name = NULL;
     layout_folder->read_names = NULL;
     layout_folder->read_count = 0;
+
     return layout_folder;
 }
 
 void layout_folder_fake_free(LayoutFolder* layout_folder) {
     assert(!layout_folder->listing);
+
     for(size_t i = 0; i < layout_folder->read_count; i++) {
         free(layout_folder->read_names[i]);
     }
+
     free(layout_folder->read_names);
     free(layout_folder);
 }
@@ -43,6 +46,7 @@ size_t layout_folder_fake_read_count(const LayoutFolder* layout_folder) {
 
 const char* layout_folder_fake_read_name(const LayoutFolder* layout_folder, size_t index) {
     assert(index < layout_folder->read_count);
+
     return layout_folder->read_names[index];
 }
 
@@ -67,18 +71,22 @@ void layout_folder_close(LayoutFolder* layout_folder) {
 const char* layout_folder_next(LayoutFolder* layout_folder) {
     assert(layout_folder->listing);
     layout_folder_fake_drop_name(layout_folder);
+
     if(layout_folder->next == layout_folder->count) {
         return NULL;
     }
+
     layout_folder->name = strdup(layout_folder->files[layout_folder->next].name);
     assert(layout_folder->name);
     layout_folder->next++;
+
     return layout_folder->name;
 }
 
 const Layout*
     layout_folder_read(LayoutFolder* layout_folder, const char* name, LayoutRejection* rejection) {
     assert(!layout_folder->listing);
+
     char** read_names =
         realloc(layout_folder->read_names, (layout_folder->read_count + 1) * sizeof(char*));
     assert(read_names);
@@ -86,13 +94,18 @@ const Layout*
     read_names[layout_folder->read_count] = strdup(name);
     assert(read_names[layout_folder->read_count]);
     layout_folder->read_count++;
+
     for(size_t i = 0; i < layout_folder->count; i++) {
         const LayoutFolderFakeFile* file = &layout_folder->files[i];
+
         if(strcmp(file->name, name) == 0) {
             *rejection = file->rejection;
+
             return file->layout;
         }
     }
+
     assert(false);
+
     return NULL;
 }

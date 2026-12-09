@@ -19,9 +19,11 @@ struct LayoutSource {
  * see its low bits. */
 static size_t layout_source_file_size(Storage* storage, const char* path) {
     FileInfo info;
+
     if(storage_common_stat(storage, path, &info) != FSE_OK) {
         return 0;
     }
+
     return info.size > SIZE_MAX ? SIZE_MAX : (size_t)info.size;
 }
 
@@ -34,6 +36,7 @@ LayoutSource* layout_source_file_alloc(Storage* storage, const char* path) {
     source->size = source->opened ? layout_source_file_size(storage, path) : 0;
     source->value = furi_string_alloc();
     source->stopped = false;
+
     return source;
 }
 
@@ -56,26 +59,34 @@ size_t layout_source_line(const LayoutSource* source) {
     if(!source->stopped) {
         return 0;
     }
+
     Stream* stream = flipper_format_get_raw_stream(source->format);
     size_t position = stream_tell(stream);
     size_t line = 1;
     uint8_t buffer[64];
+
     if(!stream_rewind(stream)) {
         return 0;
     }
+
     for(size_t left = source->stop; left > 0;) {
         size_t count = stream_read(stream, buffer, left < sizeof(buffer) ? left : sizeof(buffer));
+
         if(count == 0) {
             break;
         }
+
         for(size_t i = 0; i < count; i++) {
             if(buffer[i] == '\n') {
                 line++;
             }
         }
+
         left -= count;
     }
+
     stream_seek(stream, (int32_t)position, StreamOffsetFromStart);
+
     return line;
 }
 
@@ -85,30 +96,39 @@ size_t layout_source_line(const LayoutSource* source) {
  * at another key's colon, a string read at its line's LF or the file's end (:76-82, :211-218). */
 LayoutSourceRead layout_source_read(LayoutSource* source, const char* key, const char** value) {
     source->stopped = false;
+
     if(!source->opened) {
         return LayoutSourceReadEnd;
     }
+
     Stream* stream = flipper_format_get_raw_stream(source->format);
     size_t position = stream_tell(stream);
     bool next = flipper_format_read_hex(source->format, key, NULL, 0);
     bool end = stream_eof(stream);
     size_t stop = stream_tell(stream);
+
     if(!stream_seek(stream, (int32_t)position, StreamOffsetFromStart)) {
         return LayoutSourceReadEnd;
     }
+
     if(!next) {
         if(end) {
             return LayoutSourceReadEnd;
         }
+
         source->stopped = true;
         source->stop = stop;
+
         return LayoutSourceReadOther;
     }
+
     if(!flipper_format_read_string(source->format, key, source->value)) {
         furi_string_reset(source->value);
     }
+
     source->stopped = true;
     source->stop = stream_tell(stream);
     *value = furi_string_get_cstr(source->value);
+
     return LayoutSourceReadValue;
 }

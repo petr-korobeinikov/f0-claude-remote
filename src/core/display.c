@@ -14,5 +14,6 @@ DisplayLight display_light(Mode mode, bool backlight) {
     case ModeStopped:
         break;
     }
+
     return DisplayLightOff;
 }

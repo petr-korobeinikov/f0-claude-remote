@@ -21,6 +21,7 @@ static void battery_put_charging(Battery* battery, bool charging) {
 static void battery_event_callback(const void* message, void* context) {
     const PowerEvent* event = message;
     Battery* battery = context;
+
     switch(event->type) {
     case PowerEventTypeBatteryLevelChanged:
         furi_message_queue_put(battery->charge_queue, &event->data.battery_level, 0);
@@ -43,11 +44,13 @@ Battery* battery_alloc(FuriMessageQueue* charge_queue, FuriMessageQueue* chargin
     battery->power = furi_record_open(RECORD_POWER);
     battery->subscription =
         furi_pubsub_subscribe(power_get_pubsub(battery->power), battery_event_callback, battery);
+
     PowerInfo info;
     power_get_info(battery->power, &info);
     furi_message_queue_put(charge_queue, &info.charge, 0);
     battery_put_charging(
         battery, charging_now(info.is_charging, info.charge, furi_hal_power_is_charging_done()));
+
     return battery;
 }
 

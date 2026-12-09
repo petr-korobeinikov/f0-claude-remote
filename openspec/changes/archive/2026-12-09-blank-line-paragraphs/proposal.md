@@ -12,6 +12,8 @@ At `8f878fb`, 128 `return`s follow a statement with no blank line and 5 follow o
 so each change writes them as its author reads the code.
 It is item 2 of the owner's cleanup of the C code before new work,
 and the owner agreed the rule's wording on 2026-12-09.
+Reviewing the tree brought to it, the owner found one step split in two
+where a declaration meets the call that reads it (`src/ui/view_options.c:121-131`, `:148-158`).
 
 Decisions:
 
@@ -20,9 +22,10 @@ Decisions:
   and every `.c` and `.h` under `src/` and `test/` brought to it in the same commit,
   not the rule alone:
   a rule the code breaks on landing is a false statement.
-- **The owner's wording lands as agreed, with no exception, the owner's call:**
-  a line that computes what the next `if` tests is still split from it, not glued to it,
-  and a declaration that calls a function is still a declaration.
+- **The owner's wording lands with one exception, the owner's call after that review:**
+  a declaration group and the simple statement right after it that reads a name it declares are one paragraph;
+  a compound statement and a `return` stay apart from it all the same,
+  not glued too: an `if` is a step of its own, the owner kept.
 - **`.clang-format` stays Flipper's, unchanged,**
   not tuned to enforce the rule:
   it already refuses two blank lines in a row, one after an opening brace and one before a lone closing brace,

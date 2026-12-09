@@ -100,6 +100,7 @@ static void
 
 static void view_draw_main_title_row(Canvas* canvas, const ViewState* state) {
     const Icon* mark = view_links[state->link].mark;
+
     if(state->no_next_layout) {
         view_draw_title_row(canvas, mark, view_no_next_layout_width, "No next layout");
     } else if(state->sent != NULL) {
@@ -117,7 +118,9 @@ static void view_draw_voice(Canvas* canvas, Link link, const char* name, KeymapK
     canvas_set_font(canvas, FontPrimary);
     view_point_draw_str(canvas, &view_voice_title, "Listening");
     canvas_set_font(canvas, FontSecondary);
+
     const Icon* arrow = view_voice_arrows[key];
+
     if(arrow == NULL) {
         view_line_draw_str(canvas, view_voice_title.x, view_voice_hint_top, "Release OK to stop");
     } else {
@@ -129,6 +132,7 @@ static void view_draw_voice(Canvas* canvas, Link link, const char* name, KeymapK
             view_voice_hint_top,
             "to stop");
     }
+
     canvas_set_color(canvas, ColorBlack);
 }
 
@@ -141,6 +145,7 @@ static void view_draw_no_link(Canvas* canvas, Link link, int32_t hint_x, const c
 
 static void view_draw_voice_cut(Canvas* canvas, Link link, KeymapKey key) {
     const Icon* arrow = view_voice_arrows[key];
+
     if(arrow == NULL) {
         view_draw_no_link(canvas, link, view_voice_cut_ok_hint_x, "Voice stopped: release OK");
     } else {

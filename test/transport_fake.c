@@ -23,6 +23,7 @@ Transport* transport_fake_alloc(void) {
     assert(transport);
     transport->count = 0;
     transport->offered = true;
+
     return transport;
 }
 
@@ -36,6 +37,7 @@ size_t transport_fake_count(const Transport* transport) {
 
 TransportFakeEvent transport_fake_event(const Transport* transport, size_t index) {
     assert(index < transport->count);
+
     return transport->events[index];
 }
 

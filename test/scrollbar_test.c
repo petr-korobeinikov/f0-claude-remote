@@ -30,5 +30,6 @@ int main(void) {
     test_run(test_three_rows_shown_of_four_place_a_thumb);
     test_run(test_a_list_that_fits_places_none);
     test_run(test_many_rows_place_a_thumb_of_a_pixel);
+
     return 0;
 }

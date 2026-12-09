@@ -4,7 +4,7 @@
 
 See `proposal.md`, Why.
 No code moves between layers:
-the core, the UI, the platform and the tests gain empty lines alike,
+the core, the UI, the platform and the tests gain and lose empty lines alike,
 and `openspec/config.yaml` a paragraph.
 
 | Fact | Where |
@@ -37,7 +37,7 @@ no option of 18.1.8 asks for the rest.
   not the section's end:
   it is a rule of the look, beside the paragraph naming the look's tools.
 
-The text, the owner's wording at the section's width:
+The text, the owner's wording at the section's width, its first bullet with the exception:
 
 ```yaml
   Blank lines split a body into paragraphs, each one step of its work.
@@ -46,7 +46,8 @@ The text, the owner's wording at the section's width:
   row.
 
   - Declarations are grouped by what they describe; a blank line follows
-    each group, the last one included, before the first statement.
+    each group, unless the statement right after it uses a name the group
+    declares: then the two are one paragraph.
   - A compound statement - `if` with its `else`, `for`, `while`, `do`,
     `switch` - is a paragraph of its own: a blank line before and after it
     wherever a statement of its own level stands there.
@@ -64,10 +65,13 @@ Where the text is silent, the reformat reads it so:
   no blank line before or after a label, and the first statement under it is first in its block,
   not a blank line between a label and the `return` it labels:
   a label is the switch's seam as a brace is a block's, and none stands by one at `8f878fb`.
-- **A declaration group is a paragraph wherever it stands,**
+- **A declaration group opens a paragraph wherever it stands,**
   a blank line before it unless it opens its block,
   not one glued to the statements before it:
   the owner's call makes every declaration one.
+- **The exception yields to the bullets after it:**
+  a compound statement or a `return` that uses the group's name still takes its blank line,
+  and `UNUSED(x)` is a statement, parted from a group after it.
 - **A comment stays on the statement it explains,** the blank line above it,
   not between the two: it says why that statement is written so.
 - **The readings stay here, not in `config.yaml`:**
@@ -77,6 +81,7 @@ The check, which prints each line breaking the rule's shape:
 
 ```sh
 git ls-files 'src/*.[ch]' 'test/*.[ch]' | xargs awk '
+    FNR == 1 { p = "" }
     /^ +(return[ ;]|(if|for|while|switch)\(|do \{)/ && p !~ /^$|[{:\\]$|\*\/$/ ||
     p ~ /^ +}$/ && !/^$|^ *}|^ *case / ||
     p ~ /^$/ && /^ *(}|case )/ || p ~ /^ *case .*:$/ && /^$/ { print FILENAME ":" FNR }
@@ -96,5 +101,4 @@ The proof that only empty lines changed, the change's test seam:
 
 ## Risks / Trade-offs
 
-- A site missed among hundreds → the check finds the shapes; declarations and steps are read in the diff, a layer a task.
-- A queued plan's code lands glued → the tasks take whatever `git ls-files` lists at apply time.
+- A site missed among hundreds → the check finds the shapes; declarations and steps are read in the diff.

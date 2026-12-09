@@ -88,8 +88,11 @@ void screen_free(Screen* screen) {
 
 ViewState screen_state(Screen* screen) {
     furi_check(furi_mutex_acquire(screen->mutex, FuriWaitForever) == FuriStatusOk);
+
     ViewState state = screen->state;
+
     furi_check(furi_mutex_release(screen->mutex) == FuriStatusOk);
+
     return state;
 }
 

@@ -27,10 +27,13 @@ LayoutSource* layout_source_fake_alloc(const LayoutSourceFakeField* fields, size
     source->next = 0;
     source->size = 0;
     source->line = 0;
+
     for(size_t i = 0; i < count; i++) {
         source->size += layout_source_fake_line_size(&fields[i]);
     }
+
     source->value = NULL;
+
     return source;
 }
 
@@ -56,18 +59,25 @@ size_t layout_source_line(const LayoutSource* source) {
 LayoutSourceRead layout_source_read(LayoutSource* source, const char* key, const char** value) {
     free(source->value);
     source->value = NULL;
+
     if(source->next == source->count) {
         source->line = 0;
+
         return LayoutSourceReadEnd;
     }
+
     const LayoutSourceFakeField* field = &source->fields[source->next];
+
     source->line = source->next + 1;
+
     if(strcmp(field->key, key) != 0) {
         return LayoutSourceReadOther;
     }
+
     source->value = strdup(field->value);
     assert(source->value);
     source->next++;
     *value = source->value;
+
     return LayoutSourceReadValue;
 }

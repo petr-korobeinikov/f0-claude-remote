@@ -49,6 +49,7 @@ OptionsFile* options_file_alloc(void) {
     OptionsFile* options_file = malloc(sizeof(OptionsFile));
     options_file->storage = furi_record_open(RECORD_STORAGE);
     options_file->layout = furi_string_alloc();
+
     return options_file;
 }
 
@@ -68,16 +69,19 @@ static bool options_file_open_existing(FlipperFormat* format) {
                   furi_string_equal_str(type, options_file_type) &&
                   version == options_file_version;
     furi_string_free(type);
+
     return opened;
 }
 
 /* The file is closed whatever the open answered (storage.h:80). */
 size_t options_file_read_option(OptionsFile* options_file, Option option, size_t fallback) {
     const OptionsFileWords* words = &options_file_words[option];
+
     options_file->options[option] = fallback;
 
     FlipperFormat* format = flipper_format_file_alloc(options_file->storage);
     FuriString* saved = furi_string_alloc();
+
     if(options_file_open_existing(format) &&
        flipper_format_read_string(format, options_file_keys[option], saved)) {
         for(size_t value = 0; value < words->word_count; value++) {
@@ -86,37 +90,45 @@ size_t options_file_read_option(OptionsFile* options_file, Option option, size_t
             }
         }
     }
+
     furi_string_free(saved);
     flipper_format_file_close(format);
     flipper_format_free(format);
+
     return options_file->options[option];
 }
 
 const char* options_file_read_layout(OptionsFile* options_file) {
     FlipperFormat* format = flipper_format_file_alloc(options_file->storage);
+
     if(!options_file_open_existing(format) ||
        !flipper_format_read_string(format, options_file_layout_key, options_file->layout)) {
         furi_string_reset(options_file->layout);
     }
+
     flipper_format_file_close(format);
     flipper_format_free(format);
+
     return furi_string_get_cstr(options_file->layout);
 }
 
 static void options_file_write(const OptionsFile* options_file) {
     FlipperFormat* format = flipper_format_file_alloc(options_file->storage);
+
     if(flipper_format_file_open_always(format, options_file_path) &&
        flipper_format_write_header_cstr(format, options_file_type, options_file_version)) {
         /* An empty value would read back as none (flipper_format_stream.c:231). */
         if(!furi_string_empty(options_file->layout)) {
             flipper_format_write_string(format, options_file_layout_key, options_file->layout);
         }
+
         for(Option option = OptionVibration; option < OptionMAX; option++) {
             size_t value = options_file->options[option];
             flipper_format_write_string_cstr(
                 format, options_file_keys[option], options_file_words[option].words[value]);
         }
     }
+
     flipper_format_file_close(format);
     flipper_format_free(format);
 }
@@ -127,6 +139,7 @@ void options_file_set_option(OptionsFile* options_file, Option option, size_t va
     if(value == options_file->options[option]) {
         return;
     }
+
     options_file->options[option] = value;
     options_file_write(options_file);
 }

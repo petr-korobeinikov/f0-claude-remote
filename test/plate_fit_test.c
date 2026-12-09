@@ -125,5 +125,6 @@ int main(void) {
     test_run(test_the_narrower_label_past_every_width_stays_whole);
     test_run(test_labels_too_wide_together_halve_the_plate);
     test_run(test_a_label_overflowing_its_margins_centers_on_its_half);
+
     return 0;
 }

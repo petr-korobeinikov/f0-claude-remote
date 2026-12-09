@@ -65,6 +65,7 @@ static uint32_t keymap_mode_wait_ms(Mode mode) {
     case ModeStopped:
         break;
     }
+
     return 0;
 }
 
@@ -75,9 +76,11 @@ static KeymapWait keymap_wait_entering(const Keymap* keymap, Mode mode, Link lin
     if(waits && (!waited || link != keymap->link)) {
         return KeymapWaitStart;
     }
+
     if(waited && !waits) {
         return KeymapWaitStop;
     }
+
     return KeymapWaitKeep;
 }
 
@@ -103,9 +106,11 @@ static const LayoutCell*
     if(event == KeymapEventShort) {
         return &keymap->layout->cells[key][LayoutGestureTap];
     }
+
     if(event == KeymapEventLong) {
         return &keymap->layout->cells[key][LayoutGestureHold];
     }
+
     return &keymap_no_cell;
 }
 
@@ -119,6 +124,7 @@ typedef Action (*KeymapRowTap)(Keymap* keymap, KeymapKey key, Option option);
 static Action keymap_tap_option(Keymap* keymap, KeymapKey key, Option option) {
     size_t value_count = keymap->option_list->options[option].value_count;
     keymap->options[option] = keymap_steps[key](keymap->options[option], value_count);
+
     return ActionNone;
 }
 
@@ -130,6 +136,7 @@ static const Action keymap_layout_steps[KeymapKeyMAX] = {
 static Action keymap_tap_layout(Keymap* keymap, KeymapKey key, Option option) {
     (void)keymap;
     (void)option;
+
     return keymap_layout_steps[key];
 }
 
@@ -142,6 +149,7 @@ static void keymap_move_cursor(Keymap* keymap, size_t row) {
     size_t shown_row_count = keymap->option_list->shown_row_count;
 
     keymap->cursor = row;
+
     if(row < keymap->first_shown_row) {
         keymap->first_shown_row = row;
     } else if(row >= keymap->first_shown_row + shown_row_count) {
@@ -158,8 +166,10 @@ static Action keymap_tap_options(Keymap* keymap, KeymapKey key, Mode closed) {
         keymap_move_cursor(keymap, keymap_steps[key](keymap->cursor, option_list->row_count));
     } else if(key == KeymapKeyLeft || key == KeymapKeyRight) {
         const OptionListRow* row = &option_list->rows[keymap->cursor];
+
         return keymap_row_taps[row->kind](keymap, key, row->option);
     }
+
     return ActionNone;
 }
 
@@ -179,12 +189,15 @@ Keymap*
     keymap->link = LinkBluetooth;
     keymap->legend = true;
     keymap->wait = KeymapWaitStart;
+
     for(Option option = OptionVibration; option < OptionMAX; option++) {
         keymap->options[option] = option_list->options[option].opening_value;
     }
+
     keymap->cursor = 0;
     keymap->first_shown_row = 0;
     keymap->action_cell = &keymap_no_cell;
+
     return keymap;
 }
 
@@ -219,62 +232,78 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
         if(event == KeymapEventPress) {
             keymap->legend = false;
         }
+
         if(key == KeymapKeyBack) {
             if(event == KeymapEventShort) {
                 keymap_set_mode(keymap, ModeOptions);
             }
+
             break;
         }
+
         if(cell->action == ActionVoiceStart) {
             keymap->voice_key = key;
             keymap_set_mode(keymap, ModeVoice);
         }
+
         keymap->action_cell = cell;
+
         return cell->action;
     case ModeVoice:
         if(!voice_key_released) {
             return ActionNone;
         }
+
         keymap_set_mode(keymap, ModeMain);
+
         return ActionVoiceStop;
     case ModeOptions:
         if(event == KeymapEventShort) {
             return keymap_tap_options(keymap, key, ModeMain);
         }
+
         break;
     case ModeVoiceCut:
         if(voice_key_released) {
             keymap_set_mode(keymap, ModeNoLink);
         }
+
         break;
     case ModeNoLink:
         if(key == KeymapKeyRight && event == KeymapEventLong) {
             keymap_set_screen(keymap, ModeNoLink, keymap_other_links[keymap->link]);
         }
+
         break;
     case ModeOptionsNoLink:
         if(event == KeymapEventShort) {
             return keymap_tap_options(keymap, key, ModeNoLink);
         }
+
         break;
     case ModeNotice:
         if(keymap_ends_notice(key, event)) {
             keymap_set_mode(keymap, ModeMain);
         }
+
         break;
     case ModeNoticeNoLink:
         if(keymap_ends_notice(key, event)) {
             keymap_set_mode(keymap, ModeNoLink);
         }
+
         break;
     case ModeStopped:
         if(event != KeymapEventPress) {
             break;
         }
+
         if(key == KeymapKeyBack) {
             return ActionExit;
         }
+
         keymap_set_mode(keymap, ModeNoLink);
+
         return ActionStartOver;
     }
 
@@ -291,42 +320,51 @@ Action keymap_set_connected(Keymap* keymap, bool connected) {
         if(!connected) {
             keymap_set_mode(keymap, ModeNoLink);
         }
+
         break;
     case ModeVoice:
         if(!connected) {
             keymap_set_mode(keymap, ModeVoiceCut);
+
             return ActionVoiceStop;
         }
+
         break;
     case ModeOptions:
         if(!connected) {
             keymap_set_mode(keymap, ModeOptionsNoLink);
         }
+
         break;
     case ModeNoLink:
     case ModeVoiceCut:
         if(connected) {
             keymap_set_mode(keymap, ModeMain);
         }
+
         break;
     case ModeOptionsNoLink:
         if(connected) {
             keymap_set_mode(keymap, ModeOptions);
         }
+
         break;
     case ModeNotice:
         if(!connected) {
             keymap_set_mode(keymap, ModeNoticeNoLink);
         }
+
         break;
     case ModeNoticeNoLink:
         if(connected) {
             keymap_set_mode(keymap, ModeNotice);
         }
+
         break;
     case ModeStopped:
         break;
     }
+
     return ActionNone;
 }
 
@@ -336,7 +374,9 @@ Action keymap_time_out(Keymap* keymap) {
     if(keymap_wait_ms(keymap) == 0) {
         return ActionNone;
     }
+
     keymap_set_mode(keymap, ModeStopped);
+
     return ActionGiveUp;
 }
 

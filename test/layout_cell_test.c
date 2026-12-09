@@ -26,5 +26,6 @@ int main(void) {
     test_run(test_a_cell_of_nothing_is_unassigned);
     test_run(test_a_cell_with_an_action_is_assigned);
     test_run(test_a_cell_with_a_label_alone_is_assigned);
+
     return 0;
 }

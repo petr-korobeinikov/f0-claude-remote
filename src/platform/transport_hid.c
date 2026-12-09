@@ -73,6 +73,7 @@ Transport* transport_hid_alloc(FuriMessageQueue* link_queue, Link link) {
     Transport* transport = malloc(sizeof(Transport));
     transport->link_queue = link_queue;
     transport_hid_open(transport, link);
+
     return transport;
 }
 
@@ -86,6 +87,7 @@ void transport_hid_set_link(Transport* transport, Link link) {
     if(transport_hid_links[link] == transport->link) {
         return;
     }
+
     transport_hid_close(transport);
     furi_message_queue_reset(transport->link_queue);
     transport_hid_open(transport, link);

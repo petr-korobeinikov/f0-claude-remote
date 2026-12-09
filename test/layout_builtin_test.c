@@ -24,6 +24,7 @@ static void
 static void assert_label(KeymapKey key, LayoutGesture gesture, LayoutMark mark, const char* text) {
     const LayoutLabel* label = &layout_builtin.cells[key][gesture].label;
     assert(label->mark == mark);
+
     if(text == NULL) {
         assert(label->text == NULL);
     } else {
@@ -112,5 +113,6 @@ int main(void) {
     test_run(test_back_gets_nothing);
     test_run(test_left_hold_alone_clears);
     test_run(test_the_built_in_name);
+
     return 0;
 }

@@ -24,5 +24,6 @@ int main(void) {
     test_run(test_no_charge_fills_no_cell);
     test_run(test_part_of_a_cell_fills_it);
     test_run(test_full_charge_or_more_fills_every_cell);
+
     return 0;
 }

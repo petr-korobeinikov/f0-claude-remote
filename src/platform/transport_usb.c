@@ -37,6 +37,7 @@ static void* transport_usb_alloc(FuriMessageQueue* link_queue) {
 
 static void transport_usb_free(void* instance) {
     TransportUsb* usb = instance;
+
     furi_hal_hid_set_state_callback(NULL, NULL);
     furi_hal_usb_set_config(usb->previous, NULL);
     free(usb);

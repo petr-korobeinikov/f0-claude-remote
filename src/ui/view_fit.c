@@ -7,9 +7,11 @@
  * its `...` its subtraction wraps, so the cut is empty there. */
 void view_fit_str(Canvas* canvas, size_t width, const char* str, FuriString* fit) {
     furi_string_reset(fit);
+
     if(width < canvas_string_width(canvas, "...")) {
         return;
     }
+
     furi_string_set_strn(fit, str, width);
     elements_string_fit_width(canvas, fit, width);
 }

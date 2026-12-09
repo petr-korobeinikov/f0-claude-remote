@@ -44,5 +44,6 @@ int main(void) {
     test_run(test_each_option_holds_its_values_and_opening);
     test_run(test_the_builtin_layout_rows_are_vibration_then_backlight);
     test_run(test_a_file_rows_are_layout_unassigned_vibration_then_backlight);
+
     return 0;
 }

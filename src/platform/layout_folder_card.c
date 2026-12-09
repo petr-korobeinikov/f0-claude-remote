@@ -26,6 +26,7 @@ LayoutFolder* layout_folder_card_alloc(void) {
     layout_folder->listing = false;
     layout_folder->kept = layout_reader_alloc();
     layout_folder->spare = layout_reader_alloc();
+
     return layout_folder;
 }
 
@@ -52,13 +53,16 @@ const char* layout_folder_next(LayoutFolder* layout_folder) {
     if(!layout_folder->listing) {
         return NULL;
     }
+
     FileInfo info;
+
     do {
         if(!storage_dir_read(
                layout_folder->directory, &info, layout_folder->name, LAYOUT_FOLDER_NAME_SIZE)) {
             return NULL;
         }
     } while(file_info_is_dir(&info));
+
     return layout_folder->name;
 }
 
@@ -70,10 +74,13 @@ const Layout*
     const Layout* layout = layout_reader_read(layout_folder->spare, source, rejection);
     layout_source_file_free(source);
     furi_string_free(path);
+
     if(layout != NULL) {
         LayoutReader* kept = layout_folder->kept;
+
         layout_folder->kept = layout_folder->spare;
         layout_folder->spare = kept;
     }
+
     return layout;
 }
