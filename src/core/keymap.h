@@ -68,3 +68,5 @@ const OptionList* keymap_option_list(const Keymap* keymap);
 size_t keymap_option(const Keymap* keymap, Option option);
 
 size_t keymap_cursor(const Keymap* keymap);
+
+size_t keymap_first_shown_row(const Keymap* keymap);

@@ -25,6 +25,7 @@ typedef struct {
     OptionListEntry options[OptionMAX];
     const OptionListRow* rows;
     size_t row_count;
+    size_t shown_row_count;
 } OptionList;
 
 /* As KEY_SEQUENCE, a macro, so a constant initializer counts the rows it names. */

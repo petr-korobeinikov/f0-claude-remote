@@ -19,6 +19,7 @@ struct Keymap {
     KeymapWait wait;
     size_t options[OptionMAX];
     size_t cursor;
+    size_t first_shown_row;
     const LayoutCell* action_cell;
 };
 
@@ -137,13 +138,24 @@ static const KeymapRowTap keymap_row_taps[OptionListRowKindMAX] = {
     [OptionListRowKindLayout] = keymap_tap_layout,
 };
 
+static void keymap_move_cursor(Keymap* keymap, size_t row) {
+    size_t shown_row_count = keymap->option_list->shown_row_count;
+
+    keymap->cursor = row;
+    if(row < keymap->first_shown_row) {
+        keymap->first_shown_row = row;
+    } else if(row >= keymap->first_shown_row + shown_row_count) {
+        keymap->first_shown_row = row + 1 - shown_row_count;
+    }
+}
+
 static Action keymap_tap_options(Keymap* keymap, KeymapKey key, Mode closed) {
     const OptionList* option_list = keymap->option_list;
 
     if(key == KeymapKeyBack) {
         keymap_set_mode(keymap, closed);
     } else if(key == KeymapKeyUp || key == KeymapKeyDown) {
-        keymap->cursor = keymap_steps[key](keymap->cursor, option_list->row_count);
+        keymap_move_cursor(keymap, keymap_steps[key](keymap->cursor, option_list->row_count));
     } else if(key == KeymapKeyLeft || key == KeymapKeyRight) {
         const OptionListRow* row = &option_list->rows[keymap->cursor];
         return keymap_row_taps[row->kind](keymap, key, row->option);
@@ -171,6 +183,7 @@ Keymap*
         keymap->options[option] = option_list->options[option].opening_value;
     }
     keymap->cursor = 0;
+    keymap->first_shown_row = 0;
     keymap->action_cell = &keymap_no_cell;
     return keymap;
 }
@@ -383,4 +396,8 @@ size_t keymap_option(const Keymap* keymap, Option option) {
 
 size_t keymap_cursor(const Keymap* keymap) {
     return keymap->cursor;
+}
+
+size_t keymap_first_shown_row(const Keymap* keymap) {
+    return keymap->first_shown_row;
 }

@@ -70,6 +70,7 @@ static void app_follow_keymap(App* app, ViewState* state) {
         state->options[option] = keymap_option(app->keymap, option);
     }
     state->cursor = keymap_cursor(app->keymap);
+    state->first_shown_row = keymap_first_shown_row(app->keymap);
 }
 
 static void app_follow_options(App* app) {

@@ -2,6 +2,7 @@
 
 #include <f0_claude_remote_icons.h>
 
+#include "../core/scrollbar.h"
 #include "view_fit.h"
 #include "view_plate.h"
 
@@ -18,6 +19,14 @@ static const ViewOptionsRow view_options_rows[OptionMAX] = {
 static const int32_t view_options_first_top = 16;
 
 static const int32_t view_options_row_height = 15;
+
+/* Clear of the cursor's frame, which ends at x 125. */
+static const int32_t view_options_scrollbar_x = 127;
+
+/* From the first row's top to y 58, the last row's bottom. */
+static const size_t view_options_track_length = 43;
+
+static const int32_t view_options_track_dot_spacing = 2;
 
 /* The status row's width, so a name reads alike on both. */
 static const size_t view_options_name_width = 60;
@@ -78,13 +87,31 @@ static void view_options_draw_cursor(Canvas* canvas, int32_t top, int32_t left_x
     canvas_draw_icon(canvas, 120, top + 2, &I_right);
 }
 
+static void view_options_draw_scrollbar(Canvas* canvas, ScrollbarThumb thumb) {
+    if(thumb.length == 0) {
+        return;
+    }
+    int32_t track_end = view_options_first_top + (int32_t)view_options_track_length;
+    for(int32_t y = view_options_first_top; y < track_end; y += view_options_track_dot_spacing) {
+        canvas_draw_dot(canvas, view_options_scrollbar_x, y);
+    }
+    canvas_draw_box(
+        canvas,
+        view_options_scrollbar_x,
+        view_options_first_top + (int32_t)thumb.offset,
+        1,
+        thumb.length);
+}
+
 void view_options_draw(Canvas* canvas, const ViewState* state) {
     const OptionList* option_list = state->option_list;
+    size_t shown_end = state->first_shown_row + option_list->shown_row_count;
     int32_t top = view_options_first_top;
 
     canvas_set_font(canvas, FontSecondary);
     view_options_draw_plate(canvas);
-    for(size_t row = 0; row < option_list->row_count; row++) {
+    for(size_t row = state->first_shown_row; row < option_list->row_count && row < shown_end;
+        row++) {
         const ViewOptionsKind* kind = &view_options_kinds[option_list->rows[row].kind];
         kind->draw(canvas, top, state, option_list->rows[row].option);
         if(row == state->cursor) {
@@ -92,4 +119,11 @@ void view_options_draw(Canvas* canvas, const ViewState* state) {
         }
         top += view_options_row_height;
     }
+    view_options_draw_scrollbar(
+        canvas,
+        scrollbar_thumb(
+            state->first_shown_row,
+            option_list->row_count,
+            option_list->shown_row_count,
+            view_options_track_length));
 }

@@ -27,4 +27,5 @@ typedef struct {
     const OptionList* option_list;
     size_t options[OptionMAX];
     size_t cursor;
+    size_t first_shown_row;
 } ViewState;

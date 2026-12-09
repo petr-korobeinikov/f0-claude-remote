@@ -9,6 +9,7 @@ static const OptionList option_list_builtin_layout = {
             [OptionBacklight] = {.value_count = 2, .opening_value = true},
         },
     OPTION_LIST_ROWS({.option = OptionVibration}, {.option = OptionBacklight}),
+    .shown_row_count = 3,
 };
 
 static const OptionList option_list_builtin_file = {
@@ -21,6 +22,7 @@ static const OptionList option_list_builtin_file = {
         {.kind = OptionListRowKindLayout},
         {.option = OptionVibration},
         {.option = OptionBacklight}),
+    .shown_row_count = 3,
 };
 
 const OptionList* option_list_builtin_for(const char* layout_file) {

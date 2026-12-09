@@ -45,6 +45,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/display.h`, `src/core/display.c` | Says what light a mode gives the display, given Backlight |
 | `src/core/charge.h`, `src/core/charge.c` | Says how many of the battery's cells a charge fills |
 | `src/core/charging.h`, `src/core/charging.c` | Says whether the device charges, as the firmware's status bar counts it |
+| `src/core/scrollbar.h`, `src/core/scrollbar.c` | Places a scrollbar's thumb on its track |
 | `src/core/actions.h`, `src/core/actions.c` | Turns an action, with its keys, into calls on the transport |
 | `src/core/transport.h` | Names what the core needs of a link |
 | `src/ui/view_state.h` | Names what a frame shows |
@@ -82,7 +83,7 @@ and the platform supplies it, as `transport_hid.c` does.
 7. `transport_bluetooth.c` or `transport_usb.c`: puts the code into the link's report.
 
 Before step 5, `app.c` writes the layout, the notice, the mode, the button whose hold started voice,
-the link, the legend, the list of options, each option and the cursor `keymap.c` holds
+the link, the legend, the list of options, each option, the cursor and the first row shown `keymap.c` holds
 into the `ViewState` `screen.c` shows and sets it whole,
 hands `options_file.c` each option, which writes the options to the SD card unless it is the one held,
 then `transport_hid.c` that link, which switches to it unless it is the one in use.
