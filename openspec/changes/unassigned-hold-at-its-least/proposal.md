@@ -10,10 +10,16 @@ and `main-screen`'s `Halves on the board` dots Up's from x 6 to 52.
 The canvas at `1796752014-f08c` shrinks it: `noteLayoutLabels` reads "Пустая половина «держать» сжата до минимума",
 and `D_layout_fill_dots`, `_tread` and `_cross` draw Up's and Right's holds 11 and 9 px wide,
 their fills as `layout_boards.py:147` sizes them, beside the repository.
+The accepted `noteShare` at `1796811664-d426` keeps that least for a hold, 11 px on Up and Down and 9 on Left and Right,
+beside a tap that grows with its content.
 It comes now that `hold-fits-its-label` landed (`5930665`), the step before it.
 
 Decisions:
 
+- **This change covers `noteShare`'s unassigned hold alone,** not the rule whole:
+  with a tap at `D_Main`'s width, its plates stand as `noteShare` draws them;
+  a tap that grows, text in a tap, the overflow, Right's edges to x 117, the labels 1 px lower and one picture a mark
+  are planned once this lands.
 - **An unassigned hold is fitted as a label 0 px wide,** by the core's `plate_fit`, not by a width of its own:
   an unassigned cell has no mark and no text (`src/core/layout_cell.c:3-6`),
   so it is cut to 0 px, and `plate-fit`'s `Raised to the least` already gives 11 px from 0 for Up, as for any button's least.
