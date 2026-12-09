@@ -296,7 +296,7 @@ The built-in layout's suite SHALL pin every cell's label.
 
 ### Requirement: The main screen draws the cells it is handed
 The UI SHALL draw the ring's labels from the layout of the buttons it is handed, and `Sent:`'s from the cell that acted,
-naming no text of that layout's and each mark's picture once.
+naming no text of that layout's and each mark's picture once, voice's two each once.
 It SHALL flash the half that cell's label stands in, reading no action and drawing no box of the flash's own.
 The keymap's suite SHALL pin that the keymap answers the layout it holds,
 and the platform SHALL hand the screen that layout and the cell the keymap answers.
@@ -307,8 +307,8 @@ and the platform SHALL hand the screen that layout and the cell the keymap answe
 
 #### Scenario: Named by the layout alone
 - **WHEN** `git grep -n -E 'layout_builtin|"(effort high|effort max|clear|Esc)"' -- src/ui` runs,
-  then `git grep -c -E '&I_(up|down|left|right|enter|slash|microphone_9x13)' -- src/ui/view_main.c`
-- **THEN** the first prints nothing, and the second `src/ui/view_main.c:7`, a picture for each mark
+  then `git grep -c -E '&I_(up|down|left|right|enter|slash|microphone_small|microphone_9x13)' -- src/ui/view_main.c`
+- **THEN** the first prints nothing, and the second `src/ui/view_main.c:8`, a picture for each mark and voice's second
 
 #### Scenario: No action read
 - **WHEN** `git grep -c 'Action' -- src/ui` runs

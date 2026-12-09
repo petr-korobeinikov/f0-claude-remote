@@ -49,5 +49,5 @@ None.
 
 ## Impact
 
-Changed: `src/ui/view_main.c`. Added: `asset/image/microphone_small.png`.
+Changed: `src/ui/view_main.c`, `src/ui/view_plate.c` and `src/ui/view_plate.h`. Added: `asset/image/microphone_small.png`.
 The core, its suites, the platform, `README.md` and `docs/` stay as they are.
