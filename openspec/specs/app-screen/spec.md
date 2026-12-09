@@ -307,8 +307,8 @@ and the platform SHALL hand the screen that layout and the cell the keymap answe
 
 #### Scenario: Named by the layout alone
 - **WHEN** `git grep -n -E 'layout_builtin|"(effort high|effort max|clear|Esc)"' -- src/ui` runs,
-  then `git grep -c -E '&I_(up|down|left|right|enter|slash|microphone_small|microphone_9x13)' -- src/ui/view_main.c`
-- **THEN** the first prints nothing, and the second `src/ui/view_main.c:8`, a picture for each mark and voice's second
+  then `git grep -c -E '&I_(up|down|left|right|page_up|page_down|enter|slash|microphone_small|microphone_9x13)' -- src/ui/view_main.c`
+- **THEN** the first prints nothing, and the second `src/ui/view_main.c:10`, a picture for each mark and voice's second
 
 #### Scenario: No action read
 - **WHEN** `git grep -c 'Action' -- src/ui` runs

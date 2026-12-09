@@ -104,11 +104,12 @@ the last three as [terminal conflicts](https://code.claude.com/docs/en/keybindin
 
 ## Labels
 
-`mark` is a picture, one of seven:
+`mark` is a picture, one of nine:
 
 | `mark` | Picture |
 |---|---|
 | `Up`, `Down`, `Left`, `Right` | That arrow |
+| `PageUp`, `PageDown` | An arrow to a bar |
 | `Enter` | Enter's arrow |
 | `Command` | A slash |
 | `Voice` | A microphone |
@@ -136,7 +137,7 @@ A mistake costs either the whole file or one block:
 | No `action` | `action missing` | The block |
 | `voice` on a tap | `voice needs a hold` | The block |
 | A key named another way, or a reserved letter | `unknown or reserved key` | The block |
-| `mark` none of the seven | `unknown mark` | The block |
+| `mark` none of the nine | `unknown mark` | The block |
 | `text` empty, or not printable ASCII | `text empty or not ASCII` | The block |
 
 A file with a mistake shows a notice at launch:

@@ -662,11 +662,14 @@ static const LayoutReaderTestMark layout_reader_test_marks[] = {
     {"Down", LayoutMarkArrowDown},
     {"Left", LayoutMarkArrowLeft},
     {"Right", LayoutMarkArrowRight},
+    {"PageUp", LayoutMarkPageUp},
+    {"PageDown", LayoutMarkPageDown},
     {"Enter", LayoutMarkEnter},
     {"Command", LayoutMarkCommand},
     {"Voice", LayoutMarkVoice},
     {"command", LayoutMarkCommand},
     {"VOICE", LayoutMarkVoice},
+    {"pageup", LayoutMarkPageUp},
 };
 
 static void test_every_mark_by_its_name(void) {
@@ -689,10 +692,12 @@ static void test_every_mark_by_its_name(void) {
 
 static void test_a_bad_label(void) {
     const LayoutSourceFakeField slash[] = {{"action", "up"}, {"mark", "Slash"}};
+    const LayoutSourceFakeField page_up[] = {{"action", "up"}, {"mark", "PgUp"}};
     const LayoutSourceFakeField empty[] = {{"action", "up"}, {"text", ""}};
     const LayoutSourceFakeField cyrillic[] = {{"action", "up"}, {"text", "вверх"}};
     const LayoutSourceFakeField tab[] = {{"action", "up"}, {"text", "go\tup"}};
     assert_dropped(slash, LAYOUT_READER_TEST_COUNT(slash));
+    assert_dropped(page_up, LAYOUT_READER_TEST_COUNT(page_up));
     assert_dropped(empty, LAYOUT_READER_TEST_COUNT(empty));
     assert_dropped(cyrillic, LAYOUT_READER_TEST_COUNT(cyrillic));
     assert_dropped(tab, LAYOUT_READER_TEST_COUNT(tab));

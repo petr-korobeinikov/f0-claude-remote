@@ -18,6 +18,8 @@ typedef enum {
     LayoutMarkArrowDown,
     LayoutMarkArrowLeft,
     LayoutMarkArrowRight,
+    LayoutMarkPageUp,
+    LayoutMarkPageDown,
     LayoutMarkEnter,
     LayoutMarkCommand,
     LayoutMarkVoice,

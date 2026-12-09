@@ -66,7 +66,7 @@ static const char* const layout_reader_keys[TransportKeyMAX] = {
 };
 
 /* LayoutMark has no …MAX, as a switch is over it, so the marks are pairs. */
-#define LAYOUT_READER_MARKS 7
+#define LAYOUT_READER_MARKS 9
 
 typedef struct {
     LayoutMark mark;
@@ -78,6 +78,8 @@ static const LayoutReaderMark layout_reader_marks[LAYOUT_READER_MARKS] = {
     {LayoutMarkArrowDown, "Down"},
     {LayoutMarkArrowLeft, "Left"},
     {LayoutMarkArrowRight, "Right"},
+    {LayoutMarkPageUp, "PageUp"},
+    {LayoutMarkPageDown, "PageDown"},
     {LayoutMarkEnter, "Enter"},
     {LayoutMarkCommand, "Command"},
     {LayoutMarkVoice, "Voice"},

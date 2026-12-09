@@ -149,3 +149,15 @@ and on OK in the middle of its half, where `D_Main` centers the Enter arrow and 
 - **THEN** the small microphone stands in x 59..63 of rows 16..22 on Up's tap and, white, in x 47..51 of the same rows on Up's hold;
   the down arrow, white, in x 95..101 of rows 36..39 on Right's hold;
   the up arrow in x 65..71 of rows 40..43 on OK's tap, and Enter's arrow, white, in x 49..57 of rows 33..39 on OK's hold
+
+### Requirement: The page marks have pictures of their own
+Under any layout of the buttons, `PageUp` and `PageDown` SHALL show `Icons`' `I_pgup` and `I_pgdn`,
+standing where `Where a label stands` puts any mark.
+
+#### Scenario: Page marks
+- **WHEN** the folder's only file is the built-in layout written as its ten blocks, named `Marks`,
+  every block with no `text` but Up's hold,
+  the taps of Up, Down, Left, Right and OK reading `mark: Voice`, `PageDown`, `Enter`, `Up` and `Voice`,
+  and the holds of Down, Left, Right and OK `mark: Enter`, `PageUp`, `Voice` and `Enter`;
+  Back is tapped twice after the launch
+- **THEN** the frame equals `D_share_marks`, the battery's box aside

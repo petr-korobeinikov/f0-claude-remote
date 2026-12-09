@@ -158,6 +158,10 @@ static const Icon* view_main_mark_icon(LayoutMark mark) {
         return &I_left;
     case LayoutMarkArrowRight:
         return &I_right;
+    case LayoutMarkPageUp:
+        return &I_page_up;
+    case LayoutMarkPageDown:
+        return &I_page_down;
     case LayoutMarkEnter:
         return &I_enter;
     case LayoutMarkCommand:

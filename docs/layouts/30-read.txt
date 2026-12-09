@@ -5,13 +5,13 @@ Name: Read
 button: Up
 gesture: tap
 action: pageup
-mark: Up
+mark: PageUp
 text: page up
 
 button: Down
 gesture: tap
 action: pagedown
-mark: Down
+mark: PageDown
 text: page down
 
 button: Left

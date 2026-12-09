@@ -177,7 +177,7 @@ and how `keybindings.json` runs a command, linking `https://code.claude.com/docs
   `layout-file`'s three opening fields and `layout-blocks`' five, in order;
   `voice` on a hold, `next layout`, the 14 keys' names and `ctrl+` with a letter;
   each of `layout-keys`' eight reserved letters with who takes it;
-  the seven marks; each of the 13 reasons' words with its cost, the file or the block;
+  the nine marks; each of the 13 reasons' words with its cost, the file or the block;
   that a broken file shows a notice at launch and the remote opens a layout that loads;
   that a launch opens the file `next layout` or the options moved to last, if it loads;
   that the options lead with `Layout` while a file gives the layout, Left opening the one before and Right the next;
