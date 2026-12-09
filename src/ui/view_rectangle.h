@@ -28,4 +28,6 @@ int32_t view_rectangle_last_row(const ViewRectangle* rectangle);
 
 void view_rectangle_draw_box(Canvas* canvas, const ViewRectangle* rectangle);
 
-void view_rectangle_draw_rframe(Canvas* canvas, const ViewRectangle* rectangle, size_t radius);
+void view_rectangle_draw_rframe(Canvas* canvas, const ViewRectangle* rectangle);
+
+void view_rectangle_draw_rbox(Canvas* canvas, const ViewRectangle* rectangle);

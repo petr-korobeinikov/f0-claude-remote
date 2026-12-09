@@ -7,6 +7,11 @@
 #include "view_main.h"
 #include "view_notice.h"
 #include "view_options.h"
+#include "view_plate.h"
+#include "view_point.h"
+#include "view_rectangle.h"
+#include "view_screen.h"
+#include "view_segment.h"
 
 typedef struct {
     const Icon* mark;
@@ -32,13 +37,45 @@ static const ViewLink view_links[LinkMAX] = {
         },
 };
 
+static const ViewPoint view_title_mark = {.x = 2, .y = 1};
+static const int32_t view_title_gap = 3;
+static const int32_t view_title_baseline = 9;
+static const ViewSegment view_title_rule = {.start = {.x = 0, .y = 12}, .end = {.x = 127, .y = 12}};
 static const size_t view_title_width = 60;
 /* Short of the battery, which follows the press as the legend ends (keymap.c). */
 static const size_t view_no_next_layout_width = 85;
 
-static const int32_t view_voice_hint_top = 41;
-static const int32_t view_no_link_hint_top = 34;
 static const int32_t view_hint_gap = 3;
+
+static const ViewPoint view_voice_microphone = {.x = 13, .y = 27};
+static const ViewPoint view_voice_title = {.x = 39, .y = 37};
+static const int32_t view_voice_hint_top = 41;
+static const int32_t view_voice_arrow_x = 73;
+
+static const ViewPoint view_no_link_message = {.x = 64, .y = 28};
+static const int32_t view_no_link_hint_top = 34;
+static const int32_t view_no_link_hint_x = 28;
+
+static const int32_t view_voice_cut_ok_hint_x = 11;
+static const int32_t view_voice_cut_hint_x = 13;
+static const int32_t view_voice_cut_arrow_x = 107;
+
+static const ViewPoint view_switch_plate = {.x = 32, .y = 47};
+static const size_t view_switch_plate_width = 64;
+static const ViewPoint view_switch_arrow = {.x = 35, .y = 49};
+static const ViewPoint view_switch_text = {.x = 42, .y = 56};
+static const ViewPoint view_switch_mark = {.x = 86, .y = 48};
+
+static const ViewPoint view_hold_legend_plate = {.x = 97, .y = 0};
+static const size_t view_hold_legend_plate_width = 30;
+static const ViewPoint view_hold_legend_text = {.x = 100, .y = 9};
+
+static const ViewPoint view_stopped_title = {.x = 17, .y = 28};
+static const ViewPoint view_stopped_hint = {.x = 28, .y = 41};
+static const ViewPoint view_stopped_plate = {.x = 48, .y = 47};
+static const size_t view_stopped_plate_width = 33;
+static const ViewPoint view_stopped_mark = {.x = 51, .y = 49};
+static const ViewPoint view_stopped_text = {.x = 62, .y = 56};
 
 /* OK's row is left empty, as its hint keeps the word, and Back's, as its hold starts no voice. */
 static const Icon* const view_voice_arrows[KeymapKeyMAX] = {
@@ -48,13 +85,17 @@ static const Icon* const view_voice_arrows[KeymapKeyMAX] = {
     [KeymapKeyRight] = &I_right,
 };
 
-/* The title starts 3 px past its mark, whichever mark it is. */
 static void
     view_draw_title_row(Canvas* canvas, const Icon* mark, size_t width, const char* title) {
-    canvas_draw_icon(canvas, 2, 1, mark);
+    view_point_draw_icon(canvas, &view_title_mark, mark);
     canvas_set_font(canvas, FontPrimary);
-    view_fit_draw_str(canvas, icon_get_width(mark) + 5, 9, width, title);
-    canvas_draw_line(canvas, 0, 12, 127, 12);
+    view_fit_draw_str(
+        canvas,
+        view_title_mark.x + icon_get_width(mark) + view_title_gap,
+        view_title_baseline,
+        width,
+        title);
+    view_segment_draw(canvas, &view_title_rule);
 }
 
 static void view_draw_main_title_row(Canvas* canvas, const ViewState* state) {
@@ -69,29 +110,31 @@ static void view_draw_main_title_row(Canvas* canvas, const ViewState* state) {
 }
 
 static void view_draw_voice(Canvas* canvas, Link link, const char* name, KeymapKey key) {
-    canvas_draw_box(canvas, 0, 0, 128, 64);
+    view_rectangle_draw_box(canvas, view_screen());
     canvas_set_color(canvas, ColorWhite);
     view_draw_title_row(canvas, view_links[link].mark, view_title_width, name);
-    canvas_draw_icon(canvas, 13, 27, &I_microphone_large);
+    view_point_draw_icon(canvas, &view_voice_microphone, &I_microphone_large);
     canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str(canvas, 39, 37, "Listening");
+    view_point_draw_str(canvas, &view_voice_title, "Listening");
     canvas_set_font(canvas, FontSecondary);
     const Icon* arrow = view_voice_arrows[key];
     if(arrow == NULL) {
-        view_line_draw_str(canvas, 39, view_voice_hint_top, "Release OK to stop");
+        view_line_draw_str(canvas, view_voice_title.x, view_voice_hint_top, "Release OK to stop");
     } else {
-        view_line_draw_str(canvas, 39, view_voice_hint_top, "Release");
-        view_line_draw_mark(canvas, 73, view_voice_hint_top, arrow);
+        view_line_draw_str(canvas, view_voice_title.x, view_voice_hint_top, "Release");
+        view_line_draw_mark(canvas, view_voice_arrow_x, view_voice_hint_top, arrow);
         view_line_draw_str(
-            canvas, 73 + icon_get_width(arrow) + view_hint_gap, view_voice_hint_top, "to stop");
+            canvas,
+            view_voice_arrow_x + icon_get_width(arrow) + view_hint_gap,
+            view_voice_hint_top,
+            "to stop");
     }
     canvas_set_color(canvas, ColorBlack);
 }
 
 static void view_draw_no_link(Canvas* canvas, Link link, int32_t hint_x, const char* hint) {
     view_draw_title_row(canvas, view_links[link].no_link_mark, view_title_width, "No link");
-    canvas_draw_str_aligned(
-        canvas, 64, 28, AlignCenter, AlignBottom, view_links[link].no_link_message);
+    view_point_draw_str_centered(canvas, &view_no_link_message, view_links[link].no_link_message);
     canvas_set_font(canvas, FontSecondary);
     view_line_draw_str(canvas, hint_x, view_no_link_hint_top, hint);
 }
@@ -99,37 +142,35 @@ static void view_draw_no_link(Canvas* canvas, Link link, int32_t hint_x, const c
 static void view_draw_voice_cut(Canvas* canvas, Link link, KeymapKey key) {
     const Icon* arrow = view_voice_arrows[key];
     if(arrow == NULL) {
-        view_draw_no_link(canvas, link, 11, "Voice stopped: release OK");
+        view_draw_no_link(canvas, link, view_voice_cut_ok_hint_x, "Voice stopped: release OK");
     } else {
-        view_draw_no_link(canvas, link, 13, "Voice stopped: release");
-        view_line_draw_mark(canvas, 107, view_no_link_hint_top, arrow);
+        view_draw_no_link(canvas, link, view_voice_cut_hint_x, "Voice stopped: release");
+        view_line_draw_mark(canvas, view_voice_cut_arrow_x, view_no_link_hint_top, arrow);
     }
 }
 
 static void view_draw_switch_plate(Canvas* canvas, Link link) {
-    canvas_draw_rbox(canvas, 32, 47, 64, 11, 2);
+    view_plate_draw_solid(canvas, &view_switch_plate, view_switch_plate_width);
     canvas_set_color(canvas, ColorWhite);
-    canvas_draw_icon(canvas, 35, 49, &I_right);
-    canvas_draw_str(canvas, 42, 56, "Switch to");
-    canvas_draw_icon(canvas, 86, 48, view_links[link].switch_mark);
+    view_point_draw_icon(canvas, &view_switch_arrow, &I_right);
+    view_point_draw_str(canvas, &view_switch_text, "Switch to");
+    view_point_draw_icon(canvas, &view_switch_mark, view_links[link].switch_mark);
     canvas_set_color(canvas, ColorBlack);
 }
 
 static void view_draw_hold_legend(Canvas* canvas) {
-    canvas_draw_rbox(canvas, 97, 0, 30, 11, 2);
-    canvas_set_color(canvas, ColorWhite);
-    canvas_draw_str(canvas, 100, 9, "HOLD");
-    canvas_set_color(canvas, ColorBlack);
+    view_plate_draw_solid(canvas, &view_hold_legend_plate, view_hold_legend_plate_width);
+    view_plate_draw_white_str(canvas, &view_hold_legend_text, "HOLD");
 }
 
 static void view_draw_stopped(Canvas* canvas, Link link) {
     view_draw_title_row(canvas, view_links[link].no_link_mark, view_title_width, "No link");
-    canvas_draw_str(canvas, 17, 28, "Reconnect stopped");
+    view_point_draw_str(canvas, &view_stopped_title, "Reconnect stopped");
     canvas_set_font(canvas, FontSecondary);
-    canvas_draw_str(canvas, 28, 41, "Any button: retry");
-    canvas_draw_rframe(canvas, 48, 47, 33, 11, 2);
-    canvas_draw_icon(canvas, 51, 49, &I_back);
-    canvas_draw_str(canvas, 62, 56, "exit");
+    view_point_draw_str(canvas, &view_stopped_hint, "Any button: retry");
+    view_plate_draw_frame(canvas, &view_stopped_plate, view_stopped_plate_width);
+    view_point_draw_icon(canvas, &view_stopped_mark, &I_back);
+    view_point_draw_str(canvas, &view_stopped_text, "exit");
 }
 
 void view_draw(Canvas* canvas, const ViewState* state) {
@@ -146,7 +187,7 @@ void view_draw(Canvas* canvas, const ViewState* state) {
         view_options_draw(canvas, state);
         break;
     case ModeNoLink:
-        view_draw_no_link(canvas, state->link, 28, "Keys are not sent");
+        view_draw_no_link(canvas, state->link, view_no_link_hint_x, "Keys are not sent");
         view_draw_switch_plate(canvas, state->link);
         view_draw_hold_legend(canvas);
         break;

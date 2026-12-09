@@ -1,5 +1,7 @@
 #include "view_rectangle.h"
 
+static const size_t view_rectangle_radius = 2;
+
 ViewRectangle view_rectangle_moved(const ViewRectangle* rectangle, ViewPoint by) {
     return (ViewRectangle){
         .x = rectangle->x + by.x,
@@ -46,7 +48,22 @@ void view_rectangle_draw_box(Canvas* canvas, const ViewRectangle* rectangle) {
     canvas_draw_box(canvas, rectangle->x, rectangle->y, rectangle->width, rectangle->height);
 }
 
-void view_rectangle_draw_rframe(Canvas* canvas, const ViewRectangle* rectangle, size_t radius) {
+void view_rectangle_draw_rframe(Canvas* canvas, const ViewRectangle* rectangle) {
     canvas_draw_rframe(
-        canvas, rectangle->x, rectangle->y, rectangle->width, rectangle->height, radius);
+        canvas,
+        rectangle->x,
+        rectangle->y,
+        rectangle->width,
+        rectangle->height,
+        view_rectangle_radius);
+}
+
+void view_rectangle_draw_rbox(Canvas* canvas, const ViewRectangle* rectangle) {
+    canvas_draw_rbox(
+        canvas,
+        rectangle->x,
+        rectangle->y,
+        rectangle->width,
+        rectangle->height,
+        view_rectangle_radius);
 }

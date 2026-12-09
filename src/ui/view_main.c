@@ -13,8 +13,8 @@
 #include "view_segment.h"
 #include "view_unassigned.h"
 
-static const uint8_t view_main_battery_cells = 20;
 static const int32_t view_main_line_top = 2;
+static const int32_t view_main_mark_gap = 1;
 /* A label keeps 2 px clear before it, and 3 after a text or 2 after a mark alone. */
 static const size_t view_main_label_before = 2;
 static const size_t view_main_text_after = 3;
@@ -27,6 +27,24 @@ static const ViewRectangle view_main_ok_face = {.x = 47, .y = 29, .width = 28, .
 static const int32_t view_main_ok_diagonal = 101;
 /* The dots stay 2 px clear of the diagonal's line. */
 static const int32_t view_main_ok_dots_gap = 3;
+static const ViewPoint view_main_recess = {.x = 38, .y = 15};
+
+static const ViewPoint view_main_legend_plate = {.x = 74, .y = 0};
+static const size_t view_main_legend_plate_width = 53;
+static const size_t view_main_legend_hold_width = 30;
+static const ViewPoint view_main_legend_hold_text = {.x = 77, .y = 9};
+static const ViewPoint view_main_legend_tap_text = {.x = 106, .y = 9};
+
+static const ViewPoint view_main_battery = {.x = 99, .y = 2};
+static const ViewRectangle view_main_battery_bar = {.x = 101, .y = 4, .width = 20, .height = 4};
+static const ViewPoint view_main_battery_lightning = {.x = 107, .y = 1};
+
+static const ViewPoint view_main_back_plate = {.x = 78, .y = 46};
+static const size_t view_main_back_plate_width = 45;
+static const size_t view_main_back_hold_width = 33;
+static const ViewPoint view_main_back_hold_mark = {.x = 81, .y = 48};
+static const ViewPoint view_main_back_hold_text = {.x = 92, .y = 55};
+static const ViewPoint view_main_back_tap_mark = {.x = 113, .y = 48};
 
 /* OK's middle lies on the diagonal, so each half has a middle of its own, where its cross or its
  * mark stands. */
@@ -137,10 +155,10 @@ static const ViewMainPlate view_main_right_plate = {
 };
 
 static void view_main_draw_legend(Canvas* canvas) {
-    view_plate_draw_outline(canvas, 74, 0, 53);
-    view_plate_draw_fill(canvas, 74, 0, 30);
-    view_plate_draw_white_str(canvas, 77, 9, "HOLD");
-    canvas_draw_str(canvas, 106, 9, "TAP");
+    view_plate_draw_outline(canvas, &view_main_legend_plate, view_main_legend_plate_width);
+    view_plate_draw_fill(canvas, &view_main_legend_plate, view_main_legend_hold_width);
+    view_plate_draw_white_str(canvas, &view_main_legend_hold_text, "HOLD");
+    view_point_draw_str(canvas, &view_main_legend_tap_text, "TAP");
 }
 
 static const Icon* view_main_mark_icon(LayoutMark mark) {
@@ -204,7 +222,8 @@ static void view_main_label_measure(
     if(label->text != NULL) {
         FuriString* text = furi_string_alloc();
         furi_string_set_strn(text, label->text, most);
-        width += (mark != NULL ? 1 : 0) + canvas_string_width(canvas, furi_string_get_cstr(text));
+        width += (mark != NULL ? view_main_mark_gap : 0) +
+                 canvas_string_width(canvas, furi_string_get_cstr(text));
         furi_string_free(text);
     }
     *measured = view_main_fit_label(mark != NULL, label->text != NULL, width);
@@ -217,7 +236,7 @@ static void
     size_t taken = 0;
     if(cut->mark != NULL) {
         cut->width = icon_get_width(cut->mark);
-        taken = cut->width + 1;
+        taken = cut->width + view_main_mark_gap;
     }
     furi_string_reset(cut->text);
     if(label->text != NULL && taken < room) {
@@ -241,7 +260,7 @@ static void view_main_draw_line(
     canvas_set_color(canvas, color);
     if(cut->mark != NULL) {
         view_line_draw_mark(canvas, x, top, cut->mark);
-        x += icon_get_width(cut->mark) + 1;
+        x += icon_get_width(cut->mark) + view_main_mark_gap;
     }
     if(!furi_string_empty(cut->text)) {
         view_line_draw_str(canvas, x, top, furi_string_get_cstr(cut->text));
@@ -263,24 +282,25 @@ static void view_main_draw_label(
         return;
     }
     canvas_set_color(canvas, color);
-    view_plate_draw_lone_mark(canvas, x, plate_y, cut->mark);
+    view_plate_draw_lone_mark(canvas, &(ViewPoint){.x = x, .y = plate_y}, cut->mark);
     canvas_set_color(canvas, ColorBlack);
 }
 
 /* As the firmware's status bar draws it (power.c:17-48); u8g2 draws no box of zero width
  * (u8g2_box.c:40). */
 static void view_main_draw_battery(Canvas* canvas, uint8_t charge, bool charging) {
-    canvas_draw_icon(canvas, 99, 2, &I_battery);
-    uint8_t cells = charge_cells(charge, view_main_battery_cells);
-    if(cells > 0) {
-        canvas_draw_box(canvas, 101, 4, cells, 4);
+    view_point_draw_icon(canvas, &view_main_battery, &I_battery);
+    ViewRectangle bar = view_main_battery_bar;
+    bar.width = charge_cells(charge, (uint8_t)view_main_battery_bar.width);
+    if(bar.width > 0) {
+        view_rectangle_draw_box(canvas, &bar);
     }
     if(charging) {
         canvas_set_bitmap_mode(canvas, true);
         canvas_set_color(canvas, ColorWhite);
-        canvas_draw_icon(canvas, 107, 1, &I_charging_lightning_mask);
+        view_point_draw_icon(canvas, &view_main_battery_lightning, &I_charging_lightning_mask);
         canvas_set_color(canvas, ColorBlack);
-        canvas_draw_icon(canvas, 107, 1, &I_charging_lightning);
+        view_point_draw_icon(canvas, &view_main_battery_lightning, &I_charging_lightning);
         canvas_set_bitmap_mode(canvas, false);
     }
 }
@@ -324,15 +344,18 @@ static void view_main_draw_plate(
     const ViewMainHalf* tap = &halves[LayoutGestureTap];
     const ViewMainHalf* hold = &halves[LayoutGestureHold];
     const ViewMainHalf* left = plate->edge_left ? tap : hold;
-    view_plate_draw_outline(canvas, left->x - 1, plate->y, tap->width + hold->width + 3);
+    view_plate_draw_outline(
+        canvas, &(ViewPoint){.x = left->x - 1, .y = plate->y}, tap->width + hold->width + 3);
     if(hold_assigned) {
-        view_plate_draw_fill(canvas, hold->x - 1, plate->y, hold->width + 2);
+        view_plate_draw_fill(
+            canvas, &(ViewPoint){.x = hold->x - 1, .y = plate->y}, hold->width + 2);
     }
     for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
         const ViewMainHalf* half = &halves[gesture];
         const LayoutCell* cell = &cells[gesture];
         if(!layout_cell_assigned(cell)) {
-            view_plate_draw_unassigned(canvas, half->x, plate->y, half->width, look);
+            view_plate_draw_unassigned(
+                canvas, &(ViewPoint){.x = half->x, .y = plate->y}, half->width, look);
         }
         ViewMainLabel cut = {.text = furi_string_alloc()};
         view_main_label_cut(
@@ -344,7 +367,7 @@ static void view_main_draw_plate(
         furi_string_free(cut.text);
         if(cell == flash) {
             canvas_set_color(canvas, ColorXOR);
-            view_plate_draw_fill(canvas, half->x, plate->y, half->width);
+            view_plate_draw_fill(canvas, &(ViewPoint){.x = half->x, .y = plate->y}, half->width);
             canvas_set_color(canvas, ColorBlack);
         }
     }
@@ -356,7 +379,7 @@ static void view_main_draw_ring(
     const LayoutCell* flash,
     UnassignedLook look) {
     /* Comes first: an icon paints its whole box, the clear cells too. */
-    canvas_draw_icon(canvas, 38, 15, &I_recess);
+    view_point_draw_icon(canvas, &view_main_recess, &I_recess);
     view_main_draw_plate(canvas, &view_main_up_plate, layout, flash, look);
     view_main_draw_plate(canvas, &view_main_down_plate, layout, flash, look);
 }
@@ -411,7 +434,7 @@ static void view_main_draw_ok_button(
     const LayoutCell* flash,
     UnassignedLook look) {
     ViewRectangle frame = view_rectangle_around(&view_main_ok_face);
-    view_rectangle_draw_rframe(canvas, &frame, 2);
+    view_rectangle_draw_rframe(canvas, &frame);
     int32_t last_row = view_rectangle_last_row(&view_main_ok_face);
     ViewSegment diagonal = {
         .start = {.x = view_main_ok_diagonal - view_main_ok_face.y, .y = view_main_ok_face.y},
@@ -441,11 +464,11 @@ static void view_main_draw_side_actions(
     UnassignedLook look) {
     view_main_draw_plate(canvas, &view_main_left_plate, layout, flash, look);
     view_main_draw_plate(canvas, &view_main_right_plate, layout, flash, look);
-    view_plate_draw_outline(canvas, 78, 46, 45);
-    view_plate_draw_fill(canvas, 78, 46, 33);
-    view_plate_draw_white_icon(canvas, 81, 48, &I_back);
-    view_plate_draw_white_str(canvas, 92, 55, "exit");
-    canvas_draw_icon(canvas, 113, 48, &I_options);
+    view_plate_draw_outline(canvas, &view_main_back_plate, view_main_back_plate_width);
+    view_plate_draw_fill(canvas, &view_main_back_plate, view_main_back_hold_width);
+    view_plate_draw_white_icon(canvas, &view_main_back_hold_mark, &I_back);
+    view_plate_draw_white_str(canvas, &view_main_back_hold_text, "exit");
+    view_point_draw_icon(canvas, &view_main_back_tap_mark, &I_options);
 }
 
 void view_main_draw(Canvas* canvas, const ViewState* state) {

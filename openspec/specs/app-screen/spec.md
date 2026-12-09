@@ -315,7 +315,7 @@ and the platform SHALL hand the screen that layout and the cell the keymap answe
 - **THEN** it prints nothing
 
 #### Scenario: No box of the flash's own
-- **WHEN** `git grep -c 'canvas_draw_box' -- src/ui/view_main.c` runs
+- **WHEN** `git grep -c -E '(canvas|view_rectangle)_draw_box' -- src/ui/view_main.c` runs
 - **THEN** it prints `src/ui/view_main.c:1`, the battery's bar
 
 #### Scenario: The platform hands them over

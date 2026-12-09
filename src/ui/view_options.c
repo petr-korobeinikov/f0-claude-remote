@@ -9,8 +9,11 @@
 #include "view_rectangle.h"
 #include "view_unassigned.h"
 
-typedef void (
-    *ViewOptionsValueDraw)(Canvas* canvas, int32_t top, const char* const* words, size_t value);
+typedef void (*ViewOptionsValueDraw)(
+    Canvas* canvas,
+    const ViewPoint* origin,
+    const char* const* words,
+    size_t value);
 
 typedef struct {
     const char* name;
@@ -22,23 +25,43 @@ static const char* const view_options_vibration_words[] = {"Off", "On"};
 
 static const char* const view_options_backlight_words[] = {"Auto", "On"};
 
-/* The preview's frame, its y from its row's top. */
-static const ViewRectangle view_options_preview = {.x = 90, .y = 2, .width = 25, .height = 9};
-static const size_t view_options_preview_radius = 2;
+static const ViewPoint view_options_legend_plate = {.x = 63, .y = 0};
+static const size_t view_options_legend_plate_width = 64;
+static const size_t view_options_legend_hold_width = 36;
+static const ViewPoint view_options_legend_hold_mark = {.x = 66, .y = 2};
+static const ViewPoint view_options_legend_hold_text = {.x = 77, .y = 9};
+static const ViewPoint view_options_legend_tap_text = {.x = 101, .y = 9};
 
+/* A row's items, each from its row's origin. */
+static const ViewPoint view_options_row_name = {.x = 5, .y = 9};
 /* The text sits 1 px above the frame's middle, where the g of Backlight clears its bottom. */
-static void
-    view_options_draw_word(Canvas* canvas, int32_t top, const char* const* words, size_t value) {
-    canvas_draw_str_aligned(canvas, 102, top + 9, AlignCenter, AlignBottom, words[value]);
+static const ViewPoint view_options_word = {.x = 102, .y = 9};
+static const ViewRectangle view_options_preview = {.x = 90, .y = 2, .width = 25, .height = 9};
+static const ViewPoint view_options_layout_name = {.x = 81, .y = 9};
+static const ViewRectangle view_options_cursor = {.x = 1, .y = 0, .width = 125, .height = 13};
+static const ViewPoint view_options_right_arrow = {.x = 120, .y = 2};
+
+/* The status row's width, so a name reads alike on both. */
+static const size_t view_options_layout_name_width = 60;
+
+static void view_options_draw_word(
+    Canvas* canvas,
+    const ViewPoint* origin,
+    const char* const* words,
+    size_t value) {
+    ViewPoint word = view_point_moved(&view_options_word, *origin);
+    view_point_draw_str_centered(canvas, &word, words[value]);
 }
 
 /* The main screen's own drawing, at true size. */
-static void
-    view_options_draw_preview(Canvas* canvas, int32_t top, const char* const* words, size_t value) {
+static void view_options_draw_preview(
+    Canvas* canvas,
+    const ViewPoint* origin,
+    const char* const* words,
+    size_t value) {
     UNUSED(words);
-    ViewRectangle frame =
-        view_rectangle_moved(&view_options_preview, (ViewPoint){.x = 0, .y = top});
-    view_rectangle_draw_rframe(canvas, &frame, view_options_preview_radius);
+    ViewRectangle frame = view_rectangle_moved(&view_options_preview, *origin);
+    view_rectangle_draw_rframe(canvas, &frame);
     ViewRectangle inside = view_rectangle_inside(&frame);
     ViewUnassignedHalf half = view_unassigned_half(&inside);
     view_unassigned_draw(canvas, &half, (UnassignedLook)value);
@@ -64,56 +87,58 @@ static const ViewRectangle view_options_track = {.x = 127, .y = 16, .width = 1, 
 
 static const int32_t view_options_track_dot_spacing = 2;
 
-/* The status row's width, so a name reads alike on both. */
-static const size_t view_options_name_width = 60;
-
-static const int32_t view_options_name_center = 81;
-
 static void view_options_draw_plate(Canvas* canvas) {
-    view_plate_draw_outline(canvas, 63, 0, 64);
-    view_plate_draw_fill(canvas, 63, 0, 36);
-    view_plate_draw_white_icon(canvas, 66, 2, &I_back);
-    view_plate_draw_white_str(canvas, 77, 9, "EXIT");
-    canvas_draw_str(canvas, 101, 9, "BACK");
+    view_plate_draw_outline(canvas, &view_options_legend_plate, view_options_legend_plate_width);
+    view_plate_draw_fill(canvas, &view_options_legend_plate, view_options_legend_hold_width);
+    view_plate_draw_white_icon(canvas, &view_options_legend_hold_mark, &I_back);
+    view_plate_draw_white_str(canvas, &view_options_legend_hold_text, "EXIT");
+    view_point_draw_str(canvas, &view_options_legend_tap_text, "BACK");
 }
 
-static void
-    view_options_draw_option(Canvas* canvas, int32_t top, const ViewState* state, Option option) {
+static void view_options_draw_option(
+    Canvas* canvas,
+    const ViewPoint* origin,
+    const ViewState* state,
+    Option option) {
     const ViewOptionsRow* row = &view_options_rows[option];
-    canvas_draw_str(canvas, 5, top + 9, row->name);
-    row->draw_value(canvas, top, row->words, state->options[option]);
+    ViewPoint name = view_point_moved(&view_options_row_name, *origin);
+    view_point_draw_str(canvas, &name, row->name);
+    row->draw_value(canvas, origin, row->words, state->options[option]);
 }
 
-static void
-    view_options_draw_layout(Canvas* canvas, int32_t top, const ViewState* state, Option option) {
+static void view_options_draw_layout(
+    Canvas* canvas,
+    const ViewPoint* origin,
+    const ViewState* state,
+    Option option) {
     UNUSED(option);
     FuriString* fit = furi_string_alloc();
-    view_fit_str(canvas, view_options_name_width, state->layout->name, fit);
-    canvas_draw_str(canvas, 5, top + 9, "Layout");
-    canvas_draw_str_aligned(
-        canvas,
-        view_options_name_center,
-        top + 9,
-        AlignCenter,
-        AlignBottom,
-        furi_string_get_cstr(fit));
+    view_fit_str(canvas, view_options_layout_name_width, state->layout->name, fit);
+    ViewPoint name = view_point_moved(&view_options_row_name, *origin);
+    view_point_draw_str(canvas, &name, "Layout");
+    ViewPoint layout_name = view_point_moved(&view_options_layout_name, *origin);
+    view_point_draw_str_centered(canvas, &layout_name, furi_string_get_cstr(fit));
     furi_string_free(fit);
 }
 
 typedef struct {
-    void (*draw)(Canvas* canvas, int32_t top, const ViewState* state, Option option);
-    int32_t left_x;
+    void (*draw)(Canvas* canvas, const ViewPoint* origin, const ViewState* state, Option option);
+    ViewPoint left_arrow;
 } ViewOptionsKind;
 
 static const ViewOptionsKind view_options_kinds[OptionListRowKindMAX] = {
-    [OptionListRowKindOption] = {.draw = view_options_draw_option, .left_x = 80},
-    [OptionListRowKindLayout] = {.draw = view_options_draw_layout, .left_x = 38},
+    [OptionListRowKindOption] = {.draw = view_options_draw_option, .left_arrow = {.x = 80, .y = 2}},
+    [OptionListRowKindLayout] = {.draw = view_options_draw_layout, .left_arrow = {.x = 38, .y = 2}},
 };
 
-static void view_options_draw_cursor(Canvas* canvas, int32_t top, int32_t left_x) {
-    canvas_draw_rframe(canvas, 1, top, 125, 13, 2);
-    canvas_draw_icon(canvas, left_x, top + 2, &I_left);
-    canvas_draw_icon(canvas, 120, top + 2, &I_right);
+static void
+    view_options_draw_cursor(Canvas* canvas, const ViewPoint* origin, const ViewOptionsKind* kind) {
+    ViewRectangle cursor = view_rectangle_moved(&view_options_cursor, *origin);
+    view_rectangle_draw_rframe(canvas, &cursor);
+    ViewPoint left_arrow = view_point_moved(&kind->left_arrow, *origin);
+    view_point_draw_icon(canvas, &left_arrow, &I_left);
+    ViewPoint right_arrow = view_point_moved(&view_options_right_arrow, *origin);
+    view_point_draw_icon(canvas, &right_arrow, &I_right);
 }
 
 static void view_options_draw_scrollbar(Canvas* canvas, ScrollbarThumb thumb) {
@@ -136,18 +161,18 @@ static void view_options_draw_scrollbar(Canvas* canvas, ScrollbarThumb thumb) {
 void view_options_draw(Canvas* canvas, const ViewState* state) {
     const OptionList* option_list = state->option_list;
     size_t shown_end = state->first_shown_row + option_list->shown_row_count;
-    int32_t top = view_options_track.y;
+    ViewPoint origin = {.x = 0, .y = view_options_track.y};
 
     canvas_set_font(canvas, FontSecondary);
     view_options_draw_plate(canvas);
     for(size_t row = state->first_shown_row; row < option_list->row_count && row < shown_end;
         row++) {
         const ViewOptionsKind* kind = &view_options_kinds[option_list->rows[row].kind];
-        kind->draw(canvas, top, state, option_list->rows[row].option);
+        kind->draw(canvas, &origin, state, option_list->rows[row].option);
         if(row == state->cursor) {
-            view_options_draw_cursor(canvas, top, kind->left_x);
+            view_options_draw_cursor(canvas, &origin, kind);
         }
-        top += view_options_row_height;
+        origin.y += view_options_row_height;
     }
     view_options_draw_scrollbar(
         canvas,
