@@ -4,6 +4,8 @@
 #include <furi.h>
 #include <storage/storage.h>
 
+#include "../core/unassigned_look.h"
+
 static const char* const options_file_path = APP_DATA_PATH("options.txt");
 static const char* const options_file_type = "Claude Remote Options";
 static const uint32_t options_file_version = 1;
@@ -12,11 +14,34 @@ static const char* const options_file_layout_key = "Layout";
 static const char* const options_file_keys[OptionMAX] = {
     [OptionVibration] = "Vibration",
     [OptionBacklight] = "Backlight",
+    [OptionUnassigned] = "Unassigned",
+};
+
+/* The words flipper_format_write_bool writes (flipper_format_stream.c:315), so a file written
+ * before Unassigned reads the same. */
+static const char* const options_file_bool_words[] = {"false", "true"};
+
+static const char* const options_file_look_words[UnassignedLookMAX] = {
+    [UnassignedLookDots] = "Dots",
+    [UnassignedLookTread] = "Tread",
+    [UnassignedLookCross] = "Cross",
+};
+
+typedef struct {
+    const char* const* words;
+    size_t word_count;
+} OptionsFileWords;
+
+/* Each option's words in its values' order: a value is written as its word and read as its index. */
+static const OptionsFileWords options_file_words[OptionMAX] = {
+    [OptionVibration] = {options_file_bool_words, COUNT_OF(options_file_bool_words)},
+    [OptionBacklight] = {options_file_bool_words, COUNT_OF(options_file_bool_words)},
+    [OptionUnassigned] = {options_file_look_words, COUNT_OF(options_file_look_words)},
 };
 
 struct OptionsFile {
     Storage* storage;
-    bool options[OptionMAX];
+    size_t options[OptionMAX];
     FuriString* layout;
 };
 
@@ -46,18 +71,22 @@ static bool options_file_open_existing(FlipperFormat* format) {
     return opened;
 }
 
-/* A failed read leaves its argument by the sources alone (flipper_format_stream.c:353), so the
- * value is taken only where the read answers true. The file is closed whatever the open answered
- * (storage.h:80). */
-bool options_file_read_option(OptionsFile* options_file, Option option, bool fallback) {
+/* The file is closed whatever the open answered (storage.h:80). */
+size_t options_file_read_option(OptionsFile* options_file, Option option, size_t fallback) {
+    const OptionsFileWords* words = &options_file_words[option];
     options_file->options[option] = fallback;
 
     FlipperFormat* format = flipper_format_file_alloc(options_file->storage);
-    bool saved = false;
+    FuriString* saved = furi_string_alloc();
     if(options_file_open_existing(format) &&
-       flipper_format_read_bool(format, options_file_keys[option], &saved, 1)) {
-        options_file->options[option] = saved;
+       flipper_format_read_string(format, options_file_keys[option], saved)) {
+        for(size_t value = 0; value < words->word_count; value++) {
+            if(furi_string_equal_str(saved, words->words[value])) {
+                options_file->options[option] = value;
+            }
+        }
     }
+    furi_string_free(saved);
     flipper_format_file_close(format);
     flipper_format_free(format);
     return options_file->options[option];
@@ -83,8 +112,9 @@ static void options_file_write(const OptionsFile* options_file) {
             flipper_format_write_string(format, options_file_layout_key, options_file->layout);
         }
         for(Option option = OptionVibration; option < OptionMAX; option++) {
-            flipper_format_write_bool(
-                format, options_file_keys[option], &options_file->options[option], 1);
+            size_t value = options_file->options[option];
+            flipper_format_write_string_cstr(
+                format, options_file_keys[option], options_file_words[option].words[value]);
         }
     }
     flipper_format_file_close(format);
@@ -93,11 +123,11 @@ static void options_file_write(const OptionsFile* options_file) {
 
 /* Held before the write, which gets one attempt: held after it, a write cut short would leave the
  * card with no value, and a change back would meet the held one and write nothing. */
-void options_file_set_option(OptionsFile* options_file, Option option, bool on) {
-    if(on == options_file->options[option]) {
+void options_file_set_option(OptionsFile* options_file, Option option, size_t value) {
+    if(value == options_file->options[option]) {
         return;
     }
-    options_file->options[option] = on;
+    options_file->options[option] = value;
     options_file_write(options_file);
 }
 

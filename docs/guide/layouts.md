@@ -42,7 +42,8 @@ This is `30-read.txt`'s opening and first block:
 `button` reads `Up`, `Down`, `Left`, `Right` or `OK`, and `gesture` `tap` or `hold`.
 Field names and the opening's values are read as written;
 `button`, `gesture`, `action` and `mark` take either case.
-A tap or a hold no block names does nothing, and its half of the ring shows dots.
+A tap or a hold no block names does nothing,
+and its half of the ring shows the look the options' `Unassigned` picks, dots until changed.
 
 ## Actions
 
@@ -65,7 +66,13 @@ and a tap on Left the one before by name, round from the last.
 The row reads the new name at once, and the main screen takes the layout.
 With none to open, the row stays as it was,
 and the top row reads `No next layout` if Back returns to the main screen within 3 s.
-With the built-in layout the options show no `Layout` row.
+
+`Unassigned` follows it and picks how a half no block names looks:
+`Dots`, `Tread` or `Cross`, `Dots` until changed.
+Left and Right step through them, the row showing the look itself,
+and the main screen takes it at once.
+Three rows show at a time, and Down past the third scrolls to `Backlight`.
+With the built-in layout the options show neither `Layout` nor `Unassigned`.
 
 A file's `/clear` earns no XP, whatever keys run it:
 the dolphin's 10 XP are the built-in layout's Left hold's alone.
@@ -136,7 +143,7 @@ A file with a mistake shows a notice at launch:
 then the file's name and line, and the mistake's words.
 A tap of OK continues.
 The remote opens with a layout that loads, or with `Built-in` where none does,
-and the tap or hold of a block not loaded shows dots.
+and the tap or hold of a block not loaded looks as one no block names.
 
 ## `keybindings.json`
 

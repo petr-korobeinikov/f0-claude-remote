@@ -18,7 +18,9 @@ and the platform SHALL hand it the core's list for the file in use.
 #### Scenario: The built-in list
 - **WHEN** the built-in lists' suite reads the list for the built-in layout and the one for a file's
 - **THEN** Vibration and Backlight each hold two values and open with the second, their `On`,
-  the rows are Vibration, then Backlight, for the built-in layout, and Layout, Vibration, then Backlight for a file's,
+  and Unassigned three, opening with the first, its Dots;
+  the rows are Vibration, then Backlight, for the built-in layout,
+  and Layout, Unassigned, Vibration, then Backlight for a file's,
   and each shows three rows at once
 
 #### Scenario: Another list

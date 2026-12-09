@@ -43,7 +43,7 @@ Action keymap_time_out(Keymap* keymap);
 
 void keymap_set_layout(Keymap* keymap, const Layout* layout);
 
-void keymap_set_option(Keymap* keymap, Option option, bool on);
+void keymap_set_option(Keymap* keymap, Option option, size_t value);
 
 const LayoutCell* keymap_action_cell(const Keymap* keymap);
 

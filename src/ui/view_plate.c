@@ -30,14 +30,13 @@ void view_plate_draw_fill(Canvas* canvas, int32_t x, int32_t y, size_t width) {
     canvas_draw_box(canvas, x, y + view_plate_fill_top, width, view_plate_fill_height);
 }
 
-void view_plate_draw_unassigned(Canvas* canvas, int32_t x, int32_t y, size_t width) {
-    ViewUnassignedHalf half = {
-        .x = x,
-        .y = y + view_plate_fill_top,
-        .width = width,
-        .height = view_plate_fill_height,
-        .sum_min = INT32_MIN,
-        .sum_max = INT32_MAX,
-    };
-    view_unassigned_draw(canvas, &half);
+void view_plate_draw_unassigned(
+    Canvas* canvas,
+    int32_t x,
+    int32_t y,
+    size_t width,
+    UnassignedLook look) {
+    ViewUnassignedHalf half =
+        view_unassigned_half(x, y + view_plate_fill_top, width, view_plate_fill_height);
+    view_unassigned_draw(canvas, &half, look);
 }

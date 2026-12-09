@@ -57,7 +57,7 @@ Vibration SHALL keep its value throughout.
 
 ### Requirement: On the options the arrows and Back act
 On the options a tap on Down SHALL move the cursor to the next row and Up to the one before,
-a tap on Left or Right SHALL give the option under the cursor its other value,
+a tap on Left or Right SHALL step the cursor's option as `options-list` says,
 or on `Layout`'s row move as `options-layout-row` says,
 holding Back SHALL end the application,
 and no gesture but these and Back's tap SHALL do anything.
@@ -94,3 +94,20 @@ A change SHALL hold at once, and across launches, until the next change.
 #### Scenario: Opened again
 - **WHEN** the application ends with Backlight `Auto` and opens again
 - **THEN** the options show Backlight `Auto`
+
+### Requirement: Unassigned picks how an unassigned half looks
+While a file gives the layout of the buttons, the options SHALL hold Unassigned: Dots, Tread or Cross,
+Dots until it is changed, its value shown as a preview of the look at true size, as `E_options_unassigned_*` draw it.
+Every unassigned half on the main screen SHALL show the look chosen, as `main-screen` has it.
+A change SHALL hold at once, and across launches, until the next change.
+
+#### Scenario: Stepped
+- **WHEN** the folder holds `layout-switch`'s `Next and round` files and the card no `options.txt`,
+  the application is launched, its notice ended by a tap of OK, Up held once, Back tapped, then Down,
+  then Right three times, then Left
+- **THEN** the frames after Down and each tap equal `E_options_unassigned_dots`, `_tread`, `_cross`, `_dots`, then `_cross`
+
+#### Scenario: Opened again
+- **WHEN** the application ends with Unassigned `Cross`, opens again, its notice ended by a tap of OK,
+  and Back is tapped, then Down
+- **THEN** a frame equals `E_options_unassigned_cross`

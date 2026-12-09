@@ -24,6 +24,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/mode.h` | Names the remote's modes |
 | `src/core/link.h` | Names the remote's links |
 | `src/core/option.h` | Names the remote's options |
+| `src/core/unassigned_look.h` | Names the looks an unassigned half takes |
 | `src/core/option_list.h` | Names what a list of options holds |
 | `src/core/option_list_builtin.h`, `src/core/option_list_builtin.c` | Holds the built-in lists of options |
 | `src/core/keymap_key.h` | Names the device's buttons |

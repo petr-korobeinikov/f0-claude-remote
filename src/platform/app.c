@@ -204,7 +204,7 @@ App* app_alloc(void) {
         &app->layout_notice,
         option_list_builtin_for(layout_choice_in_use(app->layout_choice)));
     for(Option option = OptionVibration; option < OptionMAX; option++) {
-        bool fallback = keymap_option(app->keymap, option);
+        size_t fallback = keymap_option(app->keymap, option);
         keymap_set_option(
             app->keymap, option, options_file_read_option(app->options_file, option, fallback));
     }

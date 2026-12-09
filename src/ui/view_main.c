@@ -27,6 +27,18 @@ static const int32_t view_main_ok_dots_gap = 3;
 
 typedef struct {
     int32_t x;
+    int32_t y;
+} ViewMainPoint;
+
+/* The canvas's D_layout_fill_cross: OK's middle lies on the diagonal, so each half's cross stands
+ * at a point of its own. */
+static const ViewMainPoint view_main_ok_crosses[LayoutGestureMAX] = {
+    [LayoutGestureTap] = {.x = 68, .y = 42},
+    [LayoutGestureHold] = {.x = 53, .y = 36},
+};
+
+typedef struct {
+    int32_t x;
     size_t width;
     int32_t label_y;
 } ViewMainHalf;
@@ -150,7 +162,8 @@ static void view_main_draw_plate(
     Canvas* canvas,
     const ViewMainPlate* plate,
     const Layout* layout,
-    const LayoutCell* flash) {
+    const LayoutCell* flash,
+    UnassignedLook look) {
     const ViewMainHalf* tap = &plate->halves[LayoutGestureTap];
     const ViewMainHalf* hold = &plate->halves[LayoutGestureHold];
     const ViewMainHalf* left = tap->x < hold->x ? tap : hold;
@@ -162,7 +175,7 @@ static void view_main_draw_plate(
         const ViewMainHalf* half = &plate->halves[gesture];
         const LayoutCell* cell = &layout->cells[plate->key][gesture];
         if(!layout_cell_assigned(cell)) {
-            view_plate_draw_unassigned(canvas, half->x, plate->y, half->width);
+            view_plate_draw_unassigned(canvas, half->x, plate->y, half->width, look);
         }
         Color color = gesture == LayoutGestureHold ? ColorWhite : ColorBlack;
         size_t width = gesture == LayoutGestureHold ?
@@ -178,11 +191,15 @@ static void view_main_draw_plate(
     }
 }
 
-static void view_main_draw_ring(Canvas* canvas, const Layout* layout, const LayoutCell* flash) {
+static void view_main_draw_ring(
+    Canvas* canvas,
+    const Layout* layout,
+    const LayoutCell* flash,
+    UnassignedLook look) {
     /* Comes first: an icon paints its whole box, the clear cells too. */
     canvas_draw_icon(canvas, 38, 15, &I_recess);
-    view_main_draw_plate(canvas, &view_main_up_plate, layout, flash);
-    view_main_draw_plate(canvas, &view_main_down_plate, layout, flash);
+    view_main_draw_plate(canvas, &view_main_up_plate, layout, flash, look);
+    view_main_draw_plate(canvas, &view_main_down_plate, layout, flash, look);
 }
 
 /* The canvas fills no triangle, so both halves of the diagonal go row by row. */
@@ -198,25 +215,28 @@ static void view_main_draw_ok_half(Canvas* canvas, LayoutGesture gesture, Color 
     canvas_set_color(canvas, ColorBlack);
 }
 
-static void view_main_draw_ok_unassigned(Canvas* canvas, LayoutGesture gesture) {
-    ViewUnassignedHalf half = {
-        .x = view_main_ok_left,
-        .y = view_main_ok_top,
-        .width = (size_t)(view_main_ok_right - view_main_ok_left + 1),
-        .height = (size_t)(view_main_ok_bottom - view_main_ok_top + 1),
-        .sum_min = INT32_MIN,
-        .sum_max = INT32_MAX,
-    };
+static void
+    view_main_draw_ok_unassigned(Canvas* canvas, LayoutGesture gesture, UnassignedLook look) {
+    ViewUnassignedHalf half = view_unassigned_half(
+        view_main_ok_left,
+        view_main_ok_top,
+        (size_t)(view_main_ok_right - view_main_ok_left + 1),
+        (size_t)(view_main_ok_bottom - view_main_ok_top + 1));
+    half.cross_x = view_main_ok_crosses[gesture].x;
+    half.cross_y = view_main_ok_crosses[gesture].y;
     if(gesture == LayoutGestureHold) {
         half.sum_max = view_main_ok_diagonal - view_main_ok_dots_gap;
     } else {
         half.sum_min = view_main_ok_diagonal + view_main_ok_dots_gap;
     }
-    view_unassigned_draw(canvas, &half);
+    view_unassigned_draw(canvas, &half, look);
 }
 
-static void
-    view_main_draw_ok_button(Canvas* canvas, const Layout* layout, const LayoutCell* flash) {
+static void view_main_draw_ok_button(
+    Canvas* canvas,
+    const Layout* layout,
+    const LayoutCell* flash,
+    UnassignedLook look) {
     canvas_draw_rframe(
         canvas,
         view_main_ok_left - 1,
@@ -250,7 +270,7 @@ static void
         ColorBlack);
     for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
         if(!layout_cell_assigned(&layout->cells[KeymapKeyOk][gesture])) {
-            view_main_draw_ok_unassigned(canvas, gesture);
+            view_main_draw_ok_unassigned(canvas, gesture, look);
         }
         if(&layout->cells[KeymapKeyOk][gesture] == flash) {
             view_main_draw_ok_half(canvas, gesture, ColorXOR);
@@ -258,10 +278,13 @@ static void
     }
 }
 
-static void
-    view_main_draw_side_actions(Canvas* canvas, const Layout* layout, const LayoutCell* flash) {
-    view_main_draw_plate(canvas, &view_main_left_plate, layout, flash);
-    view_main_draw_plate(canvas, &view_main_right_plate, layout, flash);
+static void view_main_draw_side_actions(
+    Canvas* canvas,
+    const Layout* layout,
+    const LayoutCell* flash,
+    UnassignedLook look) {
+    view_main_draw_plate(canvas, &view_main_left_plate, layout, flash, look);
+    view_main_draw_plate(canvas, &view_main_right_plate, layout, flash, look);
     view_plate_draw_outline(canvas, 78, 46, 45);
     view_plate_draw_fill(canvas, 78, 46, 33);
     view_plate_draw_white_icon(canvas, 81, 48, &I_back);
@@ -285,7 +308,8 @@ void view_main_draw(Canvas* canvas, const ViewState* state) {
     } else {
         view_main_draw_battery(canvas, state->charge, state->charging);
     }
-    view_main_draw_ring(canvas, state->layout, state->flash);
-    view_main_draw_ok_button(canvas, state->layout, state->flash);
-    view_main_draw_side_actions(canvas, state->layout, state->flash);
+    UnassignedLook look = (UnassignedLook)state->options[OptionUnassigned];
+    view_main_draw_ring(canvas, state->layout, state->flash, look);
+    view_main_draw_ok_button(canvas, state->layout, state->flash, look);
+    view_main_draw_side_actions(canvas, state->layout, state->flash, look);
 }

@@ -60,6 +60,7 @@ static const OptionList keymap_test_option_list = {
         {
             [OptionVibration] = {.value_count = 2, .opening_value = true},
             [OptionBacklight] = {.value_count = 2, .opening_value = true},
+            [OptionUnassigned] = {.value_count = 2, .opening_value = true},
         },
     OPTION_LIST_ROWS({.option = OptionVibration}, {.option = OptionBacklight}),
     .shown_row_count = 3,
@@ -1313,6 +1314,13 @@ static void test_keymap_takes_each_saved_option(void) {
     }
 }
 
+static void test_keymap_takes_a_saved_value_past_two(void) {
+    Keymap* keymap = keymap_test_alloc_long_option_list();
+    keymap_set_option(keymap, OptionBacklight, 3);
+    assert(keymap_option(keymap, OptionBacklight) == 3);
+    keymap_free(keymap);
+}
+
 static void test_side_tap_on_the_options_switches_the_option_under_the_cursor(void) {
     Keymap* (*const allocs[])(void) = {
         keymap_test_alloc_options,
@@ -1583,8 +1591,8 @@ static void test_every_option_outlasts_the_options(void) {
     keymap_set_connected(keymap, true);
     keymap_test_tap(keymap, KeymapKeyBack);
     assert(keymap_mode(keymap) == ModeOptions);
-    for(Option option = OptionVibration; option < OptionMAX; option++) {
-        assert(!keymap_option(keymap, option));
+    for(size_t row = 0; row < keymap_test_option_list.row_count; row++) {
+        assert(!keymap_option(keymap, keymap_test_option_list.rows[row].option));
     }
     keymap_free(keymap);
 }
@@ -1965,6 +1973,7 @@ int main(void) {
     test_run(test_fresh_keymap_opens_each_option_as_its_list_does);
     test_run(test_keymap_answers_its_option_list);
     test_run(test_keymap_takes_each_saved_option);
+    test_run(test_keymap_takes_a_saved_value_past_two);
     test_run(test_side_tap_on_the_options_switches_the_option_under_the_cursor);
     test_run(test_right_tap_steps_round_the_option_values);
     test_run(test_left_tap_steps_round_the_option_values_back);

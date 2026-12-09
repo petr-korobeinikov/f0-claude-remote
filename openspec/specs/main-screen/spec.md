@@ -97,7 +97,7 @@ Under any layout of the buttons, however long a label's text, the screen SHALL a
   and the main screen is back within a second of the second tap
 
 ### Requirement: An unassigned half shows dots
-Under any layout of the buttons, an unassigned half of Up, Down, Left or Right,
+Under any layout of the buttons and Unassigned `Dots`, an unassigned half of Up, Down, Left or Right,
 as `host-tests`' `The core says whether a tap or a hold is assigned` tells one,
 SHALL show, in place of a label and of a hold's black plate, dots 4 px apart in a row,
 the rows 2 px apart and every second one 2 px to the right:
@@ -121,7 +121,7 @@ Every other half SHALL stand as with none unassigned.
   and Left's hold likewise, from x 5 to 29 in rows 35 and 39 and from x 7 to 31 in rows 37 and 41
 
 ### Requirement: OK's unassigned half keeps its dots off the diagonal
-Under any layout of the buttons, an unassigned half of OK SHALL show, in place of a mark and of the hold's black,
+Under any layout of the buttons and Unassigned `Dots`, an unassigned half of OK SHALL show, in place of a mark and of the hold's black,
 the dots `An unassigned half shows dots` gives OK's cells less 1 px all round
 that lie on its side of the diagonal, 2 px clear of it.
 Where OK's hold is unassigned, the diagonal SHALL stand as a line.

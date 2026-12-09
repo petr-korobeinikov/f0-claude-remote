@@ -5,15 +5,64 @@
 #include "../core/scrollbar.h"
 #include "view_fit.h"
 #include "view_plate.h"
+#include "view_unassigned.h"
+
+typedef void (
+    *ViewOptionsValueDraw)(Canvas* canvas, int32_t top, const char* const* words, size_t value);
 
 typedef struct {
     const char* name;
-    const char* other_value;
+    const char* const* words;
+    ViewOptionsValueDraw draw_value;
 } ViewOptionsRow;
 
+static const char* const view_options_vibration_words[] = {"Off", "On"};
+
+static const char* const view_options_backlight_words[] = {"Auto", "On"};
+
+/* The canvas's E_options_unassigned_*: the half 1 px inside the preview's frame. */
+static const int32_t view_options_preview_x = 90;
+static const int32_t view_options_preview_top = 2;
+static const size_t view_options_preview_width = 25;
+static const size_t view_options_preview_height = 9;
+static const size_t view_options_preview_radius = 2;
+
+/* The text sits 1 px above the frame's middle, where the g of Backlight clears its bottom. */
+static void
+    view_options_draw_word(Canvas* canvas, int32_t top, const char* const* words, size_t value) {
+    canvas_draw_str_aligned(canvas, 102, top + 9, AlignCenter, AlignBottom, words[value]);
+}
+
+/* The main screen's own drawing, at true size. */
+static void
+    view_options_draw_preview(Canvas* canvas, int32_t top, const char* const* words, size_t value) {
+    UNUSED(words);
+    int32_t frame_top = top + view_options_preview_top;
+    canvas_draw_rframe(
+        canvas,
+        view_options_preview_x,
+        frame_top,
+        view_options_preview_width,
+        view_options_preview_height,
+        view_options_preview_radius);
+    ViewUnassignedHalf half = view_unassigned_half(
+        view_options_preview_x + 1,
+        frame_top + 1,
+        view_options_preview_width - 2,
+        view_options_preview_height - 2);
+    view_unassigned_draw(canvas, &half, (UnassignedLook)value);
+}
+
 static const ViewOptionsRow view_options_rows[OptionMAX] = {
-    [OptionVibration] = {.name = "Vibration", .other_value = "Off"},
-    [OptionBacklight] = {.name = "Backlight", .other_value = "Auto"},
+    [OptionVibration] =
+        {.name = "Vibration",
+         .words = view_options_vibration_words,
+         .draw_value = view_options_draw_word},
+    [OptionBacklight] =
+        {.name = "Backlight",
+         .words = view_options_backlight_words,
+         .draw_value = view_options_draw_word},
+    [OptionUnassigned] = {.name = "Unassigned", .draw_value = view_options_draw_preview},
 };
 
 static const int32_t view_options_first_top = 16;
@@ -41,18 +90,11 @@ static void view_options_draw_plate(Canvas* canvas) {
     canvas_draw_str(canvas, 101, 9, "BACK");
 }
 
-/* The text sits 1 px above the frame's middle, where the g of Backlight clears its bottom. */
 static void
     view_options_draw_option(Canvas* canvas, int32_t top, const ViewState* state, Option option) {
     const ViewOptionsRow* row = &view_options_rows[option];
     canvas_draw_str(canvas, 5, top + 9, row->name);
-    canvas_draw_str_aligned(
-        canvas,
-        102,
-        top + 9,
-        AlignCenter,
-        AlignBottom,
-        state->options[option] ? "On" : row->other_value);
+    row->draw_value(canvas, top, row->words, state->options[option]);
 }
 
 static void

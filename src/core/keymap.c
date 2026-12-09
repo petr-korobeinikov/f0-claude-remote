@@ -346,8 +346,8 @@ void keymap_set_layout(Keymap* keymap, const Layout* layout) {
     keymap_forget_presses(keymap);
 }
 
-void keymap_set_option(Keymap* keymap, Option option, bool on) {
-    keymap->options[option] = on;
+void keymap_set_option(Keymap* keymap, Option option, size_t value) {
+    keymap->options[option] = value;
 }
 
 const LayoutCell* keymap_action_cell(const Keymap* keymap) {
