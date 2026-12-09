@@ -1,17 +1,51 @@
 #include "plate_fit.h"
 
-PlateFit
-    plate_fit(size_t label_width, size_t margin, const PlateFitRange* ranges, size_t range_count) {
-    size_t wanted = label_width + margin;
-    PlateFit fit = {.width = ranges[range_count - 1].most};
-    for(size_t i = 0; i < range_count; i++) {
-        if(ranges[i].most >= wanted) {
-            fit.width = ranges[i].least > wanted ? ranges[i].least : wanted;
-            break;
+static size_t plate_fit_need(const PlateFitLabel* label, size_t least) {
+    size_t need = label->before + label->width + label->after;
+    return need > least ? need : least;
+}
+
+static size_t plate_fit_most(const PlateFitPlate* plate) {
+    return plate->widths[plate->width_count - 1].most;
+}
+
+static size_t plate_fit_total(const PlateFitPlate* plate, size_t wanted) {
+    for(size_t i = 0; i < plate->width_count; i++) {
+        if(plate->widths[i].most >= wanted) {
+            return plate->widths[i].least > wanted ? plate->widths[i].least : wanted;
         }
     }
-    if(fit.width > label_width) {
-        fit.offset = (fit.width - label_width) / 2;
+    return plate_fit_most(plate);
+}
+
+void plate_fit(
+    const PlateFitPlate* plate,
+    const PlateFitLabel labels[LayoutGestureMAX],
+    size_t widths[LayoutGestureMAX]) {
+    size_t tap = plate_fit_need(&labels[LayoutGestureTap], plate->least[LayoutGestureTap]);
+    size_t hold = plate_fit_need(&labels[LayoutGestureHold], plate->least[LayoutGestureHold]);
+    size_t most = plate_fit_most(plate);
+    if(tap + hold <= most) {
+        widths[LayoutGestureTap] = tap;
+        widths[LayoutGestureHold] = plate_fit_total(plate, tap + hold) - tap;
+    } else if(tap <= hold && tap + plate->least[LayoutGestureHold] <= most) {
+        widths[LayoutGestureTap] = tap;
+        widths[LayoutGestureHold] = most - tap;
+    } else if(hold < tap && hold + plate->least[LayoutGestureTap] <= most) {
+        widths[LayoutGestureTap] = most - hold;
+        widths[LayoutGestureHold] = hold;
+    } else {
+        widths[LayoutGestureTap] = most / 2;
+        widths[LayoutGestureHold] = most - most / 2;
     }
-    return fit;
+}
+
+/* A label past its margins is centered on the half: a text cut with `...` may end a pixel past
+ * its room, and a mark whose text was cut away may be wider than its margins allow. */
+size_t plate_fit_offset(size_t width, const PlateFitLabel* label) {
+    size_t taken = label->before + label->width + label->after;
+    if(width >= taken) {
+        return label->before + (width - taken) / 2;
+    }
+    return width > label->width ? (width - label->width) / 2 : 0;
 }

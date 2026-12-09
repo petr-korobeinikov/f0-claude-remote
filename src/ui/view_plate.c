@@ -30,16 +30,10 @@ void view_plate_draw_fill(Canvas* canvas, int32_t x, int32_t y, size_t width) {
     canvas_draw_box(canvas, x, y + view_plate_fill_top, width, view_plate_fill_height);
 }
 
-/* An odd gap leaves its spare pixel right and below. */
-void view_plate_draw_lone_mark(
-    Canvas* canvas,
-    int32_t x,
-    int32_t y,
-    size_t width,
-    const Icon* mark) {
-    int32_t across = ((int32_t)width - icon_get_width(mark)) / 2;
+/* An odd gap leaves its spare pixel below. */
+void view_plate_draw_lone_mark(Canvas* canvas, int32_t x, int32_t y, const Icon* mark) {
     int32_t down = ((int32_t)view_plate_fill_height - icon_get_height(mark)) / 2;
-    canvas_draw_icon(canvas, x + across, y + view_plate_fill_top + down, mark);
+    canvas_draw_icon(canvas, x, y + view_plate_fill_top + down, mark);
 }
 
 void view_plate_draw_unassigned(

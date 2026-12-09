@@ -2,49 +2,128 @@
 #include "test.h"
 
 static const PlateFitRange up_widths[] = {
-    {.least = 11, .most = 51},
+    {.least = 22, .most = 62},
 };
 
 static const PlateFitRange right_widths[] = {
-    {.least = 9, .most = 9},
     {.least = 17, .most = 17},
-    {.least = 19, .most = 19},
+    {.least = 25, .most = 25},
+    {.least = 27, .most = 27},
+    {.least = 29, .most = 29},
+    {.least = 31, .most = 31},
+    {.least = 33, .most = 33},
+    {.least = 35, .most = 35},
 };
 
-static const size_t margin = 5;
+static const PlateFitPlate up_plate = {
+    .widths = up_widths,
+    .width_count = sizeof(up_widths) / sizeof(up_widths[0]),
+    .least = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 11},
+};
 
-static void test_a_label_filling_the_widest_fits_exactly(void) {
-    PlateFit fit = plate_fit(46, margin, up_widths, 1);
-    assert(fit.width == 51);
-    assert(fit.offset == 2);
+static const PlateFitPlate right_plate = {
+    .widths = right_widths,
+    .width_count = sizeof(right_widths) / sizeof(right_widths[0]),
+    .least = {[LayoutGestureTap] = 8, [LayoutGestureHold] = 9},
+};
+
+static PlateFitLabel mark(size_t width) {
+    return (PlateFitLabel){.before = 2, .width = width, .after = 2};
 }
 
-static void test_no_label_is_raised_to_the_least(void) {
-    PlateFit fit = plate_fit(0, margin, up_widths, 1);
-    assert(fit.width == 11);
-    assert(fit.offset == 5);
+static PlateFitLabel text(size_t width) {
+    return (PlateFitLabel){.before = 2, .width = width, .after = 3};
 }
 
-static void test_a_label_between_widths_takes_the_next(void) {
-    PlateFit fit = plate_fit(9, margin, right_widths, 3);
-    assert(fit.width == 17);
-    assert(fit.offset == 4);
-
-    fit = plate_fit(14, margin, right_widths, 3);
-    assert(fit.width == 19);
-    assert(fit.offset == 2);
+static void test_labels_filling_the_widest_fit_exactly(void) {
+    PlateFitLabel labels[LayoutGestureMAX] = {
+        [LayoutGestureTap] = mark(7),
+        [LayoutGestureHold] = text(46),
+    };
+    size_t widths[LayoutGestureMAX];
+    plate_fit(&up_plate, labels, widths);
+    assert(widths[LayoutGestureTap] == 11);
+    assert(widths[LayoutGestureHold] == 51);
+    assert(plate_fit_offset(11, &labels[LayoutGestureTap]) == 2);
+    assert(plate_fit_offset(51, &labels[LayoutGestureHold]) == 2);
 }
 
-static void test_a_label_past_every_width_takes_the_widest(void) {
-    PlateFit fit = plate_fit(15, margin, right_widths, 3);
-    assert(fit.width == 19);
-    assert(fit.offset == 2);
+static void test_empty_labels_are_raised_to_the_least(void) {
+    PlateFitLabel labels[LayoutGestureMAX] = {
+        [LayoutGestureTap] = text(0),
+        [LayoutGestureHold] = text(0),
+    };
+    size_t widths[LayoutGestureMAX];
+    plate_fit(&up_plate, labels, widths);
+    assert(widths[LayoutGestureTap] == 11);
+    assert(widths[LayoutGestureHold] == 11);
+    assert(plate_fit_offset(11, &labels[LayoutGestureTap]) == 5);
+    assert(plate_fit_offset(11, &labels[LayoutGestureHold]) == 5);
+}
+
+static void test_labels_between_widths_take_the_next(void) {
+    PlateFitLabel labels[LayoutGestureMAX] = {
+        [LayoutGestureTap] = mark(4),
+        [LayoutGestureHold] = text(9),
+    };
+    size_t widths[LayoutGestureMAX];
+    plate_fit(&right_plate, labels, widths);
+    assert(widths[LayoutGestureTap] == 8);
+    assert(widths[LayoutGestureHold] == 17);
+    assert(plate_fit_offset(17, &labels[LayoutGestureHold]) == 3);
+
+    labels[LayoutGestureHold] = text(14);
+    plate_fit(&right_plate, labels, widths);
+    assert(widths[LayoutGestureTap] == 8);
+    assert(widths[LayoutGestureHold] == 19);
+    assert(plate_fit_offset(19, &labels[LayoutGestureHold]) == 2);
+}
+
+static void test_the_narrower_label_past_every_width_stays_whole(void) {
+    PlateFitLabel labels[LayoutGestureMAX] = {
+        [LayoutGestureTap] = mark(4),
+        [LayoutGestureHold] = text(40),
+    };
+    size_t widths[LayoutGestureMAX];
+    plate_fit(&right_plate, labels, widths);
+    assert(widths[LayoutGestureTap] == 8);
+    assert(widths[LayoutGestureHold] == 27);
+
+    labels[LayoutGestureTap] = text(40);
+    labels[LayoutGestureHold] = mark(4);
+    plate_fit(&right_plate, labels, widths);
+    assert(widths[LayoutGestureTap] == 26);
+    assert(widths[LayoutGestureHold] == 9);
+}
+
+static void test_labels_too_wide_together_halve_the_plate(void) {
+    PlateFitLabel labels[LayoutGestureMAX] = {
+        [LayoutGestureTap] = text(30),
+        [LayoutGestureHold] = text(30),
+    };
+    size_t widths[LayoutGestureMAX];
+    plate_fit(&right_plate, labels, widths);
+    assert(widths[LayoutGestureTap] == 17);
+    assert(widths[LayoutGestureHold] == 18);
+}
+
+static void test_a_label_overflowing_its_margins_centers_on_its_half(void) {
+    PlateFitLabel label = text(48);
+    assert(plate_fit_offset(52, &label) == 2);
+
+    label = mark(7);
+    assert(plate_fit_offset(9, &label) == 1);
+
+    label = mark(9);
+    assert(plate_fit_offset(8, &label) == 0);
 }
 
 int main(void) {
-    test_run(test_a_label_filling_the_widest_fits_exactly);
-    test_run(test_no_label_is_raised_to_the_least);
-    test_run(test_a_label_between_widths_takes_the_next);
-    test_run(test_a_label_past_every_width_takes_the_widest);
+    test_run(test_labels_filling_the_widest_fit_exactly);
+    test_run(test_empty_labels_are_raised_to_the_least);
+    test_run(test_labels_between_widths_take_the_next);
+    test_run(test_the_narrower_label_past_every_width_stays_whole);
+    test_run(test_labels_too_wide_together_halve_the_plate);
+    test_run(test_a_label_overflowing_its_margins_centers_on_its_half);
     return 0;
 }

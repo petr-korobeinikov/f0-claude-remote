@@ -2,16 +2,15 @@
 
 ## Purpose
 
-Says how wide a hold's plate stands on the main screen: as its label needs, within what the recess leaves, decided in the core.
+Says how wide the two halves of a plate stand on the main screen: as their labels need, within what the recess leaves.
 
 ## Requirements
 
-### Requirement: A hold's plate fits its label
-Under any layout of the buttons, a hold of Up, Down, Left and Right SHALL be as wide as its label, cut as `main-screen` cuts it, and 5 px,
-an unassigned hold's label 0 px wide:
-at least 11 px for Up and Down and 9 for Left, at most its half on `D_Main`, and for Right 9, 17 or 19 px, the least that holds it.
-The label SHALL stand centered, a spare pixel after it,
-and the half SHALL keep its edge beside its tap, the plate's outline and its black or look following it.
+### Requirement: A plate's halves fit their labels
+Under any layout of the buttons, each half of Up, Down, Left and Right SHALL be as wide as its whole label,
+2 px before it, and 3 after a text or 2 after a mark alone, an unassigned label 0 px wide,
+but no narrower than its tap's width on `D_Main`, or 11 px for Up's and Down's holds and 9 for Left's and Right's.
+The plate SHALL keep `D_Main`'s outer edge and end past both halves, Right's at x 99, or 107 to 117 by 2, the spare pixels to the hold.
 
 #### Scenario: Fitted
 - **WHEN** the folder's only file is the built-in layout written as its ten blocks, named `OpenSpec`,
@@ -25,29 +24,28 @@ and the half SHALL keep its edge beside its tap, the plate's outline and its bla
 - **THEN** Down's plate stands in x 43..67 and Left's in x 23..42, their holds 11 and 9 px wide beside their taps,
   and nothing stands left of either plate in its rows
 
-### Requirement: The core fits a plate
-How wide a hold's half stands, and how far into it its label starts, SHALL be decided in `src/core/`,
-from the label's width, the 5 px around it and the widths its button allows:
-the least allowed width that holds the label and the 5 px, the widest where none does,
-and the label at half the spare pixels, a pixel dropped.
-A suite of its own SHALL pin it, and the UI SHALL size a hold's half by that answer alone.
+#### Scenario: Text in a tap
+- **WHEN** the folder's only file is the built-in layout written as its ten blocks, named `Read`,
+  but Up's, Down's and Left's taps read `text: PgUp`, `PgDn` and `Tab` with no `mark`,
+  Up's, Left's and Right's holds `mark: Voice`, `Enter` and `Voice` with no `text`, and Down's hold `text: apply`;
+  Back is tapped twice after the launch
+- **THEN** the frame equals `D_share_text`, the battery's box aside
 
-#### Scenario: Exact
-- **WHEN** the core is asked for a label 46 px wide in Up's widths, 11 to 51
-- **THEN** it answers 51 px, the label 2 px in
+### Requirement: Halves too wide for their plate
+Where a plate's halves need more than its widest, `D_Main`'s or Right's to x 117,
+the narrower SHALL keep its width if the wider is left its least, the tap counted narrower on a tie, and the wider SHALL take the rest;
+else the plate SHALL split in two, the spare pixel to the hold.
 
-#### Scenario: Raised to the least
-- **WHEN** it is asked for a label 0 px wide in Up's widths
-- **THEN** it answers 11 px, the label 5 px in
+#### Scenario: Both long
+- **WHEN** the folder's only file is the built-in layout written as its ten blocks, named `OpenSpec`,
+  but Up's tap reads `mark: Command`, `text: openspec-explore`, Up's hold `text: openspec-propose`,
+  Down's hold `text: openspec-apply-change`, Left's tap `mark: Command`, `text: compact`,
+  and Right's tap `text: Shift+Tab` with no `mark`;
+  Back is tapped twice after the launch
+- **THEN** the frame equals `D_share_long`, the battery's box aside
 
-#### Scenario: Between Right's widths
-- **WHEN** it is asked for labels 9 and 14 px wide in Right's widths, 9, 17 and 19
-- **THEN** it answers 17 px, the label 4 px in, and 19 px, the label 2 px in
-
-#### Scenario: Past every width
-- **WHEN** it is asked for a label 15 px wide in Right's widths
-- **THEN** it answers 19 px, the label 2 px in
-
-#### Scenario: By that answer alone
-- **WHEN** `git grep -n 'plate_fit(' -- src/ui` runs
-- **THEN** it prints one line of `view_main.c`
+#### Scenario: A tap's text
+- **WHEN** the folder's only file is the built-in layout written as its ten blocks,
+  but Up's tap adds `text: scroll` and Left's reads `text: back` with no `mark`
+- **THEN** Up's tap reads the up arrow and `scroll` in x 35..63, its hold the slash and `eff...` in x 7..26;
+  Left's tap `back` in x 20..38, its hold the slash alone in x 9..11

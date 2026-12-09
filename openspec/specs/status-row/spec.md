@@ -67,7 +67,7 @@ and the next layout's cell to the name or to `No next layout`.
 Under any layout of the buttons, the status row SHALL draw the label after `Sent:` in 56 px from x 41:
 the mark, then the text 1 px past it, or in its place with no mark, in what is left,
 whichever half of the ring the label stands in, and whatever that half shows of it.
-A text wider than what is left SHALL be cut as `main-screen`'s `A hold's text is cut to its half` cuts one,
+A text wider than what is left SHALL be cut as `main-screen`'s `A label is cut to its half` cuts one,
 and whole or cut the label SHALL end short of x 98, a column before the battery.
 
 #### Scenario: A long label named
@@ -81,7 +81,7 @@ and whole or cut the label SHALL end short of x 98, a column before the battery.
 #### Scenario: A tap's text named
 - **WHEN** Up's tap of that file adds `text: scroll`, and the row is drawn naming Up's tap
 - **THEN** the row equals `D_sent_up`'s with `scroll` in x 49..69 after the arrow,
-  while Up's tap on the ring shows the arrow alone
+  while Up's tap on the ring reads the arrow and `scroll` too, and its hold `eff...` after its slash
 
 ### Requirement: The status row says there is no next layout
 From a press of the next layout's cell that `layout-switch` finds no other layout for,

@@ -11,11 +11,11 @@
 #include "view_unassigned.h"
 
 static const uint8_t view_main_battery_cells = 20;
-static const int32_t view_main_label_inset = 2;
 static const int32_t view_main_line_top = 2;
-/* A hold's label keeps 2 px clear before it, the inset, and 3 after it. */
-static const size_t view_main_text_margin = 3;
-static const size_t view_main_mark_alone = 0;
+/* A label keeps 2 px clear before it, and 3 after a text or 2 after a mark alone. */
+static const size_t view_main_label_before = 2;
+static const size_t view_main_text_after = 3;
+static const size_t view_main_mark_after = 2;
 static const int32_t view_main_sent_x = 41;
 /* 2 px before the battery, which follows a press as the legend ends (keymap.c). */
 static const int32_t view_main_sent_end = 97;
@@ -45,13 +45,14 @@ typedef struct {
     size_t width;
 } ViewMainHalf;
 
-/* A hold's half here is its widest; hold_widths name the widths it may narrow to. */
+/* edge is the outline's column the plate keeps; beside it stand the tap, the joint, then the
+ * hold. */
 typedef struct {
     KeymapKey key;
     int32_t y;
-    ViewMainHalf halves[LayoutGestureMAX];
-    const PlateFitRange* hold_widths;
-    size_t hold_width_count;
+    int32_t edge;
+    bool edge_left;
+    PlateFitPlate fit;
 } ViewMainPlate;
 
 typedef struct {
@@ -60,71 +61,84 @@ typedef struct {
     size_t width;
 } ViewMainLabel;
 
-static const PlateFitRange view_main_up_hold_widths[] = {
-    {.least = 11, .most = 51},
+static const Color view_main_label_colors[LayoutGestureMAX] = {
+    [LayoutGestureTap] = ColorBlack,
+    [LayoutGestureHold] = ColorWhite,
 };
 
-static const PlateFitRange view_main_down_hold_widths[] = {
-    {.least = 11, .most = 52},
+static const PlateFitRange view_main_up_widths[] = {
+    {.least = 22, .most = 62},
 };
 
-static const PlateFitRange view_main_left_hold_widths[] = {
-    {.least = 9, .most = 29},
+static const PlateFitRange view_main_down_widths[] = {
+    {.least = 22, .most = 63},
+};
+
+static const PlateFitRange view_main_left_widths[] = {
+    {.least = 17, .most = 37},
 };
 
 /* Any other right edge meets the recess's diagonal. */
-static const PlateFitRange view_main_right_hold_widths[] = {
-    {.least = 9, .most = 9},
+static const PlateFitRange view_main_right_widths[] = {
     {.least = 17, .most = 17},
-    {.least = 19, .most = 19},
+    {.least = 25, .most = 25},
+    {.least = 27, .most = 27},
+    {.least = 29, .most = 29},
+    {.least = 31, .most = 31},
+    {.least = 33, .most = 33},
+    {.least = 35, .most = 35},
 };
 
 static const ViewMainPlate view_main_up_plate = {
     .key = KeymapKeyUp,
     .y = 14,
-    .halves =
+    .edge = 67,
+    .edge_left = false,
+    .fit =
         {
-            [LayoutGestureTap] = {.x = 56, .width = 11},
-            [LayoutGestureHold] = {.x = 4, .width = 51},
+            .widths = view_main_up_widths,
+            .width_count = COUNT_OF(view_main_up_widths),
+            .least = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 11},
         },
-    .hold_widths = view_main_up_hold_widths,
-    .hold_width_count = COUNT_OF(view_main_up_hold_widths),
 };
 
 static const ViewMainPlate view_main_down_plate = {
     .key = KeymapKeyDown,
     .y = 52,
-    .halves =
+    .edge = 67,
+    .edge_left = false,
+    .fit =
         {
-            [LayoutGestureTap] = {.x = 56, .width = 11},
-            [LayoutGestureHold] = {.x = 3, .width = 52},
+            .widths = view_main_down_widths,
+            .width_count = COUNT_OF(view_main_down_widths),
+            .least = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 11},
         },
-    .hold_widths = view_main_down_hold_widths,
-    .hold_width_count = COUNT_OF(view_main_down_hold_widths),
 };
 
 static const ViewMainPlate view_main_left_plate = {
     .key = KeymapKeyLeft,
     .y = 33,
-    .halves =
+    .edge = 42,
+    .edge_left = false,
+    .fit =
         {
-            [LayoutGestureTap] = {.x = 34, .width = 8},
-            [LayoutGestureHold] = {.x = 4, .width = 29},
+            .widths = view_main_left_widths,
+            .width_count = COUNT_OF(view_main_left_widths),
+            .least = {[LayoutGestureTap] = 8, [LayoutGestureHold] = 9},
         },
-    .hold_widths = view_main_left_hold_widths,
-    .hold_width_count = COUNT_OF(view_main_left_hold_widths),
 };
 
 static const ViewMainPlate view_main_right_plate = {
     .key = KeymapKeyRight,
     .y = 33,
-    .halves =
+    .edge = 80,
+    .edge_left = true,
+    .fit =
         {
-            [LayoutGestureTap] = {.x = 81, .width = 8},
-            [LayoutGestureHold] = {.x = 90, .width = 19},
+            .widths = view_main_right_widths,
+            .width_count = COUNT_OF(view_main_right_widths),
+            .least = {[LayoutGestureTap] = 8, [LayoutGestureHold] = 9},
         },
-    .hold_widths = view_main_right_hold_widths,
-    .hold_width_count = COUNT_OF(view_main_right_hold_widths),
 };
 
 static void view_main_draw_legend(Canvas* canvas) {
@@ -164,6 +178,39 @@ static const Icon* view_main_ok_mark_icon(LayoutGesture gesture, LayoutMark mark
     return view_main_mark_icon(mark);
 }
 
+static PlateFitLabel view_main_fit_label(bool has_mark, bool has_text, size_t width) {
+    PlateFitLabel fit = {.width = width};
+    if(has_text) {
+        fit.before = view_main_label_before;
+        fit.after = view_main_text_after;
+    } else if(has_mark) {
+        fit.before = view_main_label_before;
+        fit.after = view_main_mark_after;
+    }
+    return fit;
+}
+
+/* A half wider than the plate's widest is never kept whole, so a text cut there in bytes, no
+ * fewer than its pixels, changes no width the core answers (view_fit.c). */
+static void view_main_label_measure(
+    Canvas* canvas,
+    const LayoutLabel* label,
+    size_t most,
+    PlateFitLabel* measured) {
+    const Icon* mark = view_main_mark_icon(label->mark);
+    size_t width = 0;
+    if(mark != NULL) {
+        width = icon_get_width(mark);
+    }
+    if(label->text != NULL) {
+        FuriString* text = furi_string_alloc();
+        furi_string_set_strn(text, label->text, most);
+        width += (mark != NULL ? 1 : 0) + canvas_string_width(canvas, furi_string_get_cstr(text));
+        furi_string_free(text);
+    }
+    *measured = view_main_fit_label(mark != NULL, label->text != NULL, width);
+}
+
 static void
     view_main_label_cut(Canvas* canvas, const LayoutLabel* label, size_t room, ViewMainLabel* cut) {
     cut->mark = view_main_mark_icon(label->mark);
@@ -176,6 +223,10 @@ static void
     furi_string_reset(cut->text);
     if(label->text != NULL && taken < room) {
         view_fit_str(canvas, room - taken, label->text, cut->text);
+    }
+    /* A mark says more than an ellipsis alone. */
+    if(cut->mark != NULL && furi_string_equal_str(cut->text, "...")) {
+        furi_string_reset(cut->text);
     }
     if(!furi_string_empty(cut->text)) {
         cut->width = taken + canvas_string_width(canvas, furi_string_get_cstr(cut->text));
@@ -203,15 +254,17 @@ static void view_main_draw_label(
     Canvas* canvas,
     const ViewMainHalf* half,
     int32_t plate_y,
-    int32_t x,
     const ViewMainLabel* cut,
     Color color) {
-    if(cut->mark == NULL || !furi_string_empty(cut->text)) {
+    bool has_text = !furi_string_empty(cut->text);
+    PlateFitLabel fit = view_main_fit_label(cut->mark != NULL, has_text, cut->width);
+    int32_t x = half->x + (int32_t)plate_fit_offset(half->width, &fit);
+    if(cut->mark == NULL || has_text) {
         view_main_draw_line(canvas, x, plate_y + view_main_line_top, cut, color);
         return;
     }
     canvas_set_color(canvas, color);
-    view_plate_draw_lone_mark(canvas, half->x, plate_y, half->width, cut->mark);
+    view_plate_draw_lone_mark(canvas, x, plate_y, cut->mark);
     canvas_set_color(canvas, ColorBlack);
 }
 
@@ -233,14 +286,21 @@ static void view_main_draw_battery(Canvas* canvas, uint8_t charge, bool charging
     }
 }
 
-/* The half keeps its edge beside the tap, so a hold left of its tap gives up its left columns. */
-static ViewMainHalf view_main_fit_hold(const ViewMainPlate* plate, size_t width) {
-    ViewMainHalf hold = plate->halves[LayoutGestureHold];
-    if(hold.x < plate->halves[LayoutGestureTap].x) {
-        hold.x += (int32_t)(hold.width - width);
+static void view_main_place_halves(
+    const ViewMainPlate* plate,
+    const size_t widths[LayoutGestureMAX],
+    ViewMainHalf halves[LayoutGestureMAX]) {
+    ViewMainHalf* tap = &halves[LayoutGestureTap];
+    ViewMainHalf* hold = &halves[LayoutGestureHold];
+    tap->width = widths[LayoutGestureTap];
+    hold->width = widths[LayoutGestureHold];
+    if(plate->edge_left) {
+        tap->x = plate->edge + 1;
+        hold->x = tap->x + (int32_t)tap->width + 1;
+    } else {
+        tap->x = plate->edge - (int32_t)tap->width;
+        hold->x = tap->x - 1 - (int32_t)hold->width;
     }
-    hold.width = width;
-    return hold;
 }
 
 /* A plate stands three upright lines apart from its halves: the outline's sides, a column before
@@ -251,70 +311,44 @@ static void view_main_draw_plate(
     const Layout* layout,
     const LayoutCell* flash,
     UnassignedLook look) {
-    const LayoutCell* hold_cell = &layout->cells[plate->key][LayoutGestureHold];
-    bool hold_assigned = layout_cell_assigned(hold_cell);
-    ViewMainHalf halves[LayoutGestureMAX] = {
-        [LayoutGestureTap] = plate->halves[LayoutGestureTap],
-        [LayoutGestureHold] = plate->halves[LayoutGestureHold],
-    };
-    ViewMainLabel labels[LayoutGestureMAX] = {
-        [LayoutGestureTap] = {.text = furi_string_alloc()},
-        [LayoutGestureHold] = {.text = furi_string_alloc()},
-    };
-    view_main_label_cut(
-        canvas,
-        &layout->cells[plate->key][LayoutGestureTap].label,
-        view_main_mark_alone,
-        &labels[LayoutGestureTap]);
-    view_main_label_cut(
-        canvas,
-        &hold_cell->label,
-        halves[LayoutGestureHold].width - (size_t)view_main_label_inset - view_main_text_margin,
-        &labels[LayoutGestureHold]);
-    PlateFit fit = plate_fit(
-        labels[LayoutGestureHold].width,
-        (size_t)view_main_label_inset + view_main_text_margin,
-        plate->hold_widths,
-        plate->hold_width_count);
-    halves[LayoutGestureHold] = view_main_fit_hold(plate, fit.width);
+    const LayoutCell* cells = layout->cells[plate->key];
+    bool hold_assigned = layout_cell_assigned(&cells[LayoutGestureHold]);
+    size_t most = plate->fit.widths[plate->fit.width_count - 1].most;
+    PlateFitLabel measured[LayoutGestureMAX];
+    for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
+        view_main_label_measure(canvas, &cells[gesture].label, most, &measured[gesture]);
+    }
+    size_t widths[LayoutGestureMAX];
+    plate_fit(&plate->fit, measured, widths);
+    ViewMainHalf halves[LayoutGestureMAX];
+    view_main_place_halves(plate, widths, halves);
     const ViewMainHalf* tap = &halves[LayoutGestureTap];
     const ViewMainHalf* hold = &halves[LayoutGestureHold];
-    const ViewMainHalf* left = tap->x < hold->x ? tap : hold;
+    const ViewMainHalf* left = plate->edge_left ? tap : hold;
     view_plate_draw_outline(canvas, left->x - 1, plate->y, tap->width + hold->width + 3);
     if(hold_assigned) {
         view_plate_draw_fill(canvas, hold->x - 1, plate->y, hold->width + 2);
     }
     for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
         const ViewMainHalf* half = &halves[gesture];
-        const LayoutCell* cell = &layout->cells[plate->key][gesture];
+        const LayoutCell* cell = &cells[gesture];
         if(!layout_cell_assigned(cell)) {
             view_plate_draw_unassigned(canvas, half->x, plate->y, half->width, look);
         }
-        if(gesture == LayoutGestureHold) {
-            view_main_draw_label(
-                canvas,
-                half,
-                plate->y,
-                half->x + (int32_t)fit.offset,
-                &labels[gesture],
-                ColorWhite);
-        } else {
-            view_main_draw_label(
-                canvas,
-                half,
-                plate->y,
-                half->x + view_main_label_inset,
-                &labels[gesture],
-                ColorBlack);
-        }
+        ViewMainLabel cut = {.text = furi_string_alloc()};
+        view_main_label_cut(
+            canvas,
+            &cell->label,
+            half->width - view_main_label_before - view_main_text_after,
+            &cut);
+        view_main_draw_label(canvas, half, plate->y, &cut, view_main_label_colors[gesture]);
+        furi_string_free(cut.text);
         if(cell == flash) {
             canvas_set_color(canvas, ColorXOR);
             view_plate_draw_fill(canvas, half->x, plate->y, half->width);
             canvas_set_color(canvas, ColorBlack);
         }
     }
-    furi_string_free(labels[LayoutGestureTap].text);
-    furi_string_free(labels[LayoutGestureHold].text);
 }
 
 static void view_main_draw_ring(

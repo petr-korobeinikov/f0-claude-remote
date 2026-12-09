@@ -49,13 +49,13 @@ The ring and Back's plate SHALL stand in one outline, shaped as the recess the d
 - **WHEN** the application is open, in any state
 - **THEN** every label is whole and stands clear of its neighbors
 
-### Requirement: A hold's text is cut to its half
-Under any layout of the buttons, the hold's half of Up, Down, Left and Right SHALL cut its label
-to its half on `D_Main` less 5 px, 2 before it and 3 after, 46, 47, 24 and 14 px wide:
+### Requirement: A label is cut to its half
+Under any layout of the buttons, a tap's or a hold's half of Up, Down, Left and Right
+SHALL cut its label to the width `plate-fit` gives the half less 5 px, 2 before it and 3 after:
 the mark, then the text 1 px past it, or in its place with no mark, in what is left.
 A text wider than that SHALL be cut as `status-row` cuts a name,
-to its longest start no wider than that less 5 px, with `...` after it,
-and where under 5 px are left the half SHALL draw no text.
+to its longest start no wider than that less 5 px, with `...` after it;
+where under 5 px are left, or a mark's text reads `...` alone, the half SHALL draw no text.
 
 #### Scenario: The built-in labels
 - **WHEN** the application is launched with no folder `layout`
@@ -73,17 +73,16 @@ and where under 5 px are left the half SHALL draw no text.
   but Up's hold reads `mark: Enter`, Left's `mark: Up`, and Right's `mark: Enter` before its `text`
 - **THEN** Up's hold reads the Enter arrow and `effort h...` in x 16..51,
   Left's the up arrow and `cle...` in x 14..30, 2 px short of its half's end,
-  and Right's the Enter arrow alone, 4 px being left, in x 94..102 of a hold 17 px wide
+  and Right's the Enter arrow and `E...` in x 102..112 of a hold 27 px wide
 
-### Requirement: A tap and OK show the mark alone
-Under any layout of the buttons, a tap's half of Up, Down, Left and Right and each half of OK
+### Requirement: OK shows the mark alone
+Under any layout of the buttons, each half of OK
 SHALL draw its label's mark where `Where a label stands` puts a mark with no text beside it, and no text.
 
 #### Scenario: A mark alone
 - **WHEN** the folder's only file is the built-in layout written as its ten blocks,
-  but Up's tap adds `text: scroll`, OK's tap `text: send` and OK's hold `text: talk`,
-  and Left's tap reads `text: back` with no `mark`
-- **THEN** those four halves stand as `D_Main` draws them, but Left's tap, which is empty
+  but OK's tap adds `text: send` and OK's hold `text: talk`
+- **THEN** OK's element stands as `D_Main` draws it
 
 ### Requirement: A long text does not slow the screen
 Under any layout of the buttons, however long a label's text, the screen SHALL answer a press within a second.
@@ -91,7 +90,7 @@ Under any layout of the buttons, however long a label's text, the screen SHALL a
 #### Scenario: A label that fills its file
 - **WHEN** the folder's only file is 4096 bytes, the built-in layout written as its ten blocks, each field ended by LF,
   the `text` of Up's hold as many `W` as fill the file, and Back is tapped twice
-- **THEN** Up's hold reads the slash at x 11 and `WWWW...` in x 15..51,
+- **THEN** Up's hold reads the slash at x 8 and `WWWW...` in x 12..48,
   and the main screen is back within a second of the second tap
 
 ### Requirement: An unassigned half shows dots
