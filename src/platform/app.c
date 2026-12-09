@@ -114,7 +114,7 @@ static void app_perform(App* app, Action action) {
     }
 }
 
-/* The board goes first: a switch then holds this loop at least 700 ms. */
+/* The screen goes first: a switch then holds this loop at least 700 ms. */
 static void app_settle(App* app, Action action) {
     app_show_keymap(app);
     app_follow_options(app);

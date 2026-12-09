@@ -4,7 +4,7 @@
 
 #include "view_fit.h"
 
-/* The width the canvas's noteLayoutLabels gives the lines under the message. */
+/* The lines under the message keep 4 px clear of either edge of the screen. */
 static const size_t view_notice_width = 120;
 
 static const char* view_notice_reason(LayoutRejectionReason reason) {

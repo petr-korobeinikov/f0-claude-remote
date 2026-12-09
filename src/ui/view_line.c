@@ -2,8 +2,7 @@
 
 static const uint8_t view_line_rows = 7;
 
-/* A shorter picture sits on the line's rows with its spare row above, as the boards place the
- * arrows. */
+/* A shorter picture sits on the line's rows with its spare row above. */
 void view_line_draw_mark(Canvas* canvas, int32_t x, int32_t top, const Icon* mark) {
     uint8_t height = icon_get_height(mark);
     int32_t drop = height < view_line_rows ? (view_line_rows - height + 1) / 2 : 0;

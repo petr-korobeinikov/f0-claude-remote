@@ -20,7 +20,7 @@ static const char* const view_options_vibration_words[] = {"Off", "On"};
 
 static const char* const view_options_backlight_words[] = {"Auto", "On"};
 
-/* The canvas's E_options_unassigned_*: the half 1 px inside the preview's frame. */
+/* The preview's frame; the half fills it 1 px inside. */
 static const int32_t view_options_preview_x = 90;
 static const int32_t view_options_preview_top = 2;
 static const size_t view_options_preview_width = 25;

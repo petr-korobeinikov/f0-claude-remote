@@ -24,7 +24,7 @@ typedef void (*ViewUnassignedLookDraw)(Canvas* canvas, const ViewUnassignedHalf*
 
 static const size_t view_unassigned_inset = 1;
 
-/* The canvas's D_layout_fill_dots. */
+/* A dot every 4 px, rows 2 px apart, every second row shifted by 2. */
 static const ViewUnassignedLattice view_unassigned_dots = {
     .column_step = 4,
     .row_step = 2,
@@ -35,7 +35,8 @@ static const ViewUnassignedLattice view_unassigned_dots = {
     .odd = {0, 0, 0, 0},
 };
 
-/* The canvas's D_layout_fill_tread: `/` where column + row is even, `\` where it is odd. */
+/* 2 px strokes 4 px apart, rows 3 px apart, every second row shifted by 2;
+ * `/` where column + row is even, `\` where it is odd. */
 static const ViewUnassignedLattice view_unassigned_tread = {
     .column_step = 4,
     .row_step = 3,
@@ -46,7 +47,7 @@ static const ViewUnassignedLattice view_unassigned_tread = {
     .odd = {0, 0, 1, 1},
 };
 
-/* The canvas's D_layout_fill_cross: 5 by 5 about its middle. */
+/* A cross 5 by 5 about the half's middle. */
 static const size_t view_unassigned_cross_size = 5;
 static const ViewUnassignedStroke view_unassigned_cross_down = {-2, -2, 2, 2};
 static const ViewUnassignedStroke view_unassigned_cross_up = {-2, 2, 2, -2};
