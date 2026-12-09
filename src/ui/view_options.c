@@ -5,6 +5,8 @@
 #include "../core/scrollbar.h"
 #include "view_fit.h"
 #include "view_plate.h"
+#include "view_point.h"
+#include "view_rectangle.h"
 #include "view_unassigned.h"
 
 typedef void (
@@ -20,11 +22,8 @@ static const char* const view_options_vibration_words[] = {"Off", "On"};
 
 static const char* const view_options_backlight_words[] = {"Auto", "On"};
 
-/* The preview's frame; the half fills it 1 px inside. */
-static const int32_t view_options_preview_x = 90;
-static const int32_t view_options_preview_top = 2;
-static const size_t view_options_preview_width = 25;
-static const size_t view_options_preview_height = 9;
+/* The preview's frame, its y from its row's top. */
+static const ViewRectangle view_options_preview = {.x = 90, .y = 2, .width = 25, .height = 9};
 static const size_t view_options_preview_radius = 2;
 
 /* The text sits 1 px above the frame's middle, where the g of Backlight clears its bottom. */
@@ -37,19 +36,11 @@ static void
 static void
     view_options_draw_preview(Canvas* canvas, int32_t top, const char* const* words, size_t value) {
     UNUSED(words);
-    int32_t frame_top = top + view_options_preview_top;
-    canvas_draw_rframe(
-        canvas,
-        view_options_preview_x,
-        frame_top,
-        view_options_preview_width,
-        view_options_preview_height,
-        view_options_preview_radius);
-    ViewUnassignedHalf half = view_unassigned_half(
-        view_options_preview_x + 1,
-        frame_top + 1,
-        view_options_preview_width - 2,
-        view_options_preview_height - 2);
+    ViewRectangle frame =
+        view_rectangle_moved(&view_options_preview, (ViewPoint){.x = 0, .y = top});
+    view_rectangle_draw_rframe(canvas, &frame, view_options_preview_radius);
+    ViewRectangle inside = view_rectangle_inside(&frame);
+    ViewUnassignedHalf half = view_unassigned_half(&inside);
     view_unassigned_draw(canvas, &half, (UnassignedLook)value);
 }
 
@@ -65,15 +56,11 @@ static const ViewOptionsRow view_options_rows[OptionMAX] = {
     [OptionUnassigned] = {.name = "Unassigned", .draw_value = view_options_draw_preview},
 };
 
-static const int32_t view_options_first_top = 16;
-
 static const int32_t view_options_row_height = 15;
 
-/* Clear of the cursor's frame, which ends at x 125. */
-static const int32_t view_options_scrollbar_x = 127;
-
-/* From the first row's top to y 58, the last row's bottom. */
-static const size_t view_options_track_length = 43;
+/* Clear of the cursor's frame, which ends at x 125, from the first row's top to the last row's
+ * bottom: the rows start at its top. */
+static const ViewRectangle view_options_track = {.x = 127, .y = 16, .width = 1, .height = 43};
 
 static const int32_t view_options_track_dot_spacing = 2;
 
@@ -133,22 +120,23 @@ static void view_options_draw_scrollbar(Canvas* canvas, ScrollbarThumb thumb) {
     if(thumb.length == 0) {
         return;
     }
-    int32_t track_end = view_options_first_top + (int32_t)view_options_track_length;
-    for(int32_t y = view_options_first_top; y < track_end; y += view_options_track_dot_spacing) {
-        canvas_draw_dot(canvas, view_options_scrollbar_x, y);
+    int32_t last_row = view_rectangle_last_row(&view_options_track);
+    for(int32_t y = view_options_track.y; y <= last_row; y += view_options_track_dot_spacing) {
+        canvas_draw_dot(canvas, view_options_track.x, y);
     }
-    canvas_draw_box(
-        canvas,
-        view_options_scrollbar_x,
-        view_options_first_top + (int32_t)thumb.offset,
-        1,
-        thumb.length);
+    ViewRectangle box = {
+        .x = view_options_track.x,
+        .y = view_options_track.y + (int32_t)thumb.offset,
+        .width = view_options_track.width,
+        .height = thumb.length,
+    };
+    view_rectangle_draw_box(canvas, &box);
 }
 
 void view_options_draw(Canvas* canvas, const ViewState* state) {
     const OptionList* option_list = state->option_list;
     size_t shown_end = state->first_shown_row + option_list->shown_row_count;
-    int32_t top = view_options_first_top;
+    int32_t top = view_options_track.y;
 
     canvas_set_font(canvas, FontSecondary);
     view_options_draw_plate(canvas);
@@ -167,5 +155,5 @@ void view_options_draw(Canvas* canvas, const ViewState* state) {
             state->first_shown_row,
             option_list->row_count,
             option_list->shown_row_count,
-            view_options_track_length));
+            view_options_track.height));
 }

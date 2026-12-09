@@ -8,6 +8,9 @@
 #include "view_fit.h"
 #include "view_line.h"
 #include "view_plate.h"
+#include "view_point.h"
+#include "view_rectangle.h"
+#include "view_segment.h"
 #include "view_unassigned.h"
 
 static const uint8_t view_main_battery_cells = 20;
@@ -16,26 +19,18 @@ static const int32_t view_main_line_top = 2;
 static const size_t view_main_label_before = 2;
 static const size_t view_main_text_after = 3;
 static const size_t view_main_mark_after = 2;
-static const int32_t view_main_sent_x = 41;
-/* 2 px before the battery, which follows a press as the legend ends (keymap.c). */
-static const int32_t view_main_sent_end = 97;
-static const int32_t view_main_ok_left = 47;
-static const int32_t view_main_ok_right = 74;
-static const int32_t view_main_ok_top = 29;
-static const int32_t view_main_ok_bottom = 47;
+static const ViewPoint view_main_sent = {.x = 41, .y = 2};
+/* Ends 2 px before the battery, which follows a press as the legend ends (keymap.c). */
+static const size_t view_main_sent_width = 56;
+static const ViewRectangle view_main_ok_face = {.x = 47, .y = 29, .width = 28, .height = 19};
 /* x + y along the diagonal, the hold's last column in each row. */
 static const int32_t view_main_ok_diagonal = 101;
 /* The dots stay 2 px clear of the diagonal's line. */
 static const int32_t view_main_ok_dots_gap = 3;
 
-typedef struct {
-    int32_t x;
-    int32_t y;
-} ViewMainPoint;
-
 /* OK's middle lies on the diagonal, so each half has a middle of its own, where its cross or its
  * mark stands. */
-static const ViewMainPoint view_main_ok_middles[LayoutGestureMAX] = {
+static const ViewPoint view_main_ok_middles[LayoutGestureMAX] = {
     [LayoutGestureTap] = {.x = 68, .y = 42},
     [LayoutGestureHold] = {.x = 53, .y = 36},
 };
@@ -368,12 +363,14 @@ static void view_main_draw_ring(
 
 /* The canvas fills no triangle, so both halves of the diagonal go row by row. */
 static void view_main_draw_ok_half(Canvas* canvas, LayoutGesture gesture, Color color) {
+    int32_t last_row = view_rectangle_last_row(&view_main_ok_face);
+    int32_t last_column = view_rectangle_last_column(&view_main_ok_face);
     canvas_set_color(canvas, color);
-    for(int32_t y = view_main_ok_top; y <= view_main_ok_bottom; y++) {
+    for(int32_t y = view_main_ok_face.y; y <= last_row; y++) {
         if(gesture == LayoutGestureHold) {
-            canvas_draw_line(canvas, view_main_ok_left, y, view_main_ok_diagonal - y, y);
+            canvas_draw_line(canvas, view_main_ok_face.x, y, view_main_ok_diagonal - y, y);
         } else {
-            canvas_draw_line(canvas, view_main_ok_diagonal + 1 - y, y, view_main_ok_right, y);
+            canvas_draw_line(canvas, view_main_ok_diagonal + 1 - y, y, last_column, y);
         }
     }
     canvas_set_color(canvas, ColorBlack);
@@ -381,13 +378,8 @@ static void view_main_draw_ok_half(Canvas* canvas, LayoutGesture gesture, Color 
 
 static void
     view_main_draw_ok_unassigned(Canvas* canvas, LayoutGesture gesture, UnassignedLook look) {
-    ViewUnassignedHalf half = view_unassigned_half(
-        view_main_ok_left,
-        view_main_ok_top,
-        (size_t)(view_main_ok_right - view_main_ok_left + 1),
-        (size_t)(view_main_ok_bottom - view_main_ok_top + 1));
-    half.cross_x = view_main_ok_middles[gesture].x;
-    half.cross_y = view_main_ok_middles[gesture].y;
+    ViewUnassignedHalf half = view_unassigned_half(&view_main_ok_face);
+    half.cross = view_main_ok_middles[gesture];
     if(gesture == LayoutGestureHold) {
         half.sum_max = view_main_ok_diagonal - view_main_ok_dots_gap;
     } else {
@@ -406,7 +398,7 @@ static void view_main_draw_ok_mark(
     if(mark == NULL) {
         return;
     }
-    const ViewMainPoint* middle = &view_main_ok_middles[gesture];
+    const ViewPoint* middle = &view_main_ok_middles[gesture];
     canvas_set_color(canvas, color);
     canvas_draw_icon(
         canvas, middle->x - icon_get_width(mark) / 2, middle->y - icon_get_height(mark) / 2, mark);
@@ -418,20 +410,15 @@ static void view_main_draw_ok_button(
     const Layout* layout,
     const LayoutCell* flash,
     UnassignedLook look) {
-    canvas_draw_rframe(
-        canvas,
-        view_main_ok_left - 1,
-        view_main_ok_top - 1,
-        (size_t)(view_main_ok_right - view_main_ok_left + 3),
-        (size_t)(view_main_ok_bottom - view_main_ok_top + 3),
-        2);
+    ViewRectangle frame = view_rectangle_around(&view_main_ok_face);
+    view_rectangle_draw_rframe(canvas, &frame, 2);
+    int32_t last_row = view_rectangle_last_row(&view_main_ok_face);
+    ViewSegment diagonal = {
+        .start = {.x = view_main_ok_diagonal - view_main_ok_face.y, .y = view_main_ok_face.y},
+        .end = {.x = view_main_ok_diagonal - last_row, .y = last_row},
+    };
     /* Drawn whatever the hold: an assigned hold's rows cover it. */
-    canvas_draw_line(
-        canvas,
-        view_main_ok_diagonal - view_main_ok_top,
-        view_main_ok_top,
-        view_main_ok_diagonal - view_main_ok_bottom,
-        view_main_ok_bottom);
+    view_segment_draw(canvas, &diagonal);
     if(layout_cell_assigned(&layout->cells[KeymapKeyOk][LayoutGestureHold])) {
         view_main_draw_ok_half(canvas, LayoutGestureHold, ColorBlack);
     }
@@ -465,9 +452,8 @@ void view_main_draw(Canvas* canvas, const ViewState* state) {
     canvas_set_font(canvas, FontSecondary);
     if(state->sent != NULL) {
         ViewMainLabel sent = {.text = furi_string_alloc()};
-        view_main_label_cut(
-            canvas, &state->sent->label, (size_t)(view_main_sent_end - view_main_sent_x), &sent);
-        view_main_draw_line(canvas, view_main_sent_x, 2, &sent, ColorBlack);
+        view_main_label_cut(canvas, &state->sent->label, view_main_sent_width, &sent);
+        view_main_draw_line(canvas, view_main_sent.x, view_main_sent.y, &sent, ColorBlack);
         furi_string_free(sent.text);
     }
     if(state->legend) {
