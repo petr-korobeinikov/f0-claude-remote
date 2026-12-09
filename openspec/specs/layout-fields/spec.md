@@ -26,8 +26,9 @@ and a field with nothing after its space as one whose value is empty.
 
 #### Scenario: A field with no value
 - **WHEN** the folder's only file is `10-first` with `text: ` as the last line of Left's hold's block, the space its last byte
-- **THEN** the frame equals the one `On the card` gives but for Left's hold, which is unassigned and shows `main-screen`'s dots,
-  from x 5 to 29 in rows 35 and 39 and from x 7 to 31 in rows 37 and 41, with no plate
+- **THEN** the frame equals the one `On the card` gives but for Left's plate, its hold unassigned at its least, as `plate-fit` has it:
+  the plate stands in x 23..42, nothing left of it, and its hold shows `main-screen`'s dots, with no black,
+  at x 25 and 29 in rows 35 and 39 and at x 27 and 31 in rows 37 and 41
 
 ### Requirement: A field's line counts every line before it
 The application SHALL answer the core a field's line as its number in the file, from 1,

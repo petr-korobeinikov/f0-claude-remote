@@ -7,10 +7,11 @@ Says how wide a hold's plate stands on the main screen: as its label needs, with
 ## Requirements
 
 ### Requirement: A hold's plate fits its label
-Under any layout of the buttons, an assigned hold of Up, Down, Left and Right SHALL be as wide as its label, cut as `main-screen` cuts it, and 5 px:
+Under any layout of the buttons, a hold of Up, Down, Left and Right SHALL be as wide as its label, cut as `main-screen` cuts it, and 5 px,
+an unassigned hold's label 0 px wide:
 at least 11 px for Up and Down and 9 for Left, at most its half on `D_Main`, and for Right 9, 17 or 19 px, the least that holds it.
 The label SHALL stand centered, a spare pixel after it,
-and the half SHALL keep its edge beside its tap, the plate's outline and black following it.
+and the half SHALL keep its edge beside its tap, the plate's outline and its black or look following it.
 
 #### Scenario: Fitted
 - **WHEN** the folder's only file is the built-in layout written as its ten blocks, named `OpenSpec`,
@@ -19,12 +20,10 @@ and the half SHALL keep its edge beside its tap, the plate's outline and black f
 - **THEN** the frame equals `D_layout_fit_openspec`, the battery's box aside,
   but for Right's hold, which shows Enter's arrow in x 94..102 in place of the microphone
 
-### Requirement: An unassigned hold keeps its half
-Under any layout of the buttons, an unassigned hold of Up, Down, Left and Right SHALL keep its half on `D_Main`.
-
-#### Scenario: Halves left as they were
-- **WHEN** the folder's only file is `main-screen`'s `Halves on the board`'s
-- **THEN** the frame equals the one that scenario gives
+#### Scenario: At its least
+- **WHEN** the folder's only file is `main-screen`'s `The other halves`'
+- **THEN** Down's plate stands in x 43..67 and Left's in x 23..42, their holds 11 and 9 px wide beside their taps,
+  and nothing stands left of either plate in its rows
 
 ### Requirement: The core fits a plate
 How wide a hold's half stands, and how far into it its label starts, SHALL be decided in `src/core/`,

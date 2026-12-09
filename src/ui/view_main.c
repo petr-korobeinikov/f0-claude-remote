@@ -251,15 +251,12 @@ static void view_main_draw_plate(
         &hold_cell->label,
         halves[LayoutGestureHold].width - (size_t)view_main_label_inset - view_main_text_margin,
         &hold_label);
-    PlateFit fit = {.offset = (size_t)view_main_label_inset};
-    if(hold_assigned) {
-        fit = plate_fit(
-            hold_label.width,
-            (size_t)view_main_label_inset + view_main_text_margin,
-            plate->hold_widths,
-            plate->hold_width_count);
-        halves[LayoutGestureHold] = view_main_fit_hold(plate, fit.width);
-    }
+    PlateFit fit = plate_fit(
+        hold_label.width,
+        (size_t)view_main_label_inset + view_main_text_margin,
+        plate->hold_widths,
+        plate->hold_width_count);
+    halves[LayoutGestureHold] = view_main_fit_hold(plate, fit.width);
     const ViewMainHalf* tap = &halves[LayoutGestureTap];
     const ViewMainHalf* hold = &halves[LayoutGestureHold];
     const ViewMainHalf* left = tap->x < hold->x ? tap : hold;

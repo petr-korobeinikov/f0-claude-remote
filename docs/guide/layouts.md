@@ -118,6 +118,7 @@ A tap and either half of OK show the mark alone, and the text only after `Sent:`
 A hold shows the mark, then the text, cut with `...` past its half's room:
 about what `effort high`, `effort max`, `clear` and `Esc` take on Up, Down, Left and Right.
 A hold's black narrows to its label, its edge beside the tap kept.
+A hold no block names narrows to its least, 11 px on Up and Down and 9 on Left and Right.
 
 ## Mistakes
 
