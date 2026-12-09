@@ -6,13 +6,13 @@ button: Up
 gesture: tap
 action: pageup
 mark: PageUp
-text: page up
+text: PgUp
 
 button: Down
 gesture: tap
 action: pagedown
 mark: PageDown
-text: page down
+text: PgDn
 
 button: Left
 gesture: hold
