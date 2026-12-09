@@ -20,7 +20,9 @@ and the application SHALL neither make that folder nor write to it.
   `10-first` gives Up's hold `action: ctrl+x ctrl+x` with no `mark` and no `text`,
   and `20-second` leaves Down's hold out;
   and the application is launched, and its notice ended by a tap
-- **THEN** the main screen's frame equals `D_Main` but for the label of Up's hold, which it lacks,
+- **THEN** the main screen's frame equals `D_Main` outside Up's plate, x 3..67 of rows 14..24,
+  where the plate stands in x 43..67, its hold black with no label in x 43..55 and its tap as `D_Main`'s,
+  and nothing stands left of it;
   and the folder still holds the three files as planted
 
 #### Scenario: A file past the one opened

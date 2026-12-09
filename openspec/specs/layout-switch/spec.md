@@ -21,7 +21,7 @@ A file rejected on the way, and a block not loaded, SHALL bring no notice.
   the application is launched, its notice ended by a tap of OK, and Up is held twice
 - **THEN** the frames after the tap and each hold equal, the status row's end aside,
   `D_Main` with `Read` in the name's place
-  outside Up's plate, x 3..67 of rows 14..24, whose hold reads `next` in x 6..23;
+  outside Up's plate, x 3..67 of rows 14..24, which stands in x 31..67, its hold reading `next` in x 34..51;
   that with `OpenSpec` in the name's place and Down's hold as `main-screen`'s `The other halves` dots it;
   then the first again, and no hold brings a notice
 

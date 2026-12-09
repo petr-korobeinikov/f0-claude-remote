@@ -47,6 +47,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/charge.h`, `src/core/charge.c` | Says how many of the battery's cells a charge fills |
 | `src/core/charging.h`, `src/core/charging.c` | Says whether the device charges, as the firmware's status bar counts it |
 | `src/core/scrollbar.h`, `src/core/scrollbar.c` | Places a scrollbar's thumb on its track |
+| `src/core/plate_fit.h`, `src/core/plate_fit.c` | Fits a plate's half to its label |
 | `src/core/actions.h`, `src/core/actions.c` | Turns an action, with its keys, into calls on the transport |
 | `src/core/transport.h` | Names what the core needs of a link |
 | `src/ui/view_state.h` | Names what a frame shows |

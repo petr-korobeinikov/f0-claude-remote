@@ -26,8 +26,7 @@ and a field with nothing after its space as one whose value is empty.
 
 #### Scenario: A field with no value
 - **WHEN** the folder's only file is `10-first` with `text: ` as the last line of Left's hold's block, the space its last byte
-- **THEN** the frame equals `D_Main` but for the label of Up's hold, which it lacks,
-  and for Left's hold, which is unassigned and shows `main-screen`'s dots,
+- **THEN** the frame equals the one `On the card` gives but for Left's hold, which is unassigned and shows `main-screen`'s dots,
   from x 5 to 29 in rows 35 and 39 and from x 7 to 31 in rows 37 and 41, with no plate
 
 ### Requirement: A field's line counts every line before it

@@ -117,6 +117,7 @@ the last three as [terminal conflicts](https://code.claude.com/docs/en/keybindin
 A tap and either half of OK show the mark alone, and the text only after `Sent:` in the top row.
 A hold shows the mark, then the text, cut with `...` past its half's room:
 about what `effort high`, `effort max`, `clear` and `Esc` take on Up, Down, Left and Right.
+A hold's black narrows to its label, its edge beside the tap kept.
 
 ## Mistakes
 

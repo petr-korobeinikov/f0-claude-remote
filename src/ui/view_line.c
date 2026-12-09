@@ -1,7 +1,5 @@
 #include "view_line.h"
 
-#include "view_fit.h"
-
 static const uint8_t view_line_rows = 7;
 
 /* A shorter picture sits on the line's rows with its spare row above, as the boards place the
@@ -14,8 +12,4 @@ void view_line_draw_mark(Canvas* canvas, int32_t x, int32_t top, const Icon* mar
 
 void view_line_draw_str(Canvas* canvas, int32_t x, int32_t top, const char* str) {
     canvas_draw_str(canvas, x, top + view_line_rows, str);
-}
-
-void view_line_draw_fit_str(Canvas* canvas, int32_t x, int32_t top, size_t width, const char* str) {
-    view_fit_draw_str(canvas, x, top + view_line_rows, width, str);
 }
