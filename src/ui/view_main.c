@@ -13,6 +13,27 @@
 #include "view_segment.h"
 #include "view_unassigned.h"
 
+typedef struct {
+    int32_t x;
+    size_t width;
+} ViewMainHalf;
+
+/* edge is the outline's column the plate keeps; beside it stand the tap, the joint, then the
+ * hold. */
+typedef struct {
+    KeymapKey key;
+    int32_t y;
+    int32_t edge;
+    bool edge_left;
+    PlateFitPlate fit;
+} ViewMainPlate;
+
+typedef struct {
+    const Icon* mark;
+    FuriString* text;
+    size_t width;
+} ViewMainLabel;
+
 static const struct {
     int32_t line_top;
     int32_t mark_gap;
@@ -94,27 +115,6 @@ static const struct {
     .tap_mark = {.x = 113, .y = 48},
     .hold_width = 33,
 };
-
-typedef struct {
-    int32_t x;
-    size_t width;
-} ViewMainHalf;
-
-/* edge is the outline's column the plate keeps; beside it stand the tap, the joint, then the
- * hold. */
-typedef struct {
-    KeymapKey key;
-    int32_t y;
-    int32_t edge;
-    bool edge_left;
-    PlateFitPlate fit;
-} ViewMainPlate;
-
-typedef struct {
-    const Icon* mark;
-    FuriString* text;
-    size_t width;
-} ViewMainLabel;
 
 static const Color view_main_label_colors[LayoutGestureMAX] = {
     [LayoutGestureTap] = ColorBlack,

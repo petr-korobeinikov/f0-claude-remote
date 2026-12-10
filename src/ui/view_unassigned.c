@@ -53,16 +53,6 @@ static const struct {
     .size = 5,
 };
 
-ViewUnassignedHalf view_unassigned_half(const ViewRectangle* area) {
-    /* The middle of the cells inside the inset too, which takes as much from either side. */
-    return (ViewUnassignedHalf){
-        .area = *area,
-        .sum_min = INT32_MIN,
-        .sum_max = INT32_MAX,
-        .cross = view_rectangle_middle(area),
-    };
-}
-
 static bool view_unassigned_holds_sum(const ViewUnassignedHalf* half, int32_t sum) {
     return sum >= half->sum_min && sum <= half->sum_max;
 }
@@ -147,6 +137,16 @@ static const ViewUnassignedLookDraw view_unassigned_looks[UnassignedLookMAX] = {
     [UnassignedLookTread] = view_unassigned_draw_tread,
     [UnassignedLookCross] = view_unassigned_draw_cross,
 };
+
+ViewUnassignedHalf view_unassigned_half(const ViewRectangle* area) {
+    /* The middle of the cells inside the inset too, which takes as much from either side. */
+    return (ViewUnassignedHalf){
+        .area = *area,
+        .sum_min = INT32_MIN,
+        .sum_max = INT32_MAX,
+        .cross = view_rectangle_middle(area),
+    };
+}
 
 void view_unassigned_draw(Canvas* canvas, const ViewUnassignedHalf* half, UnassignedLook look) {
     view_unassigned_looks[look](canvas, half);

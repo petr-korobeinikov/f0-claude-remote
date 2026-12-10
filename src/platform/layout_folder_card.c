@@ -6,8 +6,6 @@
 #include "../core/layout_reader.h"
 #include "layout_source_file.h"
 
-static const char* const layout_folder_card_path = APP_DATA_PATH("layout");
-
 struct LayoutFolder {
     Storage* storage;
     File* directory;
@@ -17,6 +15,8 @@ struct LayoutFolder {
     LayoutReader* kept;
     LayoutReader* spare;
 };
+
+static const char* const layout_folder_card_path = APP_DATA_PATH("layout");
 
 /* The readers are allocated for the folder's life, so one path runs whatever the card holds. */
 LayoutFolder* layout_folder_card_alloc(void) {

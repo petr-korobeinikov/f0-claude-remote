@@ -5,13 +5,13 @@
 #include <furi_hal_bt.h>
 #include <storage/storage.h>
 
-static const uint32_t transport_bluetooth_nvm_ms = 200;
-
 typedef struct {
     Bt* bt;
     FuriHalBleProfileTemplate profile_template;
     FuriHalBleProfileBase* profile;
 } TransportBluetooth;
+
+static const uint32_t transport_bluetooth_nvm_ms = 200;
 
 /* Neither 0, the stock Remote's address, nor 0x0002, BadUSB's. */
 static BleProfileHidParams transport_bluetooth_params = {

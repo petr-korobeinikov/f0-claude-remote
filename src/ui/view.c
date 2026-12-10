@@ -20,23 +20,6 @@ typedef struct {
     const Icon* switch_mark;
 } ViewLink;
 
-static const ViewLink view_links[LinkMAX] = {
-    [LinkBluetooth] =
-        {
-            .mark = &I_bluetooth,
-            .no_link_mark = &I_bluetooth_off,
-            .no_link_message = "Reconnecting...",
-            .switch_mark = &I_usb,
-        },
-    [LinkUsb] =
-        {
-            .mark = &I_usb,
-            .no_link_mark = &I_usb_off,
-            .no_link_message = "Connect the cable",
-            .switch_mark = &I_bluetooth,
-        },
-};
-
 static const struct {
     ViewSegment rule;
     ViewPoint mark;
@@ -120,6 +103,23 @@ static const struct {
     .hint = {.x = 28, .y = 41},
     .mark = {.x = 51, .y = 49},
     .text = {.x = 62, .y = 56},
+};
+
+static const ViewLink view_links[LinkMAX] = {
+    [LinkBluetooth] =
+        {
+            .mark = &I_bluetooth,
+            .no_link_mark = &I_bluetooth_off,
+            .no_link_message = "Reconnecting...",
+            .switch_mark = &I_usb,
+        },
+    [LinkUsb] =
+        {
+            .mark = &I_usb,
+            .no_link_mark = &I_usb_off,
+            .no_link_message = "Connect the cable",
+            .switch_mark = &I_bluetooth,
+        },
 };
 
 /* OK's row is left empty, as its hint keeps the word, and Back's, as its hold starts no voice. */

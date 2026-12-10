@@ -3,10 +3,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* The firmware's fast advertising lasts 60 s (gap.c:430-435), and stopping sooner than the 30 s
- * Bluetooth gives pairing, plus the walk to the Mac's settings, cuts the link just paired. */
-static const uint32_t keymap_link_wait_ms = 60000;
-
 struct Keymap {
     const Layout* layout;
     const LayoutNotice* notice;
@@ -23,6 +19,14 @@ struct Keymap {
     const LayoutCell* action_cell;
 };
 
+typedef size_t (*KeymapStep)(size_t index, size_t count);
+
+typedef Action (*KeymapRowTap)(Keymap* keymap, KeymapKey key, Option option);
+
+/* The firmware's fast advertising lasts 60 s (gap.c:430-435), and stopping sooner than the 30 s
+ * Bluetooth gives pairing, plus the walk to the Mac's settings, cuts the link just paired. */
+static const uint32_t keymap_link_wait_ms = 60000;
+
 static const LayoutCell keymap_no_cell = {.action = ActionNone};
 
 static const KeymapKey keymap_no_voice_key = KeymapKeyMAX;
@@ -34,7 +38,10 @@ static const Link keymap_other_links[LinkMAX] = {
     [LinkUsb] = LinkBluetooth,
 };
 
-typedef size_t (*KeymapStep)(size_t index, size_t count);
+static const Action keymap_layout_steps[KeymapKeyMAX] = {
+    [KeymapKeyLeft] = ActionPreviousLayout,
+    [KeymapKeyRight] = ActionNextLayout,
+};
 
 static size_t keymap_next(size_t index, size_t count) {
     return (index + 1) % count;
@@ -119,19 +126,12 @@ static void keymap_forget_answer(Keymap* keymap) {
     keymap->action_cell = &keymap_no_cell;
 }
 
-typedef Action (*KeymapRowTap)(Keymap* keymap, KeymapKey key, Option option);
-
 static Action keymap_tap_option(Keymap* keymap, KeymapKey key, Option option) {
     size_t value_count = keymap->option_list->options[option].value_count;
     keymap->options[option] = keymap_steps[key](keymap->options[option], value_count);
 
     return ActionNone;
 }
-
-static const Action keymap_layout_steps[KeymapKeyMAX] = {
-    [KeymapKeyLeft] = ActionPreviousLayout,
-    [KeymapKeyRight] = ActionNextLayout,
-};
 
 static Action keymap_tap_layout(Keymap* keymap, KeymapKey key, Option option) {
     (void)keymap;

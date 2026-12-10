@@ -51,6 +51,15 @@ static void screen_no_next_layout_callback(void* context) {
     screen_set_state(screen, &state);
 }
 
+/* A timer of no ticks is not documented (event_loop_timer.h:69-74), so none stops it. */
+static void screen_set_timer(FuriEventLoopTimer* timer, uint32_t duration_ms) {
+    if(duration_ms > 0) {
+        furi_event_loop_timer_start(timer, furi_ms_to_ticks(duration_ms));
+    } else {
+        furi_event_loop_timer_stop(timer);
+    }
+}
+
 /* The state comes before the view port joins the GUI, which asks for a frame at once (gui.c:245-270). */
 Screen*
     screen_alloc(FuriEventLoop* event_loop, FuriMessageQueue* input_queue, const ViewState* state) {
@@ -104,15 +113,6 @@ void screen_set_state(Screen* screen, const ViewState* state) {
     screen->state = *state;
     furi_check(furi_mutex_release(screen->mutex) == FuriStatusOk);
     view_port_update(screen->view_port);
-}
-
-/* A timer of no ticks is not documented (event_loop_timer.h:69-74), so none stops it. */
-static void screen_set_timer(FuriEventLoopTimer* timer, uint32_t duration_ms) {
-    if(duration_ms > 0) {
-        furi_event_loop_timer_start(timer, furi_ms_to_ticks(duration_ms));
-    } else {
-        furi_event_loop_timer_stop(timer);
-    }
 }
 
 /* One set asks for one frame (screen_set_state): two would flash under the layout's name first. */

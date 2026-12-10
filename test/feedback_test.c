@@ -1,6 +1,8 @@
 #include "feedback.h"
 #include "test.h"
 
+static const Layout feedback_test_layout = {.name = "Next"};
+
 static const Action feedback_test_rest[] = {
     ActionNone,
     ActionVoiceStart,
@@ -38,8 +40,6 @@ static const KeySequence feedback_test_others[] = {
     KEY_SEQUENCE(TransportKeyPageUp, TransportKeyPageDown),
     {0},
 };
-
-static const Layout feedback_test_layout = {.name = "Next"};
 
 static void test_a_sent_action_and_voice_start_vibrate(void) {
     assert(feedback_vibrates(ActionSend, true));

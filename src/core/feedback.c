@@ -2,24 +2,6 @@
 
 static const uint32_t feedback_row_ms = 3000;
 
-bool feedback_vibrates(Action action, bool vibration) {
-    switch(action) {
-    case ActionSend:
-    case ActionVoiceStart:
-        return vibration;
-    case ActionNone:
-    case ActionVoiceStop:
-    case ActionExit:
-    case ActionGiveUp:
-    case ActionStartOver:
-    case ActionNextLayout:
-    case ActionPreviousLayout:
-        break;
-    }
-
-    return false;
-}
-
 /* The label names what flashed, so one list holds both. */
 static bool feedback_flashes(Action action) {
     switch(action) {
@@ -49,6 +31,24 @@ static bool feedback_step_alone(const KeySequence* sequence) {
     return key == TransportKeyArrowUp || key == TransportKeyArrowDown ||
            key == TransportKeyArrowLeft || key == TransportKeyArrowRight ||
            key == TransportKeyPageUp || key == TransportKeyPageDown;
+}
+
+bool feedback_vibrates(Action action, bool vibration) {
+    switch(action) {
+    case ActionSend:
+    case ActionVoiceStart:
+        return vibration;
+    case ActionNone:
+    case ActionVoiceStop:
+    case ActionExit:
+    case ActionGiveUp:
+    case ActionStartOver:
+    case ActionNextLayout:
+    case ActionPreviousLayout:
+        break;
+    }
+
+    return false;
 }
 
 /* Steps, by a line or by a page, come in series, and a flash longer than the gap between taps

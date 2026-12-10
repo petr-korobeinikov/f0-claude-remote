@@ -9,10 +9,93 @@
 
 #define LAYOUT_READER_TEST_COUNT(fields) (sizeof(fields) / sizeof((fields)[0]))
 
+typedef struct {
+    const char* name;
+    TransportKey key;
+} LayoutReaderTestKey;
+
+typedef struct {
+    const char* name;
+    LayoutMark mark;
+} LayoutReaderTestMark;
+
+/* 4047 characters fill a file of 4096 bytes after its Filetype and Version. */
+static const size_t layout_reader_test_long_name_length = 4047;
+
+/* 1338 times `up` fill a file of 4096 bytes whose name is one letter. */
+static const size_t layout_reader_test_long_action_keys = 1338;
+
+/* 4004 characters fill a file of 4096 bytes whose name is one letter, after Up's tap of `up`. */
+static const size_t layout_reader_test_long_text_length = 4004;
+
 static const LayoutSourceFakeField layout_reader_test_opening[] = {
     {"Filetype", "Claude Remote Layout"},
     {"Version", "1"},
     {"Name", "My layout"},
+};
+
+static const LayoutReaderTestKey layout_reader_test_keys[] = {
+    {"down", TransportKeyArrowDown},
+    {"left", TransportKeyArrowLeft},
+    {"right", TransportKeyArrowRight},
+    {"up", TransportKeyArrowUp},
+    {"backspace", TransportKeyBackspace},
+    {"ctrl+e", TransportKeyControlE},
+    {"ctrl+f", TransportKeyControlF},
+    {"ctrl+g", TransportKeyControlG},
+    {"ctrl+j", TransportKeyControlJ},
+    {"ctrl+k", TransportKeyControlK},
+    {"ctrl+l", TransportKeyControlL},
+    {"ctrl+n", TransportKeyControlN},
+    {"ctrl+o", TransportKeyControlO},
+    {"ctrl+p", TransportKeyControlP},
+    {"ctrl+q", TransportKeyControlQ},
+    {"ctrl+r", TransportKeyControlR},
+    {"ctrl+s", TransportKeyControlS},
+    {"ctrl+t", TransportKeyControlT},
+    {"ctrl+u", TransportKeyControlU},
+    {"ctrl+v", TransportKeyControlV},
+    {"ctrl+w", TransportKeyControlW},
+    {"ctrl+x", TransportKeyControlX},
+    {"ctrl+y", TransportKeyControlY},
+    {"delete", TransportKeyDelete},
+    {"end", TransportKeyEnd},
+    {"enter", TransportKeyEnter},
+    {"esc", TransportKeyEsc},
+    {"home", TransportKeyHome},
+    {"pagedown", TransportKeyPageDown},
+    {"pageup", TransportKeyPageUp},
+    {"space", TransportKeySpace},
+    {"tab", TransportKeyTab},
+};
+
+static const char* const layout_reader_test_reserved[] =
+    {"ctrl+a", "ctrl+b", "ctrl+c", "ctrl+d", "ctrl+h", "ctrl+i", "ctrl+m", "ctrl+z"};
+
+static const TransportKey layout_reader_test_reserved_keys[] = {
+    TransportKeyControlA,
+    TransportKeyControlB,
+    TransportKeyControlC,
+    TransportKeyControlD,
+    TransportKeyControlH,
+    TransportKeyControlI,
+    TransportKeyControlM,
+    TransportKeyControlZ,
+};
+
+static const LayoutReaderTestMark layout_reader_test_marks[] = {
+    {"Up", LayoutMarkArrowUp},
+    {"Down", LayoutMarkArrowDown},
+    {"Left", LayoutMarkArrowLeft},
+    {"Right", LayoutMarkArrowRight},
+    {"PageUp", LayoutMarkPageUp},
+    {"PageDown", LayoutMarkPageDown},
+    {"Enter", LayoutMarkEnter},
+    {"Command", LayoutMarkCommand},
+    {"Voice", LayoutMarkVoice},
+    {"command", LayoutMarkCommand},
+    {"VOICE", LayoutMarkVoice},
+    {"pageup", LayoutMarkPageUp},
 };
 
 static LayoutSource*
@@ -419,60 +502,6 @@ static void test_a_chord(void) {
     layout_reader_free(layout_reader);
 }
 
-typedef struct {
-    const char* name;
-    TransportKey key;
-} LayoutReaderTestKey;
-
-static const LayoutReaderTestKey layout_reader_test_keys[] = {
-    {"down", TransportKeyArrowDown},
-    {"left", TransportKeyArrowLeft},
-    {"right", TransportKeyArrowRight},
-    {"up", TransportKeyArrowUp},
-    {"backspace", TransportKeyBackspace},
-    {"ctrl+e", TransportKeyControlE},
-    {"ctrl+f", TransportKeyControlF},
-    {"ctrl+g", TransportKeyControlG},
-    {"ctrl+j", TransportKeyControlJ},
-    {"ctrl+k", TransportKeyControlK},
-    {"ctrl+l", TransportKeyControlL},
-    {"ctrl+n", TransportKeyControlN},
-    {"ctrl+o", TransportKeyControlO},
-    {"ctrl+p", TransportKeyControlP},
-    {"ctrl+q", TransportKeyControlQ},
-    {"ctrl+r", TransportKeyControlR},
-    {"ctrl+s", TransportKeyControlS},
-    {"ctrl+t", TransportKeyControlT},
-    {"ctrl+u", TransportKeyControlU},
-    {"ctrl+v", TransportKeyControlV},
-    {"ctrl+w", TransportKeyControlW},
-    {"ctrl+x", TransportKeyControlX},
-    {"ctrl+y", TransportKeyControlY},
-    {"delete", TransportKeyDelete},
-    {"end", TransportKeyEnd},
-    {"enter", TransportKeyEnter},
-    {"esc", TransportKeyEsc},
-    {"home", TransportKeyHome},
-    {"pagedown", TransportKeyPageDown},
-    {"pageup", TransportKeyPageUp},
-    {"space", TransportKeySpace},
-    {"tab", TransportKeyTab},
-};
-
-static const char* const layout_reader_test_reserved[] =
-    {"ctrl+a", "ctrl+b", "ctrl+c", "ctrl+d", "ctrl+h", "ctrl+i", "ctrl+m", "ctrl+z"};
-
-static const TransportKey layout_reader_test_reserved_keys[] = {
-    TransportKeyControlA,
-    TransportKeyControlB,
-    TransportKeyControlC,
-    TransportKeyControlD,
-    TransportKeyControlH,
-    TransportKeyControlI,
-    TransportKeyControlM,
-    TransportKeyControlZ,
-};
-
 static size_t layout_reader_test_names(TransportKey key) {
     size_t names = 0;
 
@@ -580,9 +609,6 @@ static void test_the_name_kept(void) {
     layout_reader_free(layout_reader);
 }
 
-/* 4047 characters fill a file of 4096 bytes after its Filetype and Version. */
-static const size_t layout_reader_test_long_name_length = 4047;
-
 static void test_the_longest_name(void) {
     char* name = layout_reader_test_repeat("a", layout_reader_test_long_name_length);
     const LayoutSourceFakeField fields[] = {
@@ -615,9 +641,6 @@ static void test_a_name_past_the_room(void) {
     free(name);
     layout_reader_free(layout_reader);
 }
-
-/* 1338 times `up` fill a file of 4096 bytes whose name is one letter. */
-static const size_t layout_reader_test_long_action_keys = 1338;
 
 static void test_a_long_action(void) {
     char* action = layout_reader_test_repeat("up ", layout_reader_test_long_action_keys);
@@ -697,26 +720,6 @@ static void test_labels(void) {
     layout_reader_free(layout_reader);
 }
 
-typedef struct {
-    const char* name;
-    LayoutMark mark;
-} LayoutReaderTestMark;
-
-static const LayoutReaderTestMark layout_reader_test_marks[] = {
-    {"Up", LayoutMarkArrowUp},
-    {"Down", LayoutMarkArrowDown},
-    {"Left", LayoutMarkArrowLeft},
-    {"Right", LayoutMarkArrowRight},
-    {"PageUp", LayoutMarkPageUp},
-    {"PageDown", LayoutMarkPageDown},
-    {"Enter", LayoutMarkEnter},
-    {"Command", LayoutMarkCommand},
-    {"Voice", LayoutMarkVoice},
-    {"command", LayoutMarkCommand},
-    {"VOICE", LayoutMarkVoice},
-    {"pageup", LayoutMarkPageUp},
-};
-
 static void test_every_mark_by_its_name(void) {
     LayoutReader* layout_reader = layout_reader_alloc();
 
@@ -771,9 +774,6 @@ static void test_next_layout(void) {
     assert(layout->cells[KeymapKeyOk][LayoutGestureHold].keys.count == 0);
     layout_reader_free(layout_reader);
 }
-
-/* 4004 characters fill a file of 4096 bytes whose name is one letter, after Up's tap of `up`. */
-static const size_t layout_reader_test_long_text_length = 4004;
 
 static void test_a_long_label(void) {
     char* text = layout_reader_test_repeat("a", layout_reader_test_long_text_length);

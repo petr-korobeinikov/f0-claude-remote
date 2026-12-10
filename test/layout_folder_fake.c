@@ -15,6 +15,12 @@ struct LayoutFolder {
     size_t read_count;
 };
 
+/* Each name is a copy freed at the next call, so the sanitizers stop a choice that kept one. */
+static void layout_folder_fake_drop_name(LayoutFolder* layout_folder) {
+    free(layout_folder->name);
+    layout_folder->name = NULL;
+}
+
 LayoutFolder* layout_folder_fake_alloc(const LayoutFolderFakeFile* files, size_t count) {
     LayoutFolder* layout_folder = malloc(sizeof(LayoutFolder));
     assert(layout_folder);
@@ -48,12 +54,6 @@ const char* layout_folder_fake_read_name(const LayoutFolder* layout_folder, size
     assert(index < layout_folder->read_count);
 
     return layout_folder->read_names[index];
-}
-
-/* Each name is a copy freed at the next call, so the sanitizers stop a choice that kept one. */
-static void layout_folder_fake_drop_name(LayoutFolder* layout_folder) {
-    free(layout_folder->name);
-    layout_folder->name = NULL;
 }
 
 void layout_folder_open(LayoutFolder* layout_folder) {

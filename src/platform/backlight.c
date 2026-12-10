@@ -9,21 +9,6 @@ struct Backlight {
     DisplayLight light;
 };
 
-Backlight* backlight_alloc(DisplayLight light) {
-    Backlight* backlight = malloc(sizeof(Backlight));
-    backlight->notification = furi_record_open(RECORD_NOTIFICATION);
-    backlight->light = DisplayLightAuto;
-    backlight_set(backlight, light);
-
-    return backlight;
-}
-
-void backlight_free(Backlight* backlight) {
-    backlight_set(backlight, DisplayLightAuto);
-    furi_record_close(RECORD_NOTIFICATION);
-    free(backlight);
-}
-
 static void backlight_leave(Backlight* backlight) {
     switch(backlight->light) {
     case DisplayLightOn:
@@ -48,6 +33,21 @@ static void backlight_enter(Backlight* backlight) {
     case DisplayLightAuto:
         break;
     }
+}
+
+Backlight* backlight_alloc(DisplayLight light) {
+    Backlight* backlight = malloc(sizeof(Backlight));
+    backlight->notification = furi_record_open(RECORD_NOTIFICATION);
+    backlight->light = DisplayLightAuto;
+    backlight_set(backlight, light);
+
+    return backlight;
+}
+
+void backlight_free(Backlight* backlight) {
+    backlight_set(backlight, DisplayLightAuto);
+    furi_record_close(RECORD_NOTIFICATION);
+    free(backlight);
 }
 
 void backlight_set(Backlight* backlight, DisplayLight light) {

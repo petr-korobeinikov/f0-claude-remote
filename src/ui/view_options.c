@@ -21,9 +21,10 @@ typedef struct {
     ViewOptionsValueDraw draw_value;
 } ViewOptionsRow;
 
-static const char* const view_options_vibration_words[] = {"Off", "On"};
-
-static const char* const view_options_backlight_words[] = {"Auto", "On"};
+typedef struct {
+    void (*draw)(Canvas* canvas, const ViewPoint* origin, const ViewState* state, Option option);
+    ViewPoint left_arrow;
+} ViewOptionsKind;
 
 static const struct {
     ViewPlate plate;
@@ -60,6 +61,22 @@ static const struct {
     .layout_name_width = 60,
 };
 
+static const int32_t view_options_row_height = 15;
+
+static const struct {
+    /* Clear of the cursor's frame, which ends at x 125, from the first row's top to the last
+     * row's bottom: the rows start at its top. */
+    ViewRectangle area;
+    int32_t dot_spacing;
+} view_options_track = {
+    .area = {.x = 127, .y = 16, .width = 1, .height = 43},
+    .dot_spacing = 2,
+};
+
+static const char* const view_options_vibration_words[] = {"Off", "On"};
+
+static const char* const view_options_backlight_words[] = {"Auto", "On"};
+
 static void view_options_draw_word(
     Canvas* canvas,
     const ViewPoint* origin,
@@ -95,18 +112,6 @@ static const ViewOptionsRow view_options_rows[OptionMAX] = {
          .words = view_options_backlight_words,
          .draw_value = view_options_draw_word},
     [OptionUnassigned] = {.name = "Unassigned", .draw_value = view_options_draw_preview},
-};
-
-static const int32_t view_options_row_height = 15;
-
-static const struct {
-    /* Clear of the cursor's frame, which ends at x 125, from the first row's top to the last
-     * row's bottom: the rows start at its top. */
-    ViewRectangle area;
-    int32_t dot_spacing;
-} view_options_track = {
-    .area = {.x = 127, .y = 16, .width = 1, .height = 43},
-    .dot_spacing = 2,
 };
 
 static void view_options_draw_plate(Canvas* canvas) {
@@ -148,11 +153,6 @@ static void view_options_draw_layout(
     view_point_draw_str_centered(canvas, &layout_name, furi_string_get_cstr(fit));
     furi_string_free(fit);
 }
-
-typedef struct {
-    void (*draw)(Canvas* canvas, const ViewPoint* origin, const ViewState* state, Option option);
-    ViewPoint left_arrow;
-} ViewOptionsKind;
 
 static const ViewOptionsKind view_options_kinds[OptionListRowKindMAX] = {
     [OptionListRowKindOption] = {.draw = view_options_draw_option, .left_arrow = {.x = 80, .y = 2}},

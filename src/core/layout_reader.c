@@ -4,6 +4,23 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* LayoutMark has no …MAX, as a switch is over it, so the marks are pairs. */
+#define LAYOUT_READER_MARKS 9
+
+struct LayoutReader {
+    Layout layout;
+    bool named[KeymapKeyMAX][LayoutGestureMAX];
+    TransportKey* keys;
+    size_t key_count;
+    char* texts;
+    size_t text_count;
+};
+
+typedef struct {
+    LayoutMark mark;
+    const char* name;
+} LayoutReaderMark;
+
 static const char* const layout_reader_type = "Claude Remote Layout";
 static const char* const layout_reader_version = "1";
 
@@ -11,6 +28,13 @@ static const size_t layout_reader_size_max = 4096;
 
 /* A key's name is a byte at least, with a space before the next. */
 static const size_t layout_reader_key_size_min = 2;
+
+static const KeymapKey layout_reader_no_button = KeymapKeyMAX;
+
+static const LayoutGesture layout_reader_no_gesture = LayoutGestureMAX;
+
+static const char* const layout_reader_voice = "voice";
+static const char* const layout_reader_next_layout = "next layout";
 
 static const char* const layout_reader_buttons[KeymapKeyMAX] = {
     [KeymapKeyUp] = "Up",
@@ -20,14 +44,10 @@ static const char* const layout_reader_buttons[KeymapKeyMAX] = {
     [KeymapKeyOk] = "OK",
 };
 
-static const KeymapKey layout_reader_no_button = KeymapKeyMAX;
-
 static const char* const layout_reader_gestures[LayoutGestureMAX] = {
     [LayoutGestureTap] = "tap",
     [LayoutGestureHold] = "hold",
 };
-
-static const LayoutGesture layout_reader_no_gesture = LayoutGestureMAX;
 
 /* Claude Code keeps Ctrl+C, D, H, I and M, and a terminal takes A, B and Z: those have no row. */
 static const char* const layout_reader_keys[TransportKeyMAX] = {
@@ -65,14 +85,6 @@ static const char* const layout_reader_keys[TransportKeyMAX] = {
     [TransportKeyTab] = "tab",
 };
 
-/* LayoutMark has no …MAX, as a switch is over it, so the marks are pairs. */
-#define LAYOUT_READER_MARKS 9
-
-typedef struct {
-    LayoutMark mark;
-    const char* name;
-} LayoutReaderMark;
-
 static const LayoutReaderMark layout_reader_marks[LAYOUT_READER_MARKS] = {
     {LayoutMarkArrowUp, "Up"},
     {LayoutMarkArrowDown, "Down"},
@@ -83,18 +95,6 @@ static const LayoutReaderMark layout_reader_marks[LAYOUT_READER_MARKS] = {
     {LayoutMarkEnter, "Enter"},
     {LayoutMarkCommand, "Command"},
     {LayoutMarkVoice, "Voice"},
-};
-
-static const char* const layout_reader_voice = "voice";
-static const char* const layout_reader_next_layout = "next layout";
-
-struct LayoutReader {
-    Layout layout;
-    bool named[KeymapKeyMAX][LayoutGestureMAX];
-    TransportKey* keys;
-    size_t key_count;
-    char* texts;
-    size_t text_count;
 };
 
 /* <ctype.h> is undefined for a negative char, which a byte above 0x7F is where char is signed. */

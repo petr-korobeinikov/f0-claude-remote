@@ -144,6 +144,13 @@ context: |
   reverse. A header is written for one consumer - a second consumer that needs
   half of it is asking for a second header.
 
+  A source file keeps one order: its includes, its `#define`s, its types -
+  the instance's `struct` first - its constants, its tables, its static
+  functions, and last its public functions, in the order its own header
+  declares them, then the interface it fulfills. A table is an array. An
+  object naming a function stands right after the last one it names, and a
+  constant naming a table stands among the tables.
+
   Types are `PascalCase` and in the singular, functions and variables
   `snake_case`. A file's name prefixes its content: `keymap.h` holds `Keymap`
   and `keymap_*`, and `alloc` and `free` open and close an instance's life. An
