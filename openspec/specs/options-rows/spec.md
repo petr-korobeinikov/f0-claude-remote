@@ -10,7 +10,7 @@ decided in the core, where the host suites pin it.
 ### Requirement: The cursor steps round the rows
 On the options, a tap on Down SHALL move the cursor to the next row, and a tap on Up to the one before,
 the first following the last and the last coming before the first, however many rows the list holds.
-The keymap's suite SHALL pin both ways on a list of four rows.
+The suite of the options' choice SHALL pin both ways on a list of four rows.
 
 #### Scenario: Down and up
 - **WHEN** the cursor stands on the first of four rows, and Down is tapped four times, then Up four times

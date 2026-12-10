@@ -23,7 +23,7 @@ The keymap SHALL take the layout the platform hands it after a move and answer i
 with a cell that holds no key.
 A tap or a hold whose press came before it SHALL not act,
 as `button-actions`' `A tap or hold acts on the screen it began on` has a changed screen,
-and the keymap's mode, link, wait, legend and options SHALL stand.
+and the keymap's mode, link, wait and legend, and the options' choice, SHALL stand.
 The keymap's suite SHALL pin it,
 and the platform SHALL hand the keymap the layout `layout-choice` answers.
 

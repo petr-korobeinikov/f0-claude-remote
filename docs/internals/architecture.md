@@ -28,6 +28,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/unassigned_look.h` | Names the looks an unassigned half takes |
 | `src/core/option_list.h` | Names what a list of options holds |
 | `src/core/option_list_builtin.h`, `src/core/option_list_builtin.c` | Holds the built-in lists of options |
+| `src/core/option_choice.h`, `src/core/option_choice.c` | Steps the options' cursor, or the row under it, by an arrow's tap |
 | `src/core/keymap_key.h` | Names the device's buttons |
 | `src/core/transport_key.h` | Names the keys the core can send |
 | `src/core/key_sequence.h` | Names the keys a tap or a hold sends, in their order |
@@ -42,7 +43,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/layout_folder.h` | Names what the core needs of the folder of layout files |
 | `src/core/layout_notice.h` | Names what the launch tells of a layout file |
 | `src/core/layout_choice.h`, `src/core/layout_choice.c` | Chooses which of the folder's layouts of the buttons the remote uses |
-| `src/core/keymap.h`, `src/core/keymap.c` | Maps a button event, a link change or the wait's end to an action, given the mode and what stands over it, by its layout |
+| `src/core/keymap.h`, `src/core/keymap.c` | Maps a button event, a link change or the wait's end to an action, given the mode with what stands over it, by its layout |
 | `src/core/feedback.h`, `src/core/feedback.c` | Says how an action confirms itself |
 | `src/core/deed.h`, `src/core/deed.c` | Says which deed an action earns |
 | `src/core/display.h`, `src/core/display.c` | Says what light a mode gives the display, given Backlight |
@@ -93,14 +94,16 @@ and the platform supplies it, as `transport_hid.c` does.
 1. `screen.c`, on the GUI thread: the view port's input callback puts the `InputEvent` on the input queue.
 2. `app.c`, on the event loop's thread: takes the event off the input queue.
 3. `keymap_input.c`: translates the firmware's key and type into the keymap's own.
-4. `keymap.c`: answers the action the layout gives the tap or hold, with the cell it comes from, given the mode and what stands over it, and moves them;
-   on the options, Left or Right on `Layout`'s row answers the action that asks for the next layout or the one before, with no cell.
+4. `keymap.c`: answers the action the layout gives the tap or hold, with the cell it comes from, given the mode with what stands over it, and moves them;
+   on the options, it hands an arrow's tap to `option_choice.c`, which moves the cursor or the value under it,
+   and answers Left or Right on `Layout`'s row with the action that asks for the next layout or the one before, with no cell.
 5. `actions.c`: presses and releases that cell's keys through `transport.h`.
 6. `transport_hid.c`: turns each key into its code, for the link in use.
 7. `transport_bluetooth.c` or `transport_usb.c`: puts the code into the link's report.
 
 Before step 5, `app.c` writes the layout, the notice, the mode, what stands over it, the button whose hold started voice,
-the link, the legend, the list of options, each option, the cursor and the first row shown `keymap.c` holds
+the link and the legend `keymap.c` holds,
+and the list of options, each option, the cursor and the first row shown `option_choice.c` holds,
 into the `ViewState` `screen.c` shows and sets it whole,
 hands `options_file.c` each option, which writes the options to the SD card unless it is the one held,
 then `transport_hid.c` that link, which switches to it unless it is the one in use.
@@ -130,9 +133,10 @@ and `backlight.c` goes dark, as `display.c` says of the new mode.
 
 At the opening, `app.c` hands `layout_choice.c` the name `options_file.c` reads from the SD card,
 the folder `layout_folder_card.c` reads, the built-in layout and the notice it writes,
-then `keymap.c` the layout it answers, that notice and the list `option_list_builtin.c` gives for the file `layout_choice_in_use` names,
-then `options_file.c` each option `keymap.c` opens with,
-and `keymap.c` the one `options_file.c` answers: read from the SD card, or the one handed where it reads none.
+then `option_choice.c` the list `option_list_builtin.c` gives for the file `layout_choice_in_use` names,
+then `options_file.c` each option `option_choice.c` opens with,
+and `option_choice.c` the one `options_file.c` answers: read from the SD card, or the one handed where it reads none,
+then `keymap.c` the layout `layout_choice.c` answers, that notice and the choice.
 
 The queues exist because every function of an event loop must be called from the thread that made it
 (documented: [`event_loop.h`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/furi/core/event_loop.h#L15)).

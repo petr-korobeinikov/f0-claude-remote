@@ -12,7 +12,8 @@ The options SHALL show as many of their rows at once as their list gives, from a
 which SHALL be the first row at the opening and SHALL move on a tap of Up or Down alone,
 and only when the cursor leaves the rows shown:
 to the cursor's row when it lies before them, and so that they end on it when it lies past them.
-The core SHALL hold it, the keymap's suite SHALL pin it, and the platform SHALL hand the screen the core's answer.
+The core SHALL hold it, the suites of the options' choice and of the keymap SHALL pin it,
+and the platform SHALL hand the screen the core's answer.
 
 #### Scenario: Down and up
 - **WHEN** the cursor stands on the first of four rows, three shown, and Down is tapped four times, then Up four times
@@ -29,7 +30,7 @@ The core SHALL hold it, the keymap's suite SHALL pin it, and the platform SHALL 
 - **THEN** the core answers the first row as the first shown each time
 
 #### Scenario: The platform follows
-- **WHEN** `git grep -n 'keymap_first_shown_row' -- src/platform` runs
+- **WHEN** `git grep -n 'option_choice_first_shown_row' -- src/platform` runs
 - **THEN** it prints one line of `app.c`, which gives the screen's state the first row shown
 
 ### Requirement: The core places the scrollbar's thumb

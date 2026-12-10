@@ -10,6 +10,7 @@
 #include "../core/feedback.h"
 #include "../core/layout_builtin.h"
 #include "../core/layout_choice.h"
+#include "../core/option_choice.h"
 #include "../core/option_list_builtin.h"
 #include "backlight.h"
 #include "battery.h"
@@ -32,6 +33,7 @@ struct App {
     OptionsFile* options_file;
     LayoutNotice layout_notice;
 
+    OptionChoice* option_choice;
     Keymap* keymap;
 
     NotificationApp* notification;
@@ -69,25 +71,30 @@ static void app_follow_keymap(App* app, ViewState* state) {
     state->voice_key = keymap_voice_key(app->keymap);
     state->link = keymap_link(app->keymap);
     state->legend = keymap_legend(app->keymap);
-    state->option_list = keymap_option_list(app->keymap);
+}
+
+static void app_follow_option_choice(App* app, ViewState* state) {
+    state->option_list = option_choice_list(app->option_choice);
 
     for(Option option = OptionVibration; option < OptionMAX; option++) {
-        state->options[option] = keymap_option(app->keymap, option);
+        state->options[option] = option_choice_value(app->option_choice, option);
     }
 
-    state->cursor = keymap_cursor(app->keymap);
-    state->first_shown_row = keymap_first_shown_row(app->keymap);
+    state->cursor = option_choice_cursor(app->option_choice);
+    state->first_shown_row = option_choice_first_shown_row(app->option_choice);
 }
 
 static void app_follow_options(App* app) {
     for(Option option = OptionVibration; option < OptionMAX; option++) {
-        options_file_set_option(app->options_file, option, keymap_option(app->keymap, option));
+        options_file_set_option(
+            app->options_file, option, option_choice_value(app->option_choice, option));
     }
 }
 
 static void app_show_keymap(App* app) {
     ViewState state = screen_state(app->screen);
     app_follow_keymap(app, &state);
+    app_follow_option_choice(app, &state);
     screen_set_state(app->screen, &state);
 }
 
@@ -101,7 +108,7 @@ static void app_perform(App* app, Action action) {
         dolphin_deed(app_dolphin_deeds[deed]);
     }
 
-    if(feedback_vibrates(action, keymap_option(app->keymap, OptionVibration))) {
+    if(feedback_vibrates(action, option_choice_value(app->option_choice, OptionVibration))) {
         notification_message(app->notification, &sequence_single_vibro);
     }
 
@@ -139,7 +146,8 @@ static void app_settle(App* app, Action action) {
 
     backlight_set(
         app->backlight,
-        display_light(keymap_mode(app->keymap), keymap_option(app->keymap, OptionBacklight)));
+        display_light(
+            keymap_mode(app->keymap), option_choice_value(app->option_choice, OptionBacklight)));
     app_follow_wait(app);
 }
 
@@ -215,23 +223,25 @@ App* app_alloc(void) {
         options_file_read_layout(app->options_file),
         &layout_builtin,
         &app->layout_notice);
-    app->keymap = keymap_alloc(
-        layout,
-        &app->layout_notice,
-        option_list_builtin_for(layout_choice_in_use(app->layout_choice)));
+    app->option_choice =
+        option_choice_alloc(option_list_builtin_for(layout_choice_in_use(app->layout_choice)));
 
     for(Option option = OptionVibration; option < OptionMAX; option++) {
-        size_t fallback = keymap_option(app->keymap, option);
-        keymap_set_option(
-            app->keymap, option, options_file_read_option(app->options_file, option, fallback));
+        size_t fallback = option_choice_value(app->option_choice, option);
+        option_choice_set_value(
+            app->option_choice,
+            option,
+            options_file_read_option(app->options_file, option, fallback));
     }
 
+    app->keymap = keymap_alloc(layout, &app->layout_notice, app->option_choice);
     app->notification = furi_record_open(RECORD_NOTIFICATION);
-    app->backlight = backlight_alloc(
-        display_light(keymap_mode(app->keymap), keymap_option(app->keymap, OptionBacklight)));
+    app->backlight = backlight_alloc(display_light(
+        keymap_mode(app->keymap), option_choice_value(app->option_choice, OptionBacklight)));
 
     ViewState state = {.flash = NULL, .sent = NULL, .no_next_layout = false};
     app_follow_keymap(app, &state);
+    app_follow_option_choice(app, &state);
     app->screen = screen_alloc(app->event_loop, app->input_queue, &state);
     /* Ahead of the transport: the loop serves the first reading before any link report
      * (event_loop.c:149, :552), so before the main screen. */
@@ -247,6 +257,7 @@ void app_free(App* app) {
     transport_hid_free(app->transport);
     battery_free(app->battery);
     keymap_free(app->keymap);
+    option_choice_free(app->option_choice);
     options_file_free(app->options_file);
     layout_choice_free(app->layout_choice);
     layout_folder_card_free(app->layout_folder);

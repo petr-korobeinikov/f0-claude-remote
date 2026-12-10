@@ -8,9 +8,10 @@ where the host suites pin them, with the platform only following.
 
 ### Requirement: The core holds the options' values
 The value of each of `options`' options, and the row their cursor stands on,
-SHALL be held in `src/core/` by the keymap, which answers them after every event,
-and whether an action vibrates the device SHALL be decided there from Vibration's value.
-The keymap's suite SHALL pin when a value or the cursor changes and when each stays,
+SHALL be held in `src/core/` by the options' choice, which answers them after every event;
+the keymap SHALL move it by an arrow's tap on the options alone,
+and whether an action vibrates the device SHALL be decided in the core from Vibration's value.
+The choice's suite and the keymap's SHALL pin when a value or the cursor changes, the keymap's when each stays,
 and the feedback's suite the buzz for either value.
 
 #### Scenario: Changed
@@ -33,6 +34,10 @@ and the feedback's suite the buzz for either value.
 - **THEN** it answers yes for each action of `button-actions`' `An action confirms itself with one buzz` with Vibration `On`,
   and no for every action with it `Off`
 
+#### Scenario: Apart from the keymap
+- **WHEN** `git grep -n -E 'cursor|shown_row|OptionList' -- src/core/keymap.c src/core/keymap.h` runs
+- **THEN** it prints nothing
+
 ### Requirement: The platform follows the options
 The platform SHALL show the options' list, their values and their cursor,
 keep the values on the SD card and buzz by the core's answers alone, at the opening as after an event.
@@ -40,7 +45,7 @@ Every unit SHALL reach an option by its name among the options,
 through no function named for one option and no comparison with an enumerator.
 
 #### Scenario: The platform follows
-- **WHEN** `git grep -n -E 'keymap_(option|cursor)' -- src/platform` runs
+- **WHEN** `git grep -n -E 'option_choice_(list|value|cursor)' -- src/platform` runs
 - **THEN** it prints eight lines of `app.c`:
   one hands the card its fallback, two give the backlight its light,
   three give the screen's state the list, the options and the cursor, one hands the card each option,
@@ -49,25 +54,3 @@ through no function named for one option and no comparison with an enumerator.
 #### Scenario: By its name alone
 - **WHEN** `git grep -n -E '_(vibration|backlight)\(|(==|!=) Option' -- src` runs
 - **THEN** it prints nothing
-
-### Requirement: The core takes the options the card holds
-The keymap SHALL open with each option at the value its list opens it with,
-and SHALL take from the platform, once, at the opening, the value read from the SD card, moving nothing else,
-whichever of its option's values it is.
-The keymap's suite SHALL pin both.
-
-#### Scenario: Opened
-- **WHEN** a keymap opens with a list whose every option opens with the second of two values
-- **THEN** it answers every option at its second value, and the cursor on the first row
-
-#### Scenario: Taken from the card
-- **WHEN** a keymap just opened is handed a saved value of each option, its other one and then the second
-- **THEN** it answers each in turn, and the other options, the cursor, the mode, the link and the wait it opened with
-
-#### Scenario: A value past two
-- **WHEN** a keymap opened with `options-list`'s `Another list` is handed the fourth value of its option of four
-- **THEN** it answers that option at its fourth value
-
-#### Scenario: Handed once
-- **WHEN** `git grep -n 'keymap_set_option' -- src/platform` runs
-- **THEN** it prints one line of `app.c`

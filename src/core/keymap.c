@@ -7,10 +7,7 @@ struct Keymap {
     const Layout* layout;
     const LayoutNotice* notice;
 
-    const OptionList* option_list;
-    size_t options[OptionMAX];
-    size_t cursor;
-    size_t first_shown_row;
+    OptionChoice* option_choice;
 
     Mode mode;
     Overlay overlay;
@@ -23,10 +20,6 @@ struct Keymap {
     KeymapWait wait;
     const LayoutCell* action_cell;
 };
-
-typedef size_t (*KeymapStep)(size_t index, size_t count);
-
-typedef Action (*KeymapRowTap)(Keymap* keymap, KeymapKey key, Option option);
 
 /* The firmware's fast advertising lasts 60 s (gap.c:430-435), and stopping sooner than the 30 s
  * Bluetooth gives pairing, plus the walk to the Mac's settings, cuts the link just paired. */
@@ -41,26 +34,6 @@ static const KeymapKey keymap_notice_key = KeymapKeyOk;
 static const Link keymap_other_links[LinkMAX] = {
     [LinkBluetooth] = LinkUsb,
     [LinkUsb] = LinkBluetooth,
-};
-
-static const Action keymap_layout_steps[KeymapKeyMAX] = {
-    [KeymapKeyLeft] = ActionPreviousLayout,
-    [KeymapKeyRight] = ActionNextLayout,
-};
-
-static size_t keymap_next(size_t index, size_t count) {
-    return (index + 1) % count;
-}
-
-static size_t keymap_previous(size_t index, size_t count) {
-    return (index + count - 1) % count;
-}
-
-static const KeymapStep keymap_steps[KeymapKeyMAX] = {
-    [KeymapKeyUp] = keymap_previous,
-    [KeymapKeyDown] = keymap_next,
-    [KeymapKeyLeft] = keymap_previous,
-    [KeymapKeyRight] = keymap_next,
 };
 
 static uint32_t keymap_mode_wait_ms(Mode mode) {
@@ -134,51 +107,14 @@ static void keymap_forget_answer(Keymap* keymap) {
     keymap->action_cell = &keymap_no_cell;
 }
 
-static Action keymap_tap_option(Keymap* keymap, KeymapKey key, Option option) {
-    size_t value_count = keymap->option_list->options[option].value_count;
-    keymap->options[option] = keymap_steps[key](keymap->options[option], value_count);
-
-    return ActionNone;
-}
-
-static Action keymap_tap_layout(Keymap* keymap, KeymapKey key, Option option) {
-    (void)keymap;
-    (void)option;
-
-    return keymap_layout_steps[key];
-}
-
-static const KeymapRowTap keymap_row_taps[OptionListRowKindMAX] = {
-    [OptionListRowKindOption] = keymap_tap_option,
-    [OptionListRowKindLayout] = keymap_tap_layout,
-};
-
-static void keymap_move_cursor(Keymap* keymap, size_t row) {
-    size_t shown_row_count = keymap->option_list->shown_row_count;
-
-    keymap->cursor = row;
-
-    if(row < keymap->first_shown_row) {
-        keymap->first_shown_row = row;
-    } else if(row >= keymap->first_shown_row + shown_row_count) {
-        keymap->first_shown_row = row + 1 - shown_row_count;
-    }
-}
-
 static Action keymap_tap_options(Keymap* keymap, KeymapKey key) {
-    const OptionList* option_list = keymap->option_list;
-
     if(key == KeymapKeyBack) {
         keymap_set_overlay(keymap, OverlayNone);
-    } else if(key == KeymapKeyUp || key == KeymapKeyDown) {
-        keymap_move_cursor(keymap, keymap_steps[key](keymap->cursor, option_list->row_count));
-    } else if(key == KeymapKeyLeft || key == KeymapKeyRight) {
-        const OptionListRow* row = &option_list->rows[keymap->cursor];
 
-        return keymap_row_taps[row->kind](keymap, key, row->option);
+        return ActionNone;
     }
 
-    return ActionNone;
+    return option_choice_tap(keymap->option_choice, key);
 }
 
 static bool keymap_ends_notice(KeymapKey key, KeymapEvent event) {
@@ -271,18 +207,11 @@ static Action keymap_handle_mode(Keymap* keymap, KeymapKey key, KeymapEvent even
 }
 
 Keymap*
-    keymap_alloc(const Layout* layout, const LayoutNotice* notice, const OptionList* option_list) {
+    keymap_alloc(const Layout* layout, const LayoutNotice* notice, OptionChoice* option_choice) {
     Keymap* keymap = malloc(sizeof(Keymap));
     keymap->layout = layout;
     keymap->notice = notice;
-    keymap->option_list = option_list;
-
-    for(Option option = OptionVibration; option < OptionMAX; option++) {
-        keymap->options[option] = option_list->options[option].opening_value;
-    }
-
-    keymap->cursor = 0;
-    keymap->first_shown_row = 0;
+    keymap->option_choice = option_choice;
     keymap->mode = ModeNoLink;
     keymap->overlay = notice->file[0] != '\0' ? OverlayNotice : OverlayNone;
     keymap->voice_key = keymap_no_voice_key;
@@ -379,10 +308,6 @@ void keymap_set_layout(Keymap* keymap, const Layout* layout) {
     keymap_forget_presses(keymap);
 }
 
-void keymap_set_option(Keymap* keymap, Option option, size_t value) {
-    keymap->options[option] = value;
-}
-
 const LayoutCell* keymap_action_cell(const Keymap* keymap) {
     return keymap->action_cell;
 }
@@ -421,20 +346,4 @@ Link keymap_link(const Keymap* keymap) {
 
 bool keymap_legend(const Keymap* keymap) {
     return keymap->legend;
-}
-
-const OptionList* keymap_option_list(const Keymap* keymap) {
-    return keymap->option_list;
-}
-
-size_t keymap_option(const Keymap* keymap, Option option) {
-    return keymap->options[option];
-}
-
-size_t keymap_cursor(const Keymap* keymap) {
-    return keymap->cursor;
-}
-
-size_t keymap_first_shown_row(const Keymap* keymap) {
-    return keymap->first_shown_row;
 }
