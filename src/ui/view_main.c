@@ -236,6 +236,14 @@ static const Icon* view_main_ok_mark_icon(LayoutGesture gesture, LayoutMark mark
     return view_main_mark_icon(mark);
 }
 
+static size_t view_main_mark_advance(const Icon* mark) {
+    if(mark == NULL) {
+        return 0;
+    }
+
+    return icon_get_width(mark) + view_main_label_spacing.mark_gap;
+}
+
 static PlateFitLabel view_main_fit_label(bool has_mark, bool has_text, size_t width) {
     PlateFitLabel fit = {.width = width};
 
@@ -267,8 +275,8 @@ static void view_main_label_measure(
     if(label->text != NULL) {
         FuriString* text = furi_string_alloc();
         furi_string_set_strn(text, label->text, most);
-        width += (mark != NULL ? view_main_label_spacing.mark_gap : 0) +
-                 canvas_string_width(canvas, furi_string_get_cstr(text));
+        width =
+            view_main_mark_advance(mark) + canvas_string_width(canvas, furi_string_get_cstr(text));
         furi_string_free(text);
     }
 
@@ -280,11 +288,10 @@ static void
     cut->mark = view_main_mark_icon(label->mark);
     cut->width = 0;
 
-    size_t taken = 0;
+    size_t taken = view_main_mark_advance(cut->mark);
 
     if(cut->mark != NULL) {
         cut->width = icon_get_width(cut->mark);
-        taken = cut->width + view_main_label_spacing.mark_gap;
     }
 
     furi_string_reset(cut->text);
@@ -313,11 +320,14 @@ static void view_main_draw_line(
 
     if(cut->mark != NULL) {
         view_line_draw_mark(canvas, x, top, cut->mark);
-        x += (int32_t)(icon_get_width(cut->mark) + view_main_label_spacing.mark_gap);
     }
 
     if(!furi_string_empty(cut->text)) {
-        view_line_draw_str(canvas, x, top, furi_string_get_cstr(cut->text));
+        view_line_draw_str(
+            canvas,
+            x + (int32_t)view_main_mark_advance(cut->mark),
+            top,
+            furi_string_get_cstr(cut->text));
     }
 
     canvas_set_color(canvas, ColorBlack);
