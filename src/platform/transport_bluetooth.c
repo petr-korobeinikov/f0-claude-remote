@@ -7,6 +7,7 @@
 
 typedef struct {
     Bt* bt;
+
     FuriHalBleProfileTemplate profile_template;
     FuriHalBleProfileBase* profile;
 } TransportBluetooth;

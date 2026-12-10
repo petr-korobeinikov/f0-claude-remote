@@ -8,9 +8,11 @@
 struct LayoutFolder {
     const LayoutFolderFakeFile* files;
     size_t count;
+
     bool listing;
     size_t next;
     char* name;
+
     char** read_names;
     size_t read_count;
 };

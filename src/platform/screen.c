@@ -5,14 +5,16 @@
 #include "../ui/view.h"
 
 struct Screen {
-    Gui* gui;
-    ViewPort* view_port;
-    FuriEventLoopTimer* flash_timer;
-    FuriEventLoopTimer* sent_timer;
-    FuriEventLoopTimer* no_next_layout_timer;
     /* The draw callback reads the state on the GUI thread. */
     FuriMutex* mutex;
     ViewState state;
+
+    FuriEventLoopTimer* flash_timer;
+    FuriEventLoopTimer* sent_timer;
+    FuriEventLoopTimer* no_next_layout_timer;
+
+    ViewPort* view_port;
+    Gui* gui;
 };
 
 /* Drawn with the state held, as the firmware's own views are (view.h:87-90): a state set waits for

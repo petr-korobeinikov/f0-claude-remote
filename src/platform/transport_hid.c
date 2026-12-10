@@ -7,6 +7,7 @@
 
 struct Transport {
     FuriMessageQueue* link_queue;
+
     const TransportLink* link;
     void* instance;
 };

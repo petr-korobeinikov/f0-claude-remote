@@ -6,6 +6,7 @@
 
 struct LayoutChoice {
     LayoutFolder* layout_folder;
+
     char in_use[LAYOUT_FOLDER_NAME_SIZE];
     char tried[LAYOUT_FOLDER_NAME_SIZE];
     char nearest[LAYOUT_FOLDER_NAME_SIZE];

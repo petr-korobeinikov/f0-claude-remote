@@ -10,8 +10,10 @@
 struct LayoutReader {
     Layout layout;
     bool named[KeymapKeyMAX][LayoutGestureMAX];
+
     TransportKey* keys;
     size_t key_count;
+
     char* texts;
     size_t text_count;
 };

@@ -6,16 +6,20 @@
 struct Keymap {
     const Layout* layout;
     const LayoutNotice* notice;
+
     const OptionList* option_list;
-    Mode mode;
-    bool pressed[KeymapKeyMAX];
-    KeymapKey voice_key;
-    Link link;
-    bool legend;
-    KeymapWait wait;
     size_t options[OptionMAX];
     size_t cursor;
     size_t first_shown_row;
+
+    Mode mode;
+    KeymapKey voice_key;
+    Link link;
+    bool legend;
+
+    bool pressed[KeymapKeyMAX];
+
+    KeymapWait wait;
     const LayoutCell* action_cell;
 };
 
@@ -183,12 +187,6 @@ Keymap*
     keymap->layout = layout;
     keymap->notice = notice;
     keymap->option_list = option_list;
-    keymap->mode = notice->file[0] != '\0' ? ModeNoticeNoLink : ModeNoLink;
-    keymap_forget_presses(keymap);
-    keymap->voice_key = keymap_no_voice_key;
-    keymap->link = LinkBluetooth;
-    keymap->legend = true;
-    keymap->wait = KeymapWaitStart;
 
     for(Option option = OptionVibration; option < OptionMAX; option++) {
         keymap->options[option] = option_list->options[option].opening_value;
@@ -196,6 +194,12 @@ Keymap*
 
     keymap->cursor = 0;
     keymap->first_shown_row = 0;
+    keymap->mode = notice->file[0] != '\0' ? ModeNoticeNoLink : ModeNoLink;
+    keymap->voice_key = keymap_no_voice_key;
+    keymap->link = LinkBluetooth;
+    keymap->legend = true;
+    keymap_forget_presses(keymap);
+    keymap->wait = KeymapWaitStart;
     keymap->action_cell = &keymap_no_cell;
 
     return keymap;

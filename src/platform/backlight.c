@@ -5,6 +5,7 @@
 
 struct Backlight {
     NotificationApp* notification;
+
     /* The lock is a counter (notification_app.c:229-247): taken twice it keeps the desktop lit. */
     DisplayLight light;
 };

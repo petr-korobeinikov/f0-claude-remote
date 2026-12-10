@@ -8,9 +8,11 @@
 
 struct LayoutFolder {
     Storage* storage;
+
     File* directory;
     bool listing;
     char name[LAYOUT_FOLDER_NAME_SIZE];
+
     /* A read goes into the spare, so the layout in use stands while the next is tried. */
     LayoutReader* kept;
     LayoutReader* spare;

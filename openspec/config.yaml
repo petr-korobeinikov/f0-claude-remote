@@ -105,6 +105,12 @@ context: |
   - A `return` follows a blank line unless it is the first statement of its
     block.
 
+  A struct's fields are grouped as declarations are, by what they
+  describe, with one blank line between two groups; fields that together
+  make one value - a point, a cell, a notice - are one group. An
+  instance's `alloc` sets its fields in the order they stand; where its
+  statements must come in another order, the fields follow it.
+
   A `switch` over an enum names every enumerator and has no `default:`:
   both builds run `-Wall -Werror`, so `-Wswitch` stops them at an
   enumerator a switch leaves out. What a function returns for a value no

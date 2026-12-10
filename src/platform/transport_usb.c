@@ -5,6 +5,7 @@
 
 typedef struct {
     FuriMessageQueue* link_queue;
+
     FuriHalUsbInterface* previous;
 } TransportUsb;
 

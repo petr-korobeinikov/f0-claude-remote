@@ -8,6 +8,7 @@
 struct Transport {
     TransportFakeEvent events[TRANSPORT_FAKE_EVENTS];
     size_t count;
+
     bool offered;
 };
 

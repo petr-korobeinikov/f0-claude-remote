@@ -26,15 +26,18 @@ struct App {
     FuriMessageQueue* charge_queue;
     FuriMessageQueue* charging_queue;
     FuriEventLoopTimer* wait_timer;
-    NotificationApp* notification;
-    Backlight* backlight;
-    Battery* battery;
-    Keymap* keymap;
+
     LayoutFolder* layout_folder;
     LayoutChoice* layout_choice;
-    LayoutNotice layout_notice;
     OptionsFile* options_file;
+    LayoutNotice layout_notice;
+
+    Keymap* keymap;
+
+    NotificationApp* notification;
+    Backlight* backlight;
     Screen* screen;
+    Battery* battery;
     Transport* transport;
 };
 
@@ -202,7 +205,6 @@ App* app_alloc(void) {
         app->event_loop, app->charging_queue, FuriEventLoopEventIn, app_charging_callback, app);
     app->wait_timer = furi_event_loop_timer_alloc(
         app->event_loop, app_wait_callback, FuriEventLoopTimerTypeOnce, app);
-    app->notification = furi_record_open(RECORD_NOTIFICATION);
     app->layout_folder = layout_folder_card_alloc();
     app->layout_choice = layout_choice_alloc(app->layout_folder);
     app->options_file = options_file_alloc();
@@ -223,6 +225,7 @@ App* app_alloc(void) {
             app->keymap, option, options_file_read_option(app->options_file, option, fallback));
     }
 
+    app->notification = furi_record_open(RECORD_NOTIFICATION);
     app->backlight = backlight_alloc(
         display_light(keymap_mode(app->keymap), keymap_option(app->keymap, OptionBacklight)));
 

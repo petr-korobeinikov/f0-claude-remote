@@ -8,6 +8,7 @@
 
 struct OptionsFile {
     Storage* storage;
+
     size_t options[OptionMAX];
     FuriString* layout;
 };

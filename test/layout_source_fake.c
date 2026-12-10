@@ -7,8 +7,9 @@
 struct LayoutSource {
     LayoutSourceFakeField* fields;
     size_t count;
-    size_t next;
     size_t size;
+
+    size_t next;
     size_t line;
     char* value;
 };
@@ -24,14 +25,14 @@ LayoutSource* layout_source_fake_alloc(const LayoutSourceFakeField* fields, size
     assert(source->fields);
     memcpy(source->fields, fields, count * sizeof(LayoutSourceFakeField));
     source->count = count;
-    source->next = 0;
     source->size = 0;
-    source->line = 0;
 
     for(size_t i = 0; i < count; i++) {
         source->size += layout_source_fake_line_size(&fields[i]);
     }
 
+    source->next = 0;
+    source->line = 0;
     source->value = NULL;
 
     return source;

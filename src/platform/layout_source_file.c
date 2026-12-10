@@ -10,6 +10,7 @@ struct LayoutSource {
     FlipperFormat* format;
     bool opened;
     size_t size;
+
     FuriString* value;
     bool stopped;
     size_t stop;

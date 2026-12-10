@@ -6,10 +6,11 @@
 #include "../core/charging.h"
 
 struct Battery {
-    Power* power;
-    FuriPubSubSubscription* subscription;
     FuriMessageQueue* charge_queue;
     FuriMessageQueue* charging_queue;
+
+    Power* power;
+    FuriPubSubSubscription* subscription;
 };
 
 static void battery_put_charging(Battery* battery, bool charging) {
