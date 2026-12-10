@@ -2,16 +2,14 @@
 
 #include <f0_claude_remote_icons.h>
 
-#include "../core/charge.h"
 #include "../core/layout_cell.h"
 #include "../core/plate_fit.h"
-#include "view_fit.h"
-#include "view_line.h"
+#include "view_battery.h"
+#include "view_label.h"
+#include "view_mark.h"
+#include "view_ok_button.h"
 #include "view_plate.h"
 #include "view_point.h"
-#include "view_rectangle.h"
-#include "view_segment.h"
-#include "view_unassigned.h"
 
 /* edge is the outline's column the plate keeps; beside it stand the tap, the joint, then the
  * hold. */
@@ -23,23 +21,15 @@ typedef struct {
     PlateFitPlate fit;
 } ViewMainPlate;
 
-typedef struct {
-    const Icon* mark;
-    FuriString* text;
-    size_t width;
-} ViewMainLabel;
-
 static const struct {
     int32_t line_top;
     /* A label keeps 2 px clear before it, and 3 after a text or 2 after a mark alone. */
     size_t before;
-    size_t mark_gap;
     size_t text_after;
     size_t mark_after;
 } view_main_label_spacing = {
     .line_top = 2,
     .before = 2,
-    .mark_gap = 1,
     .text_after = 3,
     .mark_after = 2,
 };
@@ -51,26 +41,6 @@ static const struct {
 } view_main_sent = {
     .line = {.x = 41, .y = 2},
     .width = 56,
-};
-
-static const struct {
-    ViewRectangle face;
-    /* OK's middle lies on the diagonal, so each half has a middle of its own, where its cross or
-     * its mark stands. */
-    ViewPoint middles[LayoutGestureMAX];
-    /* x + y along the diagonal, the hold's last column in each row. */
-    int32_t diagonal;
-    /* The dots stay 2 px clear of the diagonal's line. */
-    int32_t dots_gap;
-} view_main_ok = {
-    .face = {.x = 47, .y = 29, .width = 28, .height = 19},
-    .middles =
-        {
-            [LayoutGestureTap] = {.x = 68, .y = 42},
-            [LayoutGestureHold] = {.x = 53, .y = 36},
-        },
-    .diagonal = 101,
-    .dots_gap = 3,
 };
 
 static const ViewPoint view_main_recess = {.x = 38, .y = 15};
@@ -85,16 +55,6 @@ static const struct {
     .hold_text = {.x = 77, .y = 9},
     .tap_text = {.x = 106, .y = 9},
     .hold_width = 30,
-};
-
-static const struct {
-    ViewRectangle bar;
-    ViewPoint icon;
-    ViewPoint lightning;
-} view_main_battery = {
-    .bar = {.x = 101, .y = 4, .width = 20, .height = 4},
-    .icon = {.x = 99, .y = 2},
-    .lightning = {.x = 107, .y = 1},
 };
 
 static const struct {
@@ -200,50 +160,6 @@ static void view_main_draw_legend(Canvas* canvas) {
     view_point_draw_str(canvas, &view_main_legend.tap_text, "TAP");
 }
 
-static const Icon* view_main_mark_icon(LayoutMark mark) {
-    switch(mark) {
-    case LayoutMarkArrowUp:
-        return &I_up;
-    case LayoutMarkArrowDown:
-        return &I_down;
-    case LayoutMarkArrowLeft:
-        return &I_left;
-    case LayoutMarkArrowRight:
-        return &I_right;
-    case LayoutMarkPageUp:
-        return &I_page_up;
-    case LayoutMarkPageDown:
-        return &I_page_down;
-    case LayoutMarkEnter:
-        return &I_enter;
-    case LayoutMarkCommand:
-        return &I_slash;
-    case LayoutMarkVoice:
-        return &I_microphone_small;
-    case LayoutMarkNone:
-        break;
-    }
-
-    return NULL;
-}
-
-/* OK's hold has the room for the large microphone, which overflows a plate. */
-static const Icon* view_main_ok_mark_icon(LayoutGesture gesture, LayoutMark mark) {
-    if(gesture == LayoutGestureHold && mark == LayoutMarkVoice) {
-        return &I_microphone_9x13;
-    }
-
-    return view_main_mark_icon(mark);
-}
-
-static size_t view_main_mark_advance(const Icon* mark) {
-    if(mark == NULL) {
-        return 0;
-    }
-
-    return icon_get_width(mark) + view_main_label_spacing.mark_gap;
-}
-
 static PlateFitLabel view_main_fit_label(bool has_mark, bool has_text, size_t width) {
     PlateFitLabel fit = {.width = width};
 
@@ -265,85 +181,19 @@ static void view_main_label_measure(
     const LayoutLabel* label,
     size_t most,
     PlateFitLabel* measured) {
-    const Icon* mark = view_main_mark_icon(label->mark);
-    size_t width = 0;
-
-    if(mark != NULL) {
-        width = icon_get_width(mark);
-    }
-
-    if(label->text != NULL) {
-        FuriString* text = furi_string_alloc();
-        furi_string_set_strn(text, label->text, most);
-        width =
-            view_main_mark_advance(mark) + canvas_string_width(canvas, furi_string_get_cstr(text));
-        furi_string_free(text);
-    }
-
-    *measured = view_main_fit_label(mark != NULL, label->text != NULL, width);
+    size_t width = view_label_width(canvas, label, most);
+    *measured =
+        view_main_fit_label(view_mark_icon(label->mark) != NULL, label->text != NULL, width);
 }
 
 static void
-    view_main_label_cut(Canvas* canvas, const LayoutLabel* label, size_t room, ViewMainLabel* cut) {
-    cut->mark = view_main_mark_icon(label->mark);
-    cut->width = 0;
-
-    size_t taken = view_main_mark_advance(cut->mark);
-
-    if(cut->mark != NULL) {
-        cut->width = icon_get_width(cut->mark);
-    }
-
-    furi_string_reset(cut->text);
-
-    if(label->text != NULL && taken < room) {
-        view_fit_str(canvas, room - taken, label->text, cut->text);
-    }
-
-    /* A mark says more than an ellipsis alone. */
-    if(cut->mark != NULL && furi_string_equal_str(cut->text, "...")) {
-        furi_string_reset(cut->text);
-    }
-
-    if(!furi_string_empty(cut->text)) {
-        cut->width = taken + canvas_string_width(canvas, furi_string_get_cstr(cut->text));
-    }
-}
-
-static void view_main_draw_line(
-    Canvas* canvas,
-    int32_t x,
-    int32_t top,
-    const ViewMainLabel* cut,
-    Color color) {
-    canvas_set_color(canvas, color);
-
-    if(cut->mark != NULL) {
-        view_line_draw_mark(canvas, x, top, cut->mark);
-    }
-
-    if(!furi_string_empty(cut->text)) {
-        view_line_draw_str(
-            canvas,
-            x + (int32_t)view_main_mark_advance(cut->mark),
-            top,
-            furi_string_get_cstr(cut->text));
-    }
-
-    canvas_set_color(canvas, ColorBlack);
-}
-
-static void view_main_draw_label(
-    Canvas* canvas,
-    const ViewPlate* half,
-    const ViewMainLabel* cut,
-    Color color) {
+    view_main_draw_label(Canvas* canvas, const ViewPlate* half, const ViewLabel* cut, Color color) {
     bool has_text = !furi_string_empty(cut->text);
     PlateFitLabel fit = view_main_fit_label(cut->mark != NULL, has_text, cut->width);
     int32_t x = half->x + (int32_t)plate_fit_offset(half->width, &fit);
 
     if(cut->mark == NULL || has_text) {
-        view_main_draw_line(canvas, x, half->y + view_main_label_spacing.line_top, cut, color);
+        view_label_draw(canvas, x, half->y + view_main_label_spacing.line_top, cut, color);
 
         return;
     }
@@ -351,28 +201,6 @@ static void view_main_draw_label(
     canvas_set_color(canvas, color);
     view_plate_draw_lone_mark(canvas, &(ViewPoint){.x = x, .y = half->y}, cut->mark);
     canvas_set_color(canvas, ColorBlack);
-}
-
-/* As the firmware's status bar draws it (power.c:17-48); u8g2 draws no box of zero width
- * (u8g2_box.c:40). */
-static void view_main_draw_battery(Canvas* canvas, uint8_t charge, bool charging) {
-    view_point_draw_icon(canvas, &view_main_battery.icon, &I_battery);
-
-    ViewRectangle bar = view_main_battery.bar;
-    bar.width = charge_cells(charge, view_main_battery.bar.width);
-
-    if(bar.width > 0) {
-        view_rectangle_draw_box(canvas, &bar);
-    }
-
-    if(charging) {
-        canvas_set_bitmap_mode(canvas, true);
-        canvas_set_color(canvas, ColorWhite);
-        view_point_draw_icon(canvas, &view_main_battery.lightning, &I_charging_lightning_mask);
-        canvas_set_color(canvas, ColorBlack);
-        view_point_draw_icon(canvas, &view_main_battery.lightning, &I_charging_lightning);
-        canvas_set_bitmap_mode(canvas, false);
-    }
 }
 
 static void view_main_place_halves(
@@ -438,8 +266,8 @@ static void view_main_draw_plate(
             view_plate_draw_unassigned(canvas, half, look);
         }
 
-        ViewMainLabel cut = {.text = furi_string_alloc()};
-        view_main_label_cut(
+        ViewLabel cut = {.text = furi_string_alloc()};
+        view_label_cut(
             canvas,
             &cell->label,
             half->width - view_main_label_spacing.before - view_main_label_spacing.text_after,
@@ -466,93 +294,6 @@ static void view_main_draw_ring(
     view_main_draw_plate(canvas, &view_main_down_plate, layout, flash, look);
 }
 
-/* The canvas fills no triangle, so both halves of the diagonal go row by row. */
-static void view_main_draw_ok_half(Canvas* canvas, LayoutGesture gesture, Color color) {
-    int32_t last_row = view_rectangle_last_row(&view_main_ok.face);
-    int32_t last_column = view_rectangle_last_column(&view_main_ok.face);
-
-    canvas_set_color(canvas, color);
-
-    for(int32_t y = view_main_ok.face.y; y <= last_row; y++) {
-        if(gesture == LayoutGestureHold) {
-            canvas_draw_line(canvas, view_main_ok.face.x, y, view_main_ok.diagonal - y, y);
-        } else {
-            canvas_draw_line(canvas, view_main_ok.diagonal + 1 - y, y, last_column, y);
-        }
-    }
-
-    canvas_set_color(canvas, ColorBlack);
-}
-
-static void
-    view_main_draw_ok_unassigned(Canvas* canvas, LayoutGesture gesture, UnassignedLook look) {
-    ViewUnassignedHalf half = view_unassigned_half(&view_main_ok.face);
-    half.cross = view_main_ok.middles[gesture];
-
-    if(gesture == LayoutGestureHold) {
-        half.sum_max = view_main_ok.diagonal - view_main_ok.dots_gap;
-    } else {
-        half.sum_min = view_main_ok.diagonal + view_main_ok.dots_gap;
-    }
-
-    view_unassigned_draw(canvas, &half, look);
-}
-
-static void view_main_draw_ok_mark(
-    Canvas* canvas,
-    const Layout* layout,
-    LayoutGesture gesture,
-    Color color) {
-    const Icon* mark =
-        view_main_ok_mark_icon(gesture, layout->cells[KeymapKeyOk][gesture].label.mark);
-
-    if(mark == NULL) {
-        return;
-    }
-
-    const ViewPoint* middle = &view_main_ok.middles[gesture];
-
-    canvas_set_color(canvas, color);
-    canvas_draw_icon(
-        canvas, middle->x - icon_get_width(mark) / 2, middle->y - icon_get_height(mark) / 2, mark);
-    canvas_set_color(canvas, ColorBlack);
-}
-
-static void view_main_draw_ok_button(
-    Canvas* canvas,
-    const Layout* layout,
-    const LayoutCell* flash,
-    UnassignedLook look) {
-    ViewRectangle frame = view_rectangle_around(&view_main_ok.face);
-    view_rectangle_draw_rframe(canvas, &frame);
-
-    int32_t last_row = view_rectangle_last_row(&view_main_ok.face);
-    ViewSegment diagonal = {
-        .start = {.x = view_main_ok.diagonal - view_main_ok.face.y, .y = view_main_ok.face.y},
-        .end = {.x = view_main_ok.diagonal - last_row, .y = last_row},
-    };
-
-    /* Drawn whatever the hold: an assigned hold's rows cover it. */
-    view_segment_draw(canvas, &diagonal);
-
-    if(layout_cell_assigned(&layout->cells[KeymapKeyOk][LayoutGestureHold])) {
-        view_main_draw_ok_half(canvas, LayoutGestureHold, ColorBlack);
-    }
-
-    view_main_draw_ok_mark(canvas, layout, LayoutGestureHold, ColorWhite);
-    view_main_draw_ok_mark(canvas, layout, LayoutGestureTap, ColorBlack);
-
-    for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
-        if(!layout_cell_assigned(&layout->cells[KeymapKeyOk][gesture])) {
-            view_main_draw_ok_unassigned(canvas, gesture, look);
-        }
-
-        if(&layout->cells[KeymapKeyOk][gesture] == flash) {
-            view_main_draw_ok_half(canvas, gesture, ColorXOR);
-        }
-    }
-}
-
 static void view_main_draw_side_actions(
     Canvas* canvas,
     const Layout* layout,
@@ -573,21 +314,20 @@ void view_main_draw(Canvas* canvas, const ViewState* state) {
     canvas_set_font(canvas, FontSecondary);
 
     if(state->sent != NULL) {
-        ViewMainLabel sent = {.text = furi_string_alloc()};
-        view_main_label_cut(canvas, &state->sent->label, view_main_sent.width, &sent);
-        view_main_draw_line(
-            canvas, view_main_sent.line.x, view_main_sent.line.y, &sent, ColorBlack);
+        ViewLabel sent = {.text = furi_string_alloc()};
+        view_label_cut(canvas, &state->sent->label, view_main_sent.width, &sent);
+        view_label_draw(canvas, view_main_sent.line.x, view_main_sent.line.y, &sent, ColorBlack);
         furi_string_free(sent.text);
     }
 
     if(state->legend) {
         view_main_draw_legend(canvas);
     } else {
-        view_main_draw_battery(canvas, state->charge, state->charging);
+        view_battery_draw(canvas, state->charge, state->charging);
     }
 
     UnassignedLook look = (UnassignedLook)state->options[OptionUnassigned];
     view_main_draw_ring(canvas, state->layout, state->flash, look);
-    view_main_draw_ok_button(canvas, state->layout, state->flash, look);
+    view_ok_button_draw(canvas, state->layout, state->flash, look);
     view_main_draw_side_actions(canvas, state->layout, state->flash, look);
 }

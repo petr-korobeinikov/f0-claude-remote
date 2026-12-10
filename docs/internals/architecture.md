@@ -54,10 +54,14 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/ui/view_state.h` | Names what a frame shows |
 | `src/ui/view.h`, `src/ui/view.c` | Draws a mode's board and what stands over it |
 | `src/ui/view_main.h`, `src/ui/view_main.c` | Draws what only the main board shows |
+| `src/ui/view_ok_button.h`, `src/ui/view_ok_button.c` | Draws OK's button, halved on its diagonal |
+| `src/ui/view_battery.h`, `src/ui/view_battery.c` | Draws the battery as the firmware's status bar does |
 | `src/ui/view_options.h`, `src/ui/view_options.c` | Draws the options board's controls |
 | `src/ui/view_notice.h`, `src/ui/view_notice.c` | Draws the launch's notice |
 | `src/ui/view_plate.h`, `src/ui/view_plate.c` | Draws the parts of a plate |
 | `src/ui/view_unassigned.h`, `src/ui/view_unassigned.c` | Draws what an unassigned half shows |
+| `src/ui/view_label.h`, `src/ui/view_label.c` | Lays a label out on a line of the small font |
+| `src/ui/view_mark.h`, `src/ui/view_mark.c` | Gives a label's mark its picture |
 | `src/ui/view_line.h`, `src/ui/view_line.c` | Places a picture or a text on a line of the small font |
 | `src/ui/view_fit.h`, `src/ui/view_fit.c` | Cuts a text to a width |
 | `src/ui/view_point.h`, `src/ui/view_point.c` | Draws a picture or a text at a position, or moves it |

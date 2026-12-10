@@ -177,7 +177,7 @@ A suite of its own SHALL pin it, and the UI SHALL size the bar by that answer al
 
 #### Scenario: By that answer alone
 - **WHEN** `git grep -n 'charge_cells' -- src/ui src/platform` runs
-- **THEN** it prints one line of `view_main.c`
+- **THEN** it prints one line of `view_battery.c`
 
 ### Requirement: The core decides when the lightning shows at the opening
 Whether `app-screen`'s battery opens with its lightning SHALL be decided in `src/core/`:
@@ -494,8 +494,8 @@ and the UI SHALL tell an unassigned half by that answer alone.
 
 #### Scenario: By that answer alone
 - **WHEN** `git grep -n 'layout_cell_assigned' -- src/ui src/platform` runs
-- **THEN** it prints four lines of `view_main.c`: for a plate and for OK,
-  the one that paints an assigned hold and the one that dots an unassigned half
+- **THEN** it prints four lines, two for a plate and two of `view_ok_button.c`, for OK:
+  for each, the one that paints an assigned hold and the one that dots an unassigned half
 
 ### Requirement: The core says how long the row says there is no next layout
 For how long the status row says there is no next layout, as `status-row` has it, SHALL be decided in `src/core/`,
