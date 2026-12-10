@@ -22,6 +22,7 @@ and the platform supplies it, as `transport_hid.c` does.
 |---|---|
 | `src/core/action.h` | Names the remote's actions |
 | `src/core/mode.h` | Names the remote's modes |
+| `src/core/overlay.h` | Names what stands over a mode |
 | `src/core/link.h` | Names the remote's links |
 | `src/core/option.h` | Names the remote's options |
 | `src/core/unassigned_look.h` | Names the looks an unassigned half takes |
@@ -40,7 +41,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/layout_folder.h` | Names what the core needs of the folder of layout files |
 | `src/core/layout_notice.h` | Names what the launch tells of a layout file |
 | `src/core/layout_choice.h`, `src/core/layout_choice.c` | Chooses which of the folder's layouts of the buttons the remote uses |
-| `src/core/keymap.h`, `src/core/keymap.c` | Maps a button event, a link change or the wait's end to an action, given the mode, by its layout |
+| `src/core/keymap.h`, `src/core/keymap.c` | Maps a button event, a link change or the wait's end to an action, given the mode and what stands over it, by its layout |
 | `src/core/feedback.h`, `src/core/feedback.c` | Says how an action confirms itself |
 | `src/core/deed.h`, `src/core/deed.c` | Says which deed an action earns |
 | `src/core/display.h`, `src/core/display.c` | Says what light a mode gives the display, given Backlight |
@@ -51,7 +52,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/actions.h`, `src/core/actions.c` | Turns an action, with its keys, into calls on the transport |
 | `src/core/transport.h` | Names what the core needs of a link |
 | `src/ui/view_state.h` | Names what a frame shows |
-| `src/ui/view.h`, `src/ui/view.c` | Draws a mode's board |
+| `src/ui/view.h`, `src/ui/view.c` | Draws a mode's board and what stands over it |
 | `src/ui/view_main.h`, `src/ui/view_main.c` | Draws what only the main board shows |
 | `src/ui/view_options.h`, `src/ui/view_options.c` | Draws the options board's controls |
 | `src/ui/view_notice.h`, `src/ui/view_notice.c` | Draws the launch's notice |
@@ -82,13 +83,13 @@ and the platform supplies it, as `transport_hid.c` does.
 1. `screen.c`, on the GUI thread: the view port's input callback puts the `InputEvent` on the input queue.
 2. `app.c`, on the event loop's thread: takes the event off the input queue.
 3. `keymap_input.c`: translates the firmware's key and type into the keymap's own.
-4. `keymap.c`: answers the action the layout gives the tap or hold, with the cell it comes from, given the mode, and moves the mode;
+4. `keymap.c`: answers the action the layout gives the tap or hold, with the cell it comes from, given the mode and what stands over it, and moves them;
    on the options, Left or Right on `Layout`'s row answers the action that asks for the next layout or the one before, with no cell.
 5. `actions.c`: presses and releases that cell's keys through `transport.h`.
 6. `transport_hid.c`: turns each key into its code, for the link in use.
 7. `transport_bluetooth.c` or `transport_usb.c`: puts the code into the link's report.
 
-Before step 5, `app.c` writes the layout, the notice, the mode, the button whose hold started voice,
+Before step 5, `app.c` writes the layout, the notice, the mode, what stands over it, the button whose hold started voice,
 the link, the legend, the list of options, each option, the cursor and the first row shown `keymap.c` holds
 into the `ViewState` `screen.c` shows and sets it whole,
 hands `options_file.c` each option, which writes the options to the SD card unless it is the one held,

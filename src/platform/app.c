@@ -65,6 +65,7 @@ static void app_follow_keymap(App* app, ViewState* state) {
     state->layout = keymap_layout(app->keymap);
     state->notice = keymap_notice(app->keymap);
     state->mode = keymap_mode(app->keymap);
+    state->overlay = keymap_overlay(app->keymap);
     state->voice_key = keymap_voice_key(app->keymap);
     state->link = keymap_link(app->keymap);
     state->legend = keymap_legend(app->keymap);

@@ -13,6 +13,7 @@ struct Keymap {
     size_t first_shown_row;
 
     Mode mode;
+    Overlay overlay;
     KeymapKey voice_key;
     Link link;
     bool legend;
@@ -66,13 +67,9 @@ static uint32_t keymap_mode_wait_ms(Mode mode) {
     switch(mode) {
     case ModeNoLink:
     case ModeVoiceCut:
-    case ModeOptionsNoLink:
-    case ModeNoticeNoLink:
         return keymap_link_wait_ms;
     case ModeMain:
     case ModeVoice:
-    case ModeOptions:
-    case ModeNotice:
     case ModeStopped:
         break;
     }
@@ -110,6 +107,13 @@ static void keymap_set_screen(Keymap* keymap, Mode mode, Link link) {
 
 static void keymap_set_mode(Keymap* keymap, Mode mode) {
     keymap_set_screen(keymap, mode, keymap->link);
+}
+
+static void keymap_set_overlay(Keymap* keymap, Overlay overlay) {
+    if(overlay != keymap->overlay) {
+        keymap->overlay = overlay;
+        keymap_forget_presses(keymap);
+    }
 }
 
 static const LayoutCell*
@@ -161,11 +165,11 @@ static void keymap_move_cursor(Keymap* keymap, size_t row) {
     }
 }
 
-static Action keymap_tap_options(Keymap* keymap, KeymapKey key, Mode closed) {
+static Action keymap_tap_options(Keymap* keymap, KeymapKey key) {
     const OptionList* option_list = keymap->option_list;
 
     if(key == KeymapKeyBack) {
-        keymap_set_mode(keymap, closed);
+        keymap_set_overlay(keymap, OverlayNone);
     } else if(key == KeymapKeyUp || key == KeymapKeyDown) {
         keymap_move_cursor(keymap, keymap_steps[key](keymap->cursor, option_list->row_count));
     } else if(key == KeymapKeyLeft || key == KeymapKeyRight) {
@@ -181,55 +185,31 @@ static bool keymap_ends_notice(KeymapKey key, KeymapEvent event) {
     return key == keymap_notice_key && event == KeymapEventShort;
 }
 
-Keymap*
-    keymap_alloc(const Layout* layout, const LayoutNotice* notice, const OptionList* option_list) {
-    Keymap* keymap = malloc(sizeof(Keymap));
-    keymap->layout = layout;
-    keymap->notice = notice;
-    keymap->option_list = option_list;
+static Action
+    keymap_handle_overlay(Keymap* keymap, KeymapKey key, KeymapEvent event, bool leaving) {
+    switch(keymap->overlay) {
+    case OverlayNone:
+        break;
+    case OverlayOptions:
+        if(event == KeymapEventShort) {
+            return keymap_tap_options(keymap, key);
+        }
 
-    for(Option option = OptionVibration; option < OptionMAX; option++) {
-        keymap->options[option] = option_list->options[option].opening_value;
+        break;
+    case OverlayNotice:
+        if(keymap_ends_notice(key, event)) {
+            keymap_set_overlay(keymap, OverlayNone);
+        }
+
+        break;
     }
 
-    keymap->cursor = 0;
-    keymap->first_shown_row = 0;
-    keymap->mode = notice->file[0] != '\0' ? ModeNoticeNoLink : ModeNoLink;
-    keymap->voice_key = keymap_no_voice_key;
-    keymap->link = LinkBluetooth;
-    keymap->legend = true;
-    keymap_forget_presses(keymap);
-    keymap->wait = KeymapWaitStart;
-    keymap->action_cell = &keymap_no_cell;
-
-    return keymap;
+    return leaving ? ActionExit : ActionNone;
 }
 
-void keymap_free(Keymap* keymap) {
-    free(keymap);
-}
-
-Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
-    keymap_forget_answer(keymap);
-
+static Action keymap_handle_mode(Keymap* keymap, KeymapKey key, KeymapEvent event, bool leaving) {
     bool voice_key_released = key == keymap->voice_key && event == KeymapEventRelease;
-    bool gesture = event == KeymapEventShort || event == KeymapEventLong;
-    bool leaving = key == KeymapKeyBack && event == KeymapEventLong;
     const LayoutCell* cell = keymap_layout_cell(keymap, key, event);
-
-    if(event == KeymapEventPress) {
-        keymap->pressed[key] = true;
-    } else if(event == KeymapEventRelease) {
-        keymap->pressed[key] = false;
-    }
-
-    /* The long press fires 300 ms after the press and the tap comes with the release, so a gesture
-     * begun on another screen would act here on a press meant for that one: starting over, then
-     * Enter or voice on the main screen. Back's hold only leaves, which every screen but voice
-     * allows. */
-    if(gesture && !keymap->pressed[key] && !leaving) {
-        return ActionNone;
-    }
 
     switch(keymap->mode) {
     case ModeMain:
@@ -239,7 +219,7 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
 
         if(key == KeymapKeyBack) {
             if(event == KeymapEventShort) {
-                keymap_set_mode(keymap, ModeOptions);
+                keymap_set_overlay(keymap, OverlayOptions);
             }
 
             break;
@@ -261,12 +241,6 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
         keymap_set_mode(keymap, ModeMain);
 
         return ActionVoiceStop;
-    case ModeOptions:
-        if(event == KeymapEventShort) {
-            return keymap_tap_options(keymap, key, ModeMain);
-        }
-
-        break;
     case ModeVoiceCut:
         if(voice_key_released) {
             keymap_set_mode(keymap, ModeNoLink);
@@ -276,24 +250,6 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
     case ModeNoLink:
         if(key == KeymapKeyRight && event == KeymapEventLong) {
             keymap_set_screen(keymap, ModeNoLink, keymap_other_links[keymap->link]);
-        }
-
-        break;
-    case ModeOptionsNoLink:
-        if(event == KeymapEventShort) {
-            return keymap_tap_options(keymap, key, ModeNoLink);
-        }
-
-        break;
-    case ModeNotice:
-        if(keymap_ends_notice(key, event)) {
-            keymap_set_mode(keymap, ModeMain);
-        }
-
-        break;
-    case ModeNoticeNoLink:
-        if(keymap_ends_notice(key, event)) {
-            keymap_set_mode(keymap, ModeNoLink);
         }
 
         break;
@@ -312,6 +268,62 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
     }
 
     return leaving ? ActionExit : ActionNone;
+}
+
+Keymap*
+    keymap_alloc(const Layout* layout, const LayoutNotice* notice, const OptionList* option_list) {
+    Keymap* keymap = malloc(sizeof(Keymap));
+    keymap->layout = layout;
+    keymap->notice = notice;
+    keymap->option_list = option_list;
+
+    for(Option option = OptionVibration; option < OptionMAX; option++) {
+        keymap->options[option] = option_list->options[option].opening_value;
+    }
+
+    keymap->cursor = 0;
+    keymap->first_shown_row = 0;
+    keymap->mode = ModeNoLink;
+    keymap->overlay = notice->file[0] != '\0' ? OverlayNotice : OverlayNone;
+    keymap->voice_key = keymap_no_voice_key;
+    keymap->link = LinkBluetooth;
+    keymap->legend = true;
+    keymap_forget_presses(keymap);
+    keymap->wait = KeymapWaitStart;
+    keymap->action_cell = &keymap_no_cell;
+
+    return keymap;
+}
+
+void keymap_free(Keymap* keymap) {
+    free(keymap);
+}
+
+Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
+    keymap_forget_answer(keymap);
+
+    bool gesture = event == KeymapEventShort || event == KeymapEventLong;
+    bool leaving = key == KeymapKeyBack && event == KeymapEventLong;
+
+    if(event == KeymapEventPress) {
+        keymap->pressed[key] = true;
+    } else if(event == KeymapEventRelease) {
+        keymap->pressed[key] = false;
+    }
+
+    /* The long press fires 300 ms after the press and the tap comes with the release, so a gesture
+     * begun on another screen would act here on a press meant for that one: starting over, then
+     * Enter or voice on the main screen. Back's hold only leaves, which every screen but voice
+     * allows. */
+    if(gesture && !keymap->pressed[key] && !leaving) {
+        return ActionNone;
+    }
+
+    if(keymap->overlay != OverlayNone) {
+        return keymap_handle_overlay(keymap, key, event, leaving);
+    }
+
+    return keymap_handle_mode(keymap, key, event, leaving);
 }
 
 /* ModeStopped stays: stopping waits for the radio to go idle (furi_hal_bt.c:261-267), and stopping
@@ -334,34 +346,10 @@ Action keymap_set_connected(Keymap* keymap, bool connected) {
         }
 
         break;
-    case ModeOptions:
-        if(!connected) {
-            keymap_set_mode(keymap, ModeOptionsNoLink);
-        }
-
-        break;
     case ModeNoLink:
     case ModeVoiceCut:
         if(connected) {
             keymap_set_mode(keymap, ModeMain);
-        }
-
-        break;
-    case ModeOptionsNoLink:
-        if(connected) {
-            keymap_set_mode(keymap, ModeOptions);
-        }
-
-        break;
-    case ModeNotice:
-        if(!connected) {
-            keymap_set_mode(keymap, ModeNoticeNoLink);
-        }
-
-        break;
-    case ModeNoticeNoLink:
-        if(connected) {
-            keymap_set_mode(keymap, ModeNotice);
         }
 
         break;
@@ -379,6 +367,7 @@ Action keymap_time_out(Keymap* keymap) {
         return ActionNone;
     }
 
+    keymap_set_overlay(keymap, OverlayNone);
     keymap_set_mode(keymap, ModeStopped);
 
     return ActionGiveUp;
@@ -416,6 +405,10 @@ const LayoutNotice* keymap_notice(const Keymap* keymap) {
 
 Mode keymap_mode(const Keymap* keymap) {
     return keymap->mode;
+}
+
+Overlay keymap_overlay(const Keymap* keymap) {
+    return keymap->overlay;
 }
 
 KeymapKey keymap_voice_key(const Keymap* keymap) {

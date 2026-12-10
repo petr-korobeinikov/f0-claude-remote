@@ -11,9 +11,11 @@
 #include "../core/mode.h"
 #include "../core/option.h"
 #include "../core/option_list.h"
+#include "../core/overlay.h"
 
 typedef struct {
     Mode mode;
+    Overlay overlay;
     KeymapKey voice_key;
     Link link;
     bool legend;

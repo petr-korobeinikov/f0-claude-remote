@@ -12,6 +12,7 @@
 #include "mode.h"
 #include "option.h"
 #include "option_list.h"
+#include "overlay.h"
 
 typedef enum {
     KeymapEventPress,
@@ -56,6 +57,8 @@ const Layout* keymap_layout(const Keymap* keymap);
 const LayoutNotice* keymap_notice(const Keymap* keymap);
 
 Mode keymap_mode(const Keymap* keymap);
+
+Overlay keymap_overlay(const Keymap* keymap);
 
 KeymapKey keymap_voice_key(const Keymap* keymap);
 

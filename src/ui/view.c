@@ -223,7 +223,21 @@ static void view_draw_stopped(Canvas* canvas, Link link) {
     view_point_draw_str(canvas, &view_stopped.text, "exit");
 }
 
-void view_draw(Canvas* canvas, const ViewState* state) {
+static const Icon* view_link_mark(Mode mode, Link link) {
+    switch(mode) {
+    case ModeMain:
+    case ModeVoice:
+        return view_links[link].mark;
+    case ModeNoLink:
+    case ModeVoiceCut:
+    case ModeStopped:
+        break;
+    }
+
+    return view_links[link].no_link_mark;
+}
+
+static void view_draw_mode(Canvas* canvas, const ViewState* state) {
     switch(state->mode) {
     case ModeMain:
         view_draw_main_title_row(canvas, state);
@@ -231,10 +245,6 @@ void view_draw(Canvas* canvas, const ViewState* state) {
         break;
     case ModeVoice:
         view_draw_voice(canvas, state->link, state->layout->name, state->voice_key);
-        break;
-    case ModeOptions:
-        view_draw_title_row(canvas, view_links[state->link].mark, view_title.width, "Options");
-        view_options_draw(canvas, state);
         break;
     case ModeNoLink:
         view_draw_no_link(canvas, state->link, view_no_link.hint_x, "Keys are not sent");
@@ -244,23 +254,26 @@ void view_draw(Canvas* canvas, const ViewState* state) {
     case ModeVoiceCut:
         view_draw_voice_cut(canvas, state->link, state->voice_key);
         break;
-    case ModeOptionsNoLink:
-        view_draw_title_row(
-            canvas, view_links[state->link].no_link_mark, view_title.width, "Options");
-        view_options_draw(canvas, state);
-        break;
-    case ModeNotice:
-        view_draw_title_row(
-            canvas, view_links[state->link].mark, view_title.width, state->layout->name);
-        view_notice_draw(canvas, state->notice);
-        break;
-    case ModeNoticeNoLink:
-        view_draw_title_row(
-            canvas, view_links[state->link].no_link_mark, view_title.width, state->layout->name);
-        view_notice_draw(canvas, state->notice);
-        break;
     case ModeStopped:
         view_draw_stopped(canvas, state->link);
+        break;
+    }
+}
+
+void view_draw(Canvas* canvas, const ViewState* state) {
+    const Icon* mark = view_link_mark(state->mode, state->link);
+
+    switch(state->overlay) {
+    case OverlayNone:
+        view_draw_mode(canvas, state);
+        break;
+    case OverlayOptions:
+        view_draw_title_row(canvas, mark, view_title.width, "Options");
+        view_options_draw(canvas, state);
+        break;
+    case OverlayNotice:
+        view_draw_title_row(canvas, mark, view_title.width, state->layout->name);
+        view_notice_draw(canvas, state->notice);
         break;
     }
 }

@@ -251,9 +251,11 @@ static void test_tap_on_back_opens_the_options(void) {
     Keymap* keymap = keymap_test_alloc_connected();
     assert(keymap_handle(keymap, KeymapKeyBack, KeymapEventPress) == ActionNone);
     assert(keymap_handle(keymap, KeymapKeyBack, KeymapEventShort) == ActionNone);
-    assert(keymap_mode(keymap) == ModeOptions);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayOptions);
     assert(keymap_handle(keymap, KeymapKeyBack, KeymapEventRelease) == ActionNone);
-    assert(keymap_mode(keymap) == ModeOptions);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayOptions);
     keymap_free(keymap);
 }
 
@@ -287,8 +289,10 @@ static void test_back_stays_the_keymaps_in_any_layout(void) {
     Keymap* keymap = keymap_test_alloc_other_layout();
     assert(keymap_test_hold(keymap, KeymapKeyBack) == ActionExit);
     assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNone);
     assert(keymap_test_tap(keymap, KeymapKeyBack) == ActionNone);
-    assert(keymap_mode(keymap) == ModeOptions);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayOptions);
     keymap_free(keymap);
 }
 
@@ -450,7 +454,8 @@ static void test_nothing_else_answers_keys(void) {
     assert(keymap_handle(keymap, KeymapKeyBack, KeymapEventShort) == ActionNone);
     assert_no_keys(keymap);
     keymap_handle(keymap, KeymapKeyBack, KeymapEventRelease);
-    assert(keymap_mode(keymap) == ModeOptions);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayOptions);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventShort) == ActionNone);
     assert_no_keys(keymap);
@@ -1247,11 +1252,13 @@ static void test_tap_on_back_closes_the_options(void) {
     Keymap* keymap = keymap_test_alloc_options();
     assert(keymap_test_tap(keymap, KeymapKeyBack) == ActionNone);
     assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNone);
     keymap_free(keymap);
 
     keymap = keymap_test_alloc_options_no_link();
     assert(keymap_test_tap(keymap, KeymapKeyBack) == ActionNone);
     assert(keymap_mode(keymap) == ModeNoLink);
+    assert(keymap_overlay(keymap) == OverlayNone);
     keymap_free(keymap);
 }
 
@@ -1264,9 +1271,11 @@ static void test_tap_on_back_opens_nothing_elsewhere(void) {
 
     for(size_t i = 0; i < sizeof(keymaps) / sizeof(keymaps[0]); i++) {
         Mode mode = keymap_mode(keymaps[i]);
+        Overlay overlay = keymap_overlay(keymaps[i]);
 
         assert(keymap_test_tap(keymaps[i], KeymapKeyBack) == ActionNone);
         assert(keymap_mode(keymaps[i]) == mode);
+        assert(keymap_overlay(keymaps[i]) == overlay);
         keymap_free(keymaps[i]);
     }
 }
@@ -1277,6 +1286,7 @@ static void test_back_tap_begun_elsewhere_opens_nothing(void) {
     keymap_set_connected(keymap, true);
     assert(keymap_handle(keymap, KeymapKeyBack, KeymapEventShort) == ActionNone);
     assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNone);
     keymap_free(keymap);
 
     keymap = keymap_test_alloc_voice();
@@ -1284,6 +1294,22 @@ static void test_back_tap_begun_elsewhere_opens_nothing(void) {
     keymap_handle(keymap, KeymapKeyOk, KeymapEventRelease);
     assert(keymap_handle(keymap, KeymapKeyBack, KeymapEventShort) == ActionNone);
     assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNone);
+    keymap_free(keymap);
+}
+
+static void test_press_never_crosses_an_overlay(void) {
+    Keymap* keymap = keymap_test_alloc_connected();
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
+    keymap_test_tap(keymap, KeymapKeyBack);
+    assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventShort) == ActionNone);
+    assert(keymap_cursor(keymap) == 0);
+    keymap_free(keymap);
+
+    keymap = keymap_test_alloc_notice_connected();
+    keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
+    keymap_test_tap(keymap, KeymapKeyOk);
+    assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventShort) == ActionNone);
     keymap_free(keymap);
 }
 
@@ -1298,6 +1324,7 @@ static void test_options_act_only_on_held_back(void) {
             for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
                 Keymap* keymap = allocs[i]();
                 Mode mode = keymap_mode(keymap);
+                Overlay overlay = keymap_overlay(keymap);
                 bool back_tapped = key == KeymapKeyBack && event == KeymapEventShort;
                 Action expected = key == KeymapKeyBack && event == KeymapEventLong ? ActionExit :
                                                                                      ActionNone;
@@ -1307,7 +1334,8 @@ static void test_options_act_only_on_held_back(void) {
                 }
 
                 assert(keymap_handle(keymap, key, event) == expected);
-                assert((keymap_mode(keymap) != mode) == back_tapped);
+                assert(keymap_mode(keymap) == mode);
+                assert((keymap_overlay(keymap) != overlay) == back_tapped);
                 keymap_free(keymap);
             }
         }
@@ -1391,6 +1419,7 @@ static void test_side_tap_on_the_options_switches_the_option_under_the_cursor(vo
             Option option = keymap_test_option_list.rows[row].option;
             Keymap* keymap = allocs[i]();
             Mode mode = keymap_mode(keymap);
+            Overlay overlay = keymap_overlay(keymap);
 
             while(keymap_cursor(keymap) != row) {
                 keymap_test_tap(keymap, KeymapKeyDown);
@@ -1407,6 +1436,7 @@ static void test_side_tap_on_the_options_switches_the_option_under_the_cursor(vo
             }
 
             assert(keymap_mode(keymap) == mode);
+            assert(keymap_overlay(keymap) == overlay);
             keymap_free(keymap);
         }
     }
@@ -1453,11 +1483,13 @@ static void assert_side_tap_on_the_layout_row_answers(KeymapKey key, Action acti
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
         Keymap* keymap = allocs[i]();
         Mode mode = keymap_mode(keymap);
+        Overlay overlay = keymap_overlay(keymap);
         assert(keymap_test_tap(keymap, key) == action);
         assert(keymap_option(keymap, OptionVibration));
         assert(keymap_option(keymap, OptionBacklight));
         assert(keymap_cursor(keymap) == 0);
         assert(keymap_mode(keymap) == mode);
+        assert(keymap_overlay(keymap) == overlay);
         keymap_free(keymap);
     }
 }
@@ -1481,6 +1513,7 @@ static void test_up_or_down_tap_on_the_options_moves_the_cursor(void) {
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
         Keymap* keymap = allocs[i]();
         Mode mode = keymap_mode(keymap);
+        Overlay overlay = keymap_overlay(keymap);
         keymap_test_tap(keymap, KeymapKeyRight);
 
         for(size_t k = 0; k < sizeof(keys) / sizeof(keys[0]); k++) {
@@ -1491,6 +1524,7 @@ static void test_up_or_down_tap_on_the_options_moves_the_cursor(void) {
         }
 
         assert(keymap_mode(keymap) == mode);
+        assert(keymap_overlay(keymap) == overlay);
         keymap_free(keymap);
     }
 }
@@ -1561,9 +1595,11 @@ static void test_the_rows_shown_outlast_the_options(void) {
     assert(keymap_first_shown_row(keymap) == 1);
     keymap_test_tap(keymap, KeymapKeyBack);
     assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNone);
     assert(keymap_first_shown_row(keymap) == 1);
     keymap_test_tap(keymap, KeymapKeyBack);
-    assert(keymap_mode(keymap) == ModeOptions);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayOptions);
     assert(keymap_first_shown_row(keymap) == 1);
     keymap_test_tap(keymap, KeymapKeyLeft);
     assert(keymap_first_shown_row(keymap) == 1);
@@ -1591,8 +1627,7 @@ static void test_nothing_else_switches_an_option(void) {
         for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
             for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
                 Keymap* keymap = allocs[i]();
-                Mode mode = keymap_mode(keymap);
-                bool on_the_options = mode == ModeOptions || mode == ModeOptionsNoLink;
+                bool on_the_options = keymap_overlay(keymap) == OverlayOptions;
                 bool side = key == KeymapKeyLeft || key == KeymapKeyRight;
 
                 if(!on_the_options || !side || event != KeymapEventShort) {
@@ -1639,8 +1674,7 @@ static void test_nothing_else_moves_the_cursor(void) {
         for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
             for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
                 Keymap* keymap = allocs[i]();
-                Mode mode = keymap_mode(keymap);
-                bool on_the_options = mode == ModeOptions || mode == ModeOptionsNoLink;
+                bool on_the_options = keymap_overlay(keymap) == OverlayOptions;
                 bool vertical = key == KeymapKeyUp || key == KeymapKeyDown;
 
                 if(!on_the_options || !vertical || event != KeymapEventShort) {
@@ -1674,14 +1708,17 @@ static void test_every_option_outlasts_the_options(void) {
     keymap_test_tap(keymap, KeymapKeyRight);
     keymap_test_tap(keymap, KeymapKeyBack);
     assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNone);
     assert(keymap_test_tap(keymap, KeymapKeyUp) == ActionSend);
     keymap_set_connected(keymap, false);
     keymap_time_out(keymap);
     assert(keymap_mode(keymap) == ModeStopped);
+    assert(keymap_overlay(keymap) == OverlayNone);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_set_connected(keymap, true);
     keymap_test_tap(keymap, KeymapKeyBack);
-    assert(keymap_mode(keymap) == ModeOptions);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayOptions);
 
     for(size_t row = 0; row < keymap_test_option_list.row_count; row++) {
         assert(!keymap_option(keymap, keymap_test_option_list.rows[row].option));
@@ -1695,6 +1732,7 @@ static void test_cursor_outlasts_the_options(void) {
     keymap_test_tap(keymap, KeymapKeyDown);
     keymap_test_tap(keymap, KeymapKeyBack);
     assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNone);
     assert(keymap_cursor(keymap) == 1);
     assert(keymap_test_tap(keymap, KeymapKeyDown) == ActionSend);
     assert(keymap_cursor(keymap) == 1);
@@ -1702,26 +1740,32 @@ static void test_cursor_outlasts_the_options(void) {
     assert(keymap_cursor(keymap) == 1);
     keymap_time_out(keymap);
     assert(keymap_mode(keymap) == ModeStopped);
+    assert(keymap_overlay(keymap) == OverlayNone);
     assert(keymap_cursor(keymap) == 1);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_set_connected(keymap, true);
     assert(keymap_cursor(keymap) == 1);
     keymap_test_tap(keymap, KeymapKeyBack);
-    assert(keymap_mode(keymap) == ModeOptions);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayOptions);
     assert(keymap_cursor(keymap) == 1);
     keymap_free(keymap);
 }
 
-static void test_link_moves_the_options_between_their_modes(void) {
+static void test_link_moves_the_mode_under_the_options(void) {
     Keymap* keymap = keymap_test_alloc_options();
     assert(keymap_set_connected(keymap, false) == ActionNone);
-    assert(keymap_mode(keymap) == ModeOptionsNoLink);
+    assert(keymap_mode(keymap) == ModeNoLink);
+    assert(keymap_overlay(keymap) == OverlayOptions);
     assert(keymap_set_connected(keymap, false) == ActionNone);
-    assert(keymap_mode(keymap) == ModeOptionsNoLink);
+    assert(keymap_mode(keymap) == ModeNoLink);
+    assert(keymap_overlay(keymap) == OverlayOptions);
     assert(keymap_set_connected(keymap, true) == ActionNone);
-    assert(keymap_mode(keymap) == ModeOptions);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayOptions);
     assert(keymap_set_connected(keymap, true) == ActionNone);
-    assert(keymap_mode(keymap) == ModeOptions);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayOptions);
     keymap_free(keymap);
 }
 
@@ -1737,7 +1781,8 @@ static void test_tap_through_a_drop_on_the_options_does_nothing(void) {
     keymap_handle(keymap, KeymapKeyBack, KeymapEventPress);
     keymap_set_connected(keymap, true);
     assert(keymap_handle(keymap, KeymapKeyBack, KeymapEventShort) == ActionNone);
-    assert(keymap_mode(keymap) == ModeOptions);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayOptions);
     keymap_free(keymap);
 }
 
@@ -1745,11 +1790,13 @@ static void test_wait_ends_the_options_with_give_up(void) {
     Keymap* keymap = keymap_test_alloc_options();
     assert(keymap_wait_ms(keymap) == 0);
     assert(keymap_time_out(keymap) == ActionNone);
-    assert(keymap_mode(keymap) == ModeOptions);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayOptions);
     keymap_set_connected(keymap, false);
     assert(keymap_wait_ms(keymap) == 60000);
     assert(keymap_time_out(keymap) == ActionGiveUp);
     assert(keymap_mode(keymap) == ModeStopped);
+    assert(keymap_overlay(keymap) == OverlayNone);
     keymap_free(keymap);
 }
 
@@ -1770,6 +1817,7 @@ static void test_options_keep_the_wait_but_for_the_link(void) {
     keymap_handle(keymap, KeymapKeyBack, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyBack, KeymapEventShort);
     assert(keymap_mode(keymap) == ModeNoLink);
+    assert(keymap_overlay(keymap) == OverlayNone);
     assert(keymap_wait(keymap) == KeymapWaitKeep);
     keymap_free(keymap);
 
@@ -1777,6 +1825,7 @@ static void test_options_keep_the_wait_but_for_the_link(void) {
     keymap_handle(keymap, KeymapKeyBack, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyBack, KeymapEventShort);
     assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNone);
     assert(keymap_wait(keymap) == KeymapWaitKeep);
     keymap_free(keymap);
 }
@@ -1854,29 +1903,34 @@ static void test_legend_stays_away(void) {
     keymap_handle(keymap, KeymapKeyOk, KeymapEventLong);
     keymap_handle(keymap, KeymapKeyOk, KeymapEventRelease);
     assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNone);
     assert(!keymap_legend(keymap));
     keymap_test_tap(keymap, KeymapKeyBack);
     keymap_test_tap(keymap, KeymapKeyBack);
     assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNone);
     assert(!keymap_legend(keymap));
     keymap_set_connected(keymap, false);
     keymap_time_out(keymap);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_set_connected(keymap, true);
     assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNone);
     assert(!keymap_legend(keymap));
     keymap_free(keymap);
 }
 
 static void test_fresh_keymap_with_a_notice_opens_on_it(void) {
     Keymap* keymap = keymap_test_alloc_notice();
-    assert(keymap_mode(keymap) == ModeNoticeNoLink);
+    assert(keymap_mode(keymap) == ModeNoLink);
+    assert(keymap_overlay(keymap) == OverlayNotice);
     assert(keymap_wait(keymap) == KeymapWaitStart);
     assert(keymap_notice(keymap) == &keymap_test_notice);
     keymap_free(keymap);
 
     keymap = keymap_test_alloc();
     assert(keymap_mode(keymap) == ModeNoLink);
+    assert(keymap_overlay(keymap) == OverlayNone);
     assert(keymap_wait(keymap) == KeymapWaitStart);
     keymap_free(keymap);
 }
@@ -1886,25 +1940,31 @@ static void test_tap_ok_ends_the_notice(void) {
     keymap_handle(keymap, KeymapKeyOk, KeymapEventPress);
     assert(keymap_handle(keymap, KeymapKeyOk, KeymapEventShort) == ActionNone);
     assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNone);
     assert(keymap_wait(keymap) == KeymapWaitKeep);
     keymap_handle(keymap, KeymapKeyOk, KeymapEventRelease);
     assert(keymap_test_tap(keymap, KeymapKeyUp) == ActionSend);
     assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNone);
     keymap_set_connected(keymap, false);
     assert(keymap_mode(keymap) == ModeNoLink);
+    assert(keymap_overlay(keymap) == OverlayNone);
     keymap_set_connected(keymap, true);
     assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNone);
     keymap_free(keymap);
 
     keymap = keymap_test_alloc_notice();
     keymap_handle(keymap, KeymapKeyOk, KeymapEventPress);
     assert(keymap_handle(keymap, KeymapKeyOk, KeymapEventShort) == ActionNone);
     assert(keymap_mode(keymap) == ModeNoLink);
+    assert(keymap_overlay(keymap) == OverlayNone);
     assert(keymap_wait(keymap) == KeymapWaitKeep);
     keymap_handle(keymap, KeymapKeyOk, KeymapEventRelease);
     keymap_time_out(keymap);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     assert(keymap_mode(keymap) == ModeNoLink);
+    assert(keymap_overlay(keymap) == OverlayNone);
     keymap_free(keymap);
 }
 
@@ -1923,6 +1983,7 @@ static void test_notice_acts_only_on_held_back(void) {
 
                 Keymap* keymap = allocs[i]();
                 Mode mode = keymap_mode(keymap);
+                Overlay overlay = keymap_overlay(keymap);
                 Link link = keymap_link(keymap);
                 Action expected = key == KeymapKeyBack && event == KeymapEventLong ? ActionExit :
                                                                                      ActionNone;
@@ -1933,6 +1994,7 @@ static void test_notice_acts_only_on_held_back(void) {
 
                 assert(keymap_handle(keymap, key, event) == expected);
                 assert(keymap_mode(keymap) == mode);
+                assert(keymap_overlay(keymap) == overlay);
                 assert(keymap_link(keymap) == link);
                 keymap_free(keymap);
             }
@@ -1943,27 +2005,33 @@ static void test_notice_acts_only_on_held_back(void) {
     keymap_handle(keymap, KeymapKeyOk, KeymapEventPress);
     keymap_set_connected(keymap, true);
     assert(keymap_handle(keymap, KeymapKeyOk, KeymapEventShort) == ActionNone);
-    assert(keymap_mode(keymap) == ModeNotice);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNotice);
     keymap_handle(keymap, KeymapKeyOk, KeymapEventPress);
     keymap_set_connected(keymap, false);
     assert(keymap_handle(keymap, KeymapKeyOk, KeymapEventShort) == ActionNone);
-    assert(keymap_mode(keymap) == ModeNoticeNoLink);
+    assert(keymap_mode(keymap) == ModeNoLink);
+    assert(keymap_overlay(keymap) == OverlayNotice);
     keymap_free(keymap);
 }
 
-static void test_link_moves_the_notice_between_its_modes(void) {
+static void test_link_moves_the_mode_under_the_notice(void) {
     Keymap* keymap = keymap_test_alloc_notice();
     assert(keymap_set_connected(keymap, true) == ActionNone);
-    assert(keymap_mode(keymap) == ModeNotice);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNotice);
     assert(keymap_wait(keymap) == KeymapWaitStop);
     assert(keymap_set_connected(keymap, true) == ActionNone);
-    assert(keymap_mode(keymap) == ModeNotice);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNotice);
     assert(keymap_wait(keymap) == KeymapWaitKeep);
     assert(keymap_set_connected(keymap, false) == ActionNone);
-    assert(keymap_mode(keymap) == ModeNoticeNoLink);
+    assert(keymap_mode(keymap) == ModeNoLink);
+    assert(keymap_overlay(keymap) == OverlayNotice);
     assert(keymap_wait(keymap) == KeymapWaitStart);
     assert(keymap_set_connected(keymap, false) == ActionNone);
-    assert(keymap_mode(keymap) == ModeNoticeNoLink);
+    assert(keymap_mode(keymap) == ModeNoLink);
+    assert(keymap_overlay(keymap) == OverlayNotice);
     assert(keymap_wait(keymap) == KeymapWaitKeep);
     keymap_free(keymap);
 }
@@ -1972,11 +2040,13 @@ static void test_wait_ends_the_notice_with_give_up(void) {
     Keymap* keymap = keymap_test_alloc_notice();
     assert(keymap_time_out(keymap) == ActionGiveUp);
     assert(keymap_mode(keymap) == ModeStopped);
+    assert(keymap_overlay(keymap) == OverlayNone);
     keymap_free(keymap);
 
     keymap = keymap_test_alloc_notice_connected();
     assert(keymap_time_out(keymap) == ActionNone);
-    assert(keymap_mode(keymap) == ModeNotice);
+    assert(keymap_mode(keymap) == ModeMain);
+    assert(keymap_overlay(keymap) == OverlayNotice);
     keymap_free(keymap);
 }
 
@@ -2068,6 +2138,7 @@ int main(void) {
     test_run(test_tap_on_back_closes_the_options);
     test_run(test_tap_on_back_opens_nothing_elsewhere);
     test_run(test_back_tap_begun_elsewhere_opens_nothing);
+    test_run(test_press_never_crosses_an_overlay);
     test_run(test_options_act_only_on_held_back);
     test_run(test_fresh_keymap_has_every_option_on);
     test_run(test_fresh_keymap_has_the_cursor_on_vibration);
@@ -2089,7 +2160,7 @@ int main(void) {
     test_run(test_nothing_else_moves_the_cursor);
     test_run(test_every_option_outlasts_the_options);
     test_run(test_cursor_outlasts_the_options);
-    test_run(test_link_moves_the_options_between_their_modes);
+    test_run(test_link_moves_the_mode_under_the_options);
     test_run(test_tap_through_a_drop_on_the_options_does_nothing);
     test_run(test_wait_ends_the_options_with_give_up);
     test_run(test_options_keep_the_wait_but_for_the_link);
@@ -2100,7 +2171,7 @@ int main(void) {
     test_run(test_fresh_keymap_with_a_notice_opens_on_it);
     test_run(test_tap_ok_ends_the_notice);
     test_run(test_notice_acts_only_on_held_back);
-    test_run(test_link_moves_the_notice_between_its_modes);
+    test_run(test_link_moves_the_mode_under_the_notice);
     test_run(test_wait_ends_the_notice_with_give_up);
 
     return 0;
