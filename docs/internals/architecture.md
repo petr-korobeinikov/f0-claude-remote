@@ -52,7 +52,12 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/actions.h`, `src/core/actions.c` | Turns an action, with its keys, into calls on the transport |
 | `src/core/transport.h` | Names what the core needs of a link |
 | `src/ui/view_state.h` | Names what a frame shows |
-| `src/ui/view.h`, `src/ui/view.c` | Draws a mode's board and what stands over it |
+| `src/ui/view.h`, `src/ui/view.c` | Draws the frame a state names |
+| `src/ui/view_status_row.h`, `src/ui/view_status_row.c` | Draws a board's status row |
+| `src/ui/view_voice.h`, `src/ui/view_voice.c` | Draws the voice board |
+| `src/ui/view_voice_key.h`, `src/ui/view_voice_key.c` | Names the arrow of the button holding voice |
+| `src/ui/view_no_link.h`, `src/ui/view_no_link.c` | Draws what a board seeking the link shows under its status row |
+| `src/ui/view_stopped.h`, `src/ui/view_stopped.c` | Draws what the stopped board shows under its status row |
 | `src/ui/view_main.h`, `src/ui/view_main.c` | Draws what only the main board shows |
 | `src/ui/view_ok_button.h`, `src/ui/view_ok_button.c` | Draws OK's button, halved on its diagonal |
 | `src/ui/view_battery.h`, `src/ui/view_battery.c` | Draws the battery as the firmware's status bar does |
