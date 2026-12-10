@@ -43,9 +43,15 @@ static const ViewUnassignedLattice view_unassigned_tread = {
 };
 
 /* A cross 5 by 5 about the half's middle. */
-static const size_t view_unassigned_cross_size = 5;
-static const ViewSegment view_unassigned_cross_down = {{-2, -2}, {2, 2}};
-static const ViewSegment view_unassigned_cross_up = {{-2, 2}, {2, -2}};
+static const struct {
+    ViewSegment down;
+    ViewSegment up;
+    size_t size;
+} view_unassigned_cross = {
+    .down = {{-2, -2}, {2, 2}},
+    .up = {{-2, 2}, {2, -2}},
+    .size = 5,
+};
 
 ViewUnassignedHalf view_unassigned_half(const ViewRectangle* area) {
     /* The middle of the cells inside the inset too, which takes as much from either side. */
@@ -124,10 +130,10 @@ static void view_unassigned_draw_tread(Canvas* canvas, const ViewUnassignedHalf*
 }
 
 static void view_unassigned_draw_cross(Canvas* canvas, const ViewUnassignedHalf* half) {
-    ViewSegment down = view_segment_moved(&view_unassigned_cross_down, half->cross);
-    ViewSegment up = view_segment_moved(&view_unassigned_cross_up, half->cross);
+    ViewSegment down = view_segment_moved(&view_unassigned_cross.down, half->cross);
+    ViewSegment up = view_segment_moved(&view_unassigned_cross.up, half->cross);
 
-    if(!view_unassigned_fits(half, view_unassigned_cross_size, view_unassigned_cross_size) ||
+    if(!view_unassigned_fits(half, view_unassigned_cross.size, view_unassigned_cross.size) ||
        !view_unassigned_holds(half, &down) || !view_unassigned_holds(half, &up)) {
         return;
     }
