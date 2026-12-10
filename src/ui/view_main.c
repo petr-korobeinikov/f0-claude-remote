@@ -13,11 +13,6 @@
 #include "view_segment.h"
 #include "view_unassigned.h"
 
-typedef struct {
-    int32_t x;
-    size_t width;
-} ViewMainHalf;
-
 /* edge is the outline's column the plate keeps; beside it stand the tap, the joint, then the
  * hold. */
 typedef struct {
@@ -36,15 +31,15 @@ typedef struct {
 
 static const struct {
     int32_t line_top;
-    int32_t mark_gap;
     /* A label keeps 2 px clear before it, and 3 after a text or 2 after a mark alone. */
     size_t before;
+    size_t mark_gap;
     size_t text_after;
     size_t mark_after;
 } view_main_label_spacing = {
     .line_top = 2,
-    .mark_gap = 1,
     .before = 2,
+    .mark_gap = 1,
     .text_after = 3,
     .mark_after = 2,
 };
@@ -318,7 +313,7 @@ static void view_main_draw_line(
 
     if(cut->mark != NULL) {
         view_line_draw_mark(canvas, x, top, cut->mark);
-        x += icon_get_width(cut->mark) + view_main_label_spacing.mark_gap;
+        x += (int32_t)(icon_get_width(cut->mark) + view_main_label_spacing.mark_gap);
     }
 
     if(!furi_string_empty(cut->text)) {
@@ -330,8 +325,7 @@ static void view_main_draw_line(
 
 static void view_main_draw_label(
     Canvas* canvas,
-    const ViewMainHalf* half,
-    int32_t plate_y,
+    const ViewPlate* half,
     const ViewMainLabel* cut,
     Color color) {
     bool has_text = !furi_string_empty(cut->text);
@@ -339,13 +333,13 @@ static void view_main_draw_label(
     int32_t x = half->x + (int32_t)plate_fit_offset(half->width, &fit);
 
     if(cut->mark == NULL || has_text) {
-        view_main_draw_line(canvas, x, plate_y + view_main_label_spacing.line_top, cut, color);
+        view_main_draw_line(canvas, x, half->y + view_main_label_spacing.line_top, cut, color);
 
         return;
     }
 
     canvas_set_color(canvas, color);
-    view_plate_draw_lone_mark(canvas, &(ViewPoint){.x = x, .y = plate_y}, cut->mark);
+    view_plate_draw_lone_mark(canvas, &(ViewPoint){.x = x, .y = half->y}, cut->mark);
     canvas_set_color(canvas, ColorBlack);
 }
 
@@ -355,7 +349,7 @@ static void view_main_draw_battery(Canvas* canvas, uint8_t charge, bool charging
     view_point_draw_icon(canvas, &view_main_battery.icon, &I_battery);
 
     ViewRectangle bar = view_main_battery.bar;
-    bar.width = charge_cells(charge, (uint8_t)view_main_battery.bar.width);
+    bar.width = charge_cells(charge, view_main_battery.bar.width);
 
     if(bar.width > 0) {
         view_rectangle_draw_box(canvas, &bar);
@@ -374,9 +368,11 @@ static void view_main_draw_battery(Canvas* canvas, uint8_t charge, bool charging
 static void view_main_place_halves(
     const ViewMainPlate* plate,
     const size_t widths[LayoutGestureMAX],
-    ViewMainHalf halves[LayoutGestureMAX]) {
-    ViewMainHalf* tap = &halves[LayoutGestureTap];
-    ViewMainHalf* hold = &halves[LayoutGestureHold];
+    ViewPlate halves[LayoutGestureMAX]) {
+    ViewPlate* tap = &halves[LayoutGestureTap];
+    ViewPlate* hold = &halves[LayoutGestureHold];
+    tap->y = plate->y;
+    hold->y = plate->y;
     tap->width = widths[LayoutGestureTap];
     hold->width = widths[LayoutGestureHold];
 
@@ -409,12 +405,12 @@ static void view_main_draw_plate(
     size_t widths[LayoutGestureMAX];
     plate_fit(&plate->fit, measured, widths);
 
-    ViewMainHalf halves[LayoutGestureMAX];
+    ViewPlate halves[LayoutGestureMAX];
     view_main_place_halves(plate, widths, halves);
 
-    const ViewMainHalf* tap = &halves[LayoutGestureTap];
-    const ViewMainHalf* hold = &halves[LayoutGestureHold];
-    const ViewMainHalf* left = plate->edge_left ? tap : hold;
+    const ViewPlate* tap = &halves[LayoutGestureTap];
+    const ViewPlate* hold = &halves[LayoutGestureHold];
+    const ViewPlate* left = plate->edge_left ? tap : hold;
     view_plate_draw_outline(
         canvas,
         &(ViewPlate){.x = left->x - 1, .y = plate->y, .width = tap->width + hold->width + 3});
@@ -425,12 +421,11 @@ static void view_main_draw_plate(
     }
 
     for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
-        const ViewMainHalf* half = &halves[gesture];
+        const ViewPlate* half = &halves[gesture];
         const LayoutCell* cell = &cells[gesture];
-        ViewPlate half_plate = {.x = half->x, .y = plate->y, .width = half->width};
 
         if(!layout_cell_assigned(cell)) {
-            view_plate_draw_unassigned(canvas, &half_plate, look);
+            view_plate_draw_unassigned(canvas, half, look);
         }
 
         ViewMainLabel cut = {.text = furi_string_alloc()};
@@ -439,12 +434,12 @@ static void view_main_draw_plate(
             &cell->label,
             half->width - view_main_label_spacing.before - view_main_label_spacing.text_after,
             &cut);
-        view_main_draw_label(canvas, half, plate->y, &cut, view_main_label_colors[gesture]);
+        view_main_draw_label(canvas, half, &cut, view_main_label_colors[gesture]);
         furi_string_free(cut.text);
 
         if(cell == flash) {
             canvas_set_color(canvas, ColorXOR);
-            view_plate_draw_fill(canvas, &half_plate);
+            view_plate_draw_fill(canvas, half);
             canvas_set_color(canvas, ColorBlack);
         }
     }

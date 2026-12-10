@@ -183,12 +183,7 @@ static void view_options_draw_scrollbar(Canvas* canvas, ScrollbarThumb thumb) {
         canvas_draw_dot(canvas, view_options_track.area.x, y);
     }
 
-    ViewRectangle box = {
-        .x = view_options_track.area.x,
-        .y = view_options_track.area.y + (int32_t)thumb.offset,
-        .width = view_options_track.area.width,
-        .height = thumb.length,
-    };
+    ViewRectangle box = view_rectangle_rows(&view_options_track.area, thumb.offset, thumb.length);
     view_rectangle_draw_box(canvas, &box);
 }
 

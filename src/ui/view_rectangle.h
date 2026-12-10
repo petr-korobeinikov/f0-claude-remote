@@ -20,6 +20,10 @@ ViewRectangle view_rectangle_inside(const ViewRectangle* frame);
 
 ViewRectangle view_rectangle_around(const ViewRectangle* rectangle);
 
+ViewRectangle view_rectangle_rows(const ViewRectangle* rectangle, size_t first, size_t count);
+
+ViewPoint view_rectangle_point(const ViewRectangle* rectangle, size_t column, size_t row);
+
 ViewPoint view_rectangle_middle(const ViewRectangle* rectangle);
 
 int32_t view_rectangle_last_column(const ViewRectangle* rectangle);

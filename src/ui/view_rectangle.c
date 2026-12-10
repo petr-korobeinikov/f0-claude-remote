@@ -29,11 +29,27 @@ ViewRectangle view_rectangle_around(const ViewRectangle* rectangle) {
     };
 }
 
-ViewPoint view_rectangle_middle(const ViewRectangle* rectangle) {
-    return (ViewPoint){
-        .x = rectangle->x + (int32_t)((rectangle->width - 1) / 2),
-        .y = rectangle->y + (int32_t)((rectangle->height - 1) / 2),
+ViewRectangle view_rectangle_rows(const ViewRectangle* rectangle, size_t first, size_t count) {
+    ViewPoint corner = view_rectangle_point(rectangle, 0, first);
+
+    return (ViewRectangle){
+        .x = corner.x,
+        .y = corner.y,
+        .width = rectangle->width,
+        .height = count,
     };
+}
+
+ViewPoint view_rectangle_point(const ViewRectangle* rectangle, size_t column, size_t row) {
+    return (ViewPoint){
+        .x = rectangle->x + (int32_t)column,
+        .y = rectangle->y + (int32_t)row,
+    };
+}
+
+ViewPoint view_rectangle_middle(const ViewRectangle* rectangle) {
+    return view_rectangle_point(
+        rectangle, (rectangle->width - 1) / 2, (rectangle->height - 1) / 2);
 }
 
 int32_t view_rectangle_last_column(const ViewRectangle* rectangle) {

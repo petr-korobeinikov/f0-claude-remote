@@ -62,7 +62,7 @@ static const char* view_notice_reason(LayoutRejectionReason reason) {
 }
 
 static void view_notice_draw_centered(Canvas* canvas, int32_t y, const char* str) {
-    int32_t x = ((int32_t)view_screen()->width - (int32_t)canvas_string_width(canvas, str)) / 2;
+    int32_t x = ((int32_t)view_screen()->width - canvas_string_width(canvas, str)) / 2;
     canvas_draw_str(canvas, x, y, str);
 }
 
