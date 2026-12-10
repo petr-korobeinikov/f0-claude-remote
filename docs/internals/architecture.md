@@ -35,7 +35,8 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/layout_builtin.h`, `src/core/layout_builtin.c` | Holds the built-in layout |
 | `src/core/layout_cell.h`, `src/core/layout_cell.c` | Says whether a layout assigns a tap or a hold |
 | `src/core/layout_source.h` | Names what the core needs of a layout file |
-| `src/core/layout_reader.h`, `src/core/layout_reader.c` | Reads a layout file into a layout |
+| `src/core/layout_reader.h`, `src/core/layout_reader.c` | Builds a layout from a layout file's fields |
+| `src/core/layout_vocabulary.h`, `src/core/layout_vocabulary.c` | Matches a field's value against the words a layout file of the buttons allows |
 | `src/core/layout_rejection.h` | Names why the core rejects a layout file or a block of one |
 | `src/core/layout_folder_name.h` | Names the size of a layout file's name |
 | `src/core/layout_folder.h` | Names what the core needs of the folder of layout files |

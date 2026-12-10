@@ -5,16 +5,18 @@ set -eu
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 
-# Files under test/ at any depth; here-documents, unlike pipes, keep the loops in this shell.
+# Files at any depth; here-documents, unlike pipes, keep the loops in this shell.
+sources=$(find src/core -type f -name '*.c' | sort)
 fakes=$(find test -type f -name '*_fake.c' | sort)
 tests=$(find test -type f -name '*_test.c' | sort)
 
-# A test links every fake there is.
+# A test links every core source and every fake there is.
 set --
-while IFS= read -r fake; do
-    [ -n "$fake" ] || continue
-    set -- "$@" "$fake"
+while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    set -- "$@" "$file"
 done <<EOF
+$sources
 $fakes
 EOF
 
@@ -27,7 +29,7 @@ while IFS= read -r test; do
     mkdir -p "$(dirname "$dir/$unit")"
     cc -Wall -Wextra -Werror -Wredundant-decls -Wdouble-promotion -Wundef \
         -fsanitize=address,undefined -fno-sanitize-recover=all -g \
-        -Isrc/core -Itest -o "$dir/$unit" "src/core/$unit.c" "$test" "$@"
+        -Isrc/core -Itest -o "$dir/$unit" "$test" "$@"
     "$dir/$unit"
 done <<EOF
 $tests

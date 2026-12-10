@@ -23,8 +23,8 @@ after the `ok` lines of the tests before it.
 ## Writing a test
 
 The core, `src/core/`, includes no Flipper header, so it builds on the Mac.
-A suite `test/<path>_test.c` is built with `src/core/<path>.c`, at any depth,
-and with every `*_fake.c` under `test/`:
+A suite `test/<path>_test.c`, named for `src/core/<path>.c` at any depth,
+is built with every `.c` under `src/core/` and every `*_fake.c` under `test/`:
 
 - each test is a `static void test_…(void)` function on `assert`;
 - `main` runs each through `test_run` from `test/test.h`, which prints `ok <name>`;

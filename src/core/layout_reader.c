@@ -4,8 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* LayoutMark has no …MAX, as a switch is over it, so the marks are pairs. */
-#define LAYOUT_READER_MARKS 9
+#include "layout_vocabulary.h"
 
 struct LayoutReader {
     Layout layout;
@@ -17,11 +16,6 @@ struct LayoutReader {
     char* texts;
     size_t text_count;
 };
-
-typedef struct {
-    LayoutMark mark;
-    const char* name;
-} LayoutReaderMark;
 
 static const char* const layout_reader_type = "Claude Remote Layout";
 static const char* const layout_reader_version = "1";
@@ -35,161 +29,15 @@ static const KeymapKey layout_reader_no_button = KeymapKeyMAX;
 
 static const LayoutGesture layout_reader_no_gesture = LayoutGestureMAX;
 
-static const char* const layout_reader_voice = "voice";
-static const char* const layout_reader_next_layout = "next layout";
-
-static const char* const layout_reader_buttons[KeymapKeyMAX] = {
-    [KeymapKeyUp] = "Up",
-    [KeymapKeyDown] = "Down",
-    [KeymapKeyLeft] = "Left",
-    [KeymapKeyRight] = "Right",
-    [KeymapKeyOk] = "OK",
-};
-
-static const char* const layout_reader_gestures[LayoutGestureMAX] = {
-    [LayoutGestureTap] = "tap",
-    [LayoutGestureHold] = "hold",
-};
-
-/* Claude Code keeps Ctrl+C, D, H, I and M, and a terminal takes A, B and Z: those have no row. */
-static const char* const layout_reader_keys[TransportKeyMAX] = {
-    [TransportKeyArrowDown] = "down",
-    [TransportKeyArrowLeft] = "left",
-    [TransportKeyArrowRight] = "right",
-    [TransportKeyArrowUp] = "up",
-    [TransportKeyBackspace] = "backspace",
-    [TransportKeyControlE] = "ctrl+e",
-    [TransportKeyControlF] = "ctrl+f",
-    [TransportKeyControlG] = "ctrl+g",
-    [TransportKeyControlJ] = "ctrl+j",
-    [TransportKeyControlK] = "ctrl+k",
-    [TransportKeyControlL] = "ctrl+l",
-    [TransportKeyControlN] = "ctrl+n",
-    [TransportKeyControlO] = "ctrl+o",
-    [TransportKeyControlP] = "ctrl+p",
-    [TransportKeyControlQ] = "ctrl+q",
-    [TransportKeyControlR] = "ctrl+r",
-    [TransportKeyControlS] = "ctrl+s",
-    [TransportKeyControlT] = "ctrl+t",
-    [TransportKeyControlU] = "ctrl+u",
-    [TransportKeyControlV] = "ctrl+v",
-    [TransportKeyControlW] = "ctrl+w",
-    [TransportKeyControlX] = "ctrl+x",
-    [TransportKeyControlY] = "ctrl+y",
-    [TransportKeyDelete] = "delete",
-    [TransportKeyEnd] = "end",
-    [TransportKeyEnter] = "enter",
-    [TransportKeyEsc] = "esc",
-    [TransportKeyHome] = "home",
-    [TransportKeyPageDown] = "pagedown",
-    [TransportKeyPageUp] = "pageup",
-    [TransportKeySpace] = "space",
-    [TransportKeyTab] = "tab",
-};
-
-static const LayoutReaderMark layout_reader_marks[LAYOUT_READER_MARKS] = {
-    {LayoutMarkArrowUp, "Up"},
-    {LayoutMarkArrowDown, "Down"},
-    {LayoutMarkArrowLeft, "Left"},
-    {LayoutMarkArrowRight, "Right"},
-    {LayoutMarkPageUp, "PageUp"},
-    {LayoutMarkPageDown, "PageDown"},
-    {LayoutMarkEnter, "Enter"},
-    {LayoutMarkCommand, "Command"},
-    {LayoutMarkVoice, "Voice"},
-};
-
-/* <ctype.h> is undefined for a negative char, which a byte above 0x7F is where char is signed. */
-static bool layout_reader_is_printable(char c) {
-    return c >= ' ' && c <= '~';
-}
-
-static char layout_reader_fold(char c) {
-    return c >= 'A' && c <= 'Z' ? (char)(c - 'A' + 'a') : c;
-}
-
-static bool layout_reader_is_text(const char* value) {
-    if(value[0] == '\0') {
-        return false;
-    }
-
-    for(const char* c = value; *c != '\0'; c++) {
-        if(!layout_reader_is_printable(*c)) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
-static bool layout_reader_names(const char* value, size_t length, const char* name) {
-    if(name == NULL || strlen(name) != length) {
-        return false;
-    }
-
-    for(size_t i = 0; i < length; i++) {
-        if(layout_reader_fold(value[i]) != layout_reader_fold(name[i])) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
-static KeymapKey layout_reader_button(const char* value) {
-    for(KeymapKey button = KeymapKeyUp; button < KeymapKeyMAX; button++) {
-        if(layout_reader_names(value, strlen(value), layout_reader_buttons[button])) {
-            return button;
-        }
-    }
-
-    return layout_reader_no_button;
-}
-
-static LayoutGesture layout_reader_gesture(const char* value) {
-    for(LayoutGesture gesture = LayoutGestureTap; gesture < LayoutGestureMAX; gesture++) {
-        if(layout_reader_names(value, strlen(value), layout_reader_gestures[gesture])) {
-            return gesture;
-        }
-    }
-
-    return layout_reader_no_gesture;
-}
-
-static bool layout_reader_key(const char* name, size_t length, TransportKey* key) {
-    for(TransportKey candidate = TransportKeyArrowDown; candidate < TransportKeyMAX; candidate++) {
-        if(layout_reader_names(name, length, layout_reader_keys[candidate])) {
-            *key = candidate;
-
-            return true;
-        }
-    }
-
-    return false;
-}
-
 /* The keys go past the last cell written, and stay only if their block's cell is whole. */
 static bool
     layout_reader_take_keys(LayoutReader* layout_reader, const char* value, KeySequence* keys) {
     size_t room = layout_reader_size_max / layout_reader_key_size_min - layout_reader->key_count;
     TransportKey* run = &layout_reader->keys[layout_reader->key_count];
     size_t count = 0;
-    const char* name = value;
 
-    while(true) {
-        size_t length = strcspn(name, " ");
-
-        if(count == room || !layout_reader_key(name, length, &run[count])) {
-            return false;
-        }
-
-        count++;
-
-        if(name[length] == '\0') {
-            break;
-        }
-
-        name += length + 1;
+    if(!layout_vocabulary_keys(value, run, room, &count)) {
+        return false;
     }
 
     keys->keys = run;
@@ -198,25 +46,13 @@ static bool
     return true;
 }
 
-static bool layout_reader_take_mark(const char* value, LayoutLabel* label) {
-    for(size_t i = 0; i < LAYOUT_READER_MARKS; i++) {
-        if(layout_reader_names(value, strlen(value), layout_reader_marks[i].name)) {
-            label->mark = layout_reader_marks[i].mark;
-
-            return true;
-        }
-    }
-
-    return false;
-}
-
 /* Like the keys, a text goes past the last one kept: a cell's stays only with a whole cell, the
  * name at once. */
 static bool
     layout_reader_take_text(LayoutReader* layout_reader, const char* value, const char** text) {
     size_t size = strlen(value) + 1;
 
-    if(!layout_reader_is_text(value) ||
+    if(!layout_vocabulary_text(value) ||
        size > layout_reader_size_max - layout_reader->text_count) {
         return false;
     }
@@ -231,14 +67,14 @@ static LayoutRejectionReason layout_reader_take_action(
     const char* value,
     LayoutGesture gesture,
     LayoutCell* cell) {
-    if(layout_reader_names(value, strlen(value), layout_reader_voice)) {
+    if(layout_vocabulary_voice(value)) {
         cell->action = ActionVoiceStart;
 
         return gesture == LayoutGestureHold ? LayoutRejectionReasonNone :
                                               LayoutRejectionReasonVoice;
     }
 
-    if(layout_reader_names(value, strlen(value), layout_reader_next_layout)) {
+    if(layout_vocabulary_next_layout(value)) {
         cell->action = ActionNextLayout;
 
         return LayoutRejectionReasonNone;
@@ -248,6 +84,23 @@ static LayoutRejectionReason layout_reader_take_action(
 
     return layout_reader_take_keys(layout_reader, value, &cell->keys) ? LayoutRejectionReasonNone :
                                                                         LayoutRejectionReasonKey;
+}
+
+static void layout_reader_keep_text(LayoutReader* layout_reader, const char* text) {
+    layout_reader->text_count += strlen(text) + 1;
+}
+
+static void layout_reader_keep_cell(
+    LayoutReader* layout_reader,
+    KeymapKey button,
+    LayoutGesture gesture,
+    const LayoutCell* cell) {
+    layout_reader->layout.cells[button][gesture] = *cell;
+    layout_reader->key_count += cell->keys.count;
+
+    if(cell->label.text != NULL) {
+        layout_reader_keep_text(layout_reader, cell->label.text);
+    }
 }
 
 static void layout_reader_reject(
@@ -273,20 +126,18 @@ static void layout_reader_reject_block(
 static bool layout_reader_read_block(
     LayoutReader* layout_reader,
     LayoutSource* source,
-    KeymapKey button,
+    const char* value,
     LayoutRejection* rejection) {
-    if(button == layout_reader_no_button) {
+    KeymapKey button = layout_reader_no_button;
+
+    if(!layout_vocabulary_button(value, &button)) {
         layout_reader_reject_block(source, LayoutRejectionReasonButton, rejection);
     }
 
-    const char* value = NULL;
     LayoutGesture gesture = layout_reader_no_gesture;
 
-    if(layout_source_read(source, "gesture", &value) == LayoutSourceReadValue) {
-        gesture = layout_reader_gesture(value);
-    }
-
-    if(gesture == layout_reader_no_gesture) {
+    if(layout_source_read(source, "gesture", &value) != LayoutSourceReadValue ||
+       !layout_vocabulary_gesture(value, &gesture)) {
         layout_reader_reject_block(source, LayoutRejectionReasonGesture, rejection);
     }
 
@@ -312,7 +163,7 @@ static bool layout_reader_read_block(
     }
 
     if(layout_source_read(source, "mark", &value) == LayoutSourceReadValue &&
-       !layout_reader_take_mark(value, &cell.label)) {
+       !layout_vocabulary_mark(value, &cell.label.mark)) {
         layout_reader_reject_block(source, LayoutRejectionReasonMark, rejection);
         whole = false;
     }
@@ -333,12 +184,7 @@ static bool layout_reader_read_block(
         return true;
     }
 
-    layout_reader->layout.cells[button][gesture] = cell;
-    layout_reader->key_count += cell.keys.count;
-
-    if(cell.label.text != NULL) {
-        layout_reader->text_count += strlen(cell.label.text) + 1;
-    }
+    layout_reader_keep_cell(layout_reader, button, gesture, &cell);
 
     return true;
 }
@@ -370,7 +216,7 @@ static bool layout_reader_read_opening(
         return false;
     }
 
-    layout_reader->text_count += strlen(layout_reader->layout.name) + 1;
+    layout_reader_keep_text(layout_reader, layout_reader->layout.name);
 
     return true;
 }
@@ -414,8 +260,7 @@ const Layout* layout_reader_read(
     LayoutSourceRead read = layout_source_read(source, "button", &value);
 
     while(read == LayoutSourceReadValue) {
-        if(!layout_reader_read_block(
-               layout_reader, source, layout_reader_button(value), rejection)) {
+        if(!layout_reader_read_block(layout_reader, source, value, rejection)) {
             return NULL;
         }
 
