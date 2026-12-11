@@ -27,7 +27,7 @@ a frame SHALL equal it outside x 11..73 of rows 0..11, the name's place, and rea
 ### Requirement: A long name is cut
 A name wider than 60 px SHALL be cut to its longest start no wider than 52 px, with `...` after it.
 Whole or cut, a name SHALL end short of x 74, where the legend starts,
-and read alike on every board that reads it.
+and read alike in every status row that reads it.
 However long the name, the screen SHALL answer a press within a second.
 
 #### Scenario: A long name

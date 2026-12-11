@@ -5,6 +5,7 @@
 #include "../core/option_toggle.h"
 #include "../core/scrollbar.h"
 #include "view_fit.h"
+#include "view_layout_name.h"
 #include "view_plate.h"
 #include "view_point.h"
 #include "view_rectangle.h"
@@ -50,8 +51,6 @@ static const struct {
     ViewPoint word;
     ViewPoint layout_name;
     ViewPoint right_arrow;
-    /* The status row's width, so a name reads alike on both. */
-    size_t layout_name_width;
 } view_options_row_items = {
     .preview = {.x = 90, .y = 2, .width = 25, .height = 9},
     .cursor = {.x = 1, .y = 0, .width = 125, .height = 13},
@@ -59,7 +58,6 @@ static const struct {
     .word = {.x = 102, .y = 9},
     .layout_name = {.x = 81, .y = 9},
     .right_arrow = {.x = 120, .y = 2},
-    .layout_name_width = 60,
 };
 
 static const int32_t view_options_row_height = 15;
@@ -151,7 +149,7 @@ static void view_options_draw_layout(
     UNUSED(option);
 
     FuriString* fit = furi_string_alloc();
-    view_fit_str(canvas, view_options_row_items.layout_name_width, state->layout->name, fit);
+    view_fit_str(canvas, view_layout_name_width, state->layout->name, fit);
 
     ViewPoint name = view_point_moved(&view_options_row_items.name, *origin);
     view_point_draw_str(canvas, &name, "Layout");

@@ -60,7 +60,7 @@ It sends no key, and neither buzzes nor flashes.
 
 ## From the options
 
-While a file gives the layout, the options open with `Layout`, its value the layout's name, cut as the top row cuts it.
+While a file gives the layout, the options open with `Layout`, its value the layout's name, cut with `...` past the top row's 60 px, in smaller letters.
 A tap on Right there opens the next layout, as `next layout` does,
 and a tap on Left the one before by name, round from the last.
 The row reads the new name at once, and the main screen takes the layout.

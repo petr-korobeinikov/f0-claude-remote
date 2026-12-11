@@ -9,7 +9,7 @@ what that row reads, and how Left and Right on it move to another layout.
 
 ### Requirement: The options lead with the layout while a file gives it
 While a file of the folder gives the layout of the buttons in use, the options SHALL show `Layout` as their first row,
-its value the layout's name, cut as `status-row`'s `A long name is cut` cuts it,
+its value the layout's name, cut at the width of `status-row`'s `A long name is cut`, in the options' smaller font,
 then `Unassigned`, `Vibration` and `Backlight`, three at once, as `options-scroll` shows them;
 while the built-in layout is in use, `Vibration` and `Backlight` alone, as `options` has them.
 
