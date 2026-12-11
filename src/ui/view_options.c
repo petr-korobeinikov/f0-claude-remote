@@ -2,6 +2,7 @@
 
 #include <f0_claude_remote_icons.h>
 
+#include "../core/option_toggle.h"
 #include "../core/scrollbar.h"
 #include "view_fit.h"
 #include "view_plate.h"
@@ -73,9 +74,15 @@ static const struct {
     .dot_spacing = 2,
 };
 
-static const char* const view_options_vibration_words[] = {"Off", "On"};
+static const char* const view_options_vibration_words[OptionToggleMAX] = {
+    [OptionToggleOff] = "Off",
+    [OptionToggleOn] = "On",
+};
 
-static const char* const view_options_backlight_words[] = {"Auto", "On"};
+static const char* const view_options_backlight_words[OptionToggleMAX] = {
+    [OptionToggleOff] = "Auto",
+    [OptionToggleOn] = "On",
+};
 
 static void view_options_draw_word(
     Canvas* canvas,

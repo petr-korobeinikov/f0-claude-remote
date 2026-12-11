@@ -4,6 +4,7 @@
 #include <furi.h>
 #include <storage/storage.h>
 
+#include "../core/option_toggle.h"
 #include "../core/unassigned_look.h"
 
 struct OptionsFile {
@@ -31,7 +32,10 @@ static const char* const options_file_keys[OptionMAX] = {
 
 /* The words flipper_format_write_bool writes (flipper_format_stream.c:315), so a file written
  * before Unassigned reads the same. */
-static const char* const options_file_bool_words[] = {"false", "true"};
+static const char* const options_file_toggle_words[OptionToggleMAX] = {
+    [OptionToggleOff] = "false",
+    [OptionToggleOn] = "true",
+};
 
 static const char* const options_file_look_words[UnassignedLookMAX] = {
     [UnassignedLookDots] = "Dots",
@@ -41,8 +45,8 @@ static const char* const options_file_look_words[UnassignedLookMAX] = {
 
 /* Each option's words in its values' order: a value is written as its word and read as its index. */
 static const OptionsFileWords options_file_words[OptionMAX] = {
-    [OptionVibration] = {options_file_bool_words, COUNT_OF(options_file_bool_words)},
-    [OptionBacklight] = {options_file_bool_words, COUNT_OF(options_file_bool_words)},
+    [OptionVibration] = {options_file_toggle_words, COUNT_OF(options_file_toggle_words)},
+    [OptionBacklight] = {options_file_toggle_words, COUNT_OF(options_file_toggle_words)},
     [OptionUnassigned] = {options_file_look_words, COUNT_OF(options_file_look_words)},
 };
 

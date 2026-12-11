@@ -26,6 +26,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/link.h` | Names the remote's links |
 | `src/core/option.h` | Names the remote's options |
 | `src/core/unassigned_look.h` | Names the looks an unassigned half takes |
+| `src/core/option_toggle.h` | Names the values of an option that is on or off |
 | `src/core/option_list.h` | Names what a list of options holds |
 | `src/core/option_list_builtin.h`, `src/core/option_list_builtin.c` | Holds the built-in lists of options |
 | `src/core/option_choice.h`, `src/core/option_choice.c` | Steps the options' cursor, or the row under it, by an arrow's tap |

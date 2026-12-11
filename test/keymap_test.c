@@ -58,7 +58,7 @@ static const LayoutNotice keymap_test_notice = {.file = "05-broken"};
 
 static const OptionList keymap_test_option_list = {
     .options =
-        {
+        (const OptionListEntry[OptionMAX]){
             [OptionVibration] = {.value_count = 2, .opening_value = true},
             [OptionBacklight] = {.value_count = 2, .opening_value = true},
             [OptionUnassigned] = {.value_count = 2, .opening_value = true},
@@ -69,7 +69,7 @@ static const OptionList keymap_test_option_list = {
 
 static const OptionList keymap_test_long_option_list = {
     .options =
-        {
+        (const OptionListEntry[OptionMAX]){
             [OptionVibration] = {.value_count = 3, .opening_value = 0},
             [OptionBacklight] = {.value_count = 4, .opening_value = 2},
         },
@@ -83,7 +83,7 @@ static const OptionList keymap_test_long_option_list = {
 
 static const OptionList keymap_test_layout_option_list = {
     .options =
-        {
+        (const OptionListEntry[OptionMAX]){
             [OptionVibration] = {.value_count = 2, .opening_value = true},
             [OptionBacklight] = {.value_count = 2, .opening_value = true},
         },

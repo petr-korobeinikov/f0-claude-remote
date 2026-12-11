@@ -21,8 +21,9 @@ typedef struct {
     Option option;
 } OptionListRow;
 
+/* The options point at a table declared [OptionMAX], as the choice reads it by any option. */
 typedef struct {
-    OptionListEntry options[OptionMAX];
+    const OptionListEntry* options;
     const OptionListRow* rows;
     size_t row_count;
     size_t shown_row_count;

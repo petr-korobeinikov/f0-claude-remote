@@ -1,29 +1,22 @@
 #include "option_list_builtin.h"
 
-#include <stdbool.h>
-
+#include "option_toggle.h"
 #include "unassigned_look.h"
 
+static const OptionListEntry option_list_builtin_options[OptionMAX] = {
+    [OptionVibration] = {.value_count = OptionToggleMAX, .opening_value = OptionToggleOn},
+    [OptionBacklight] = {.value_count = OptionToggleMAX, .opening_value = OptionToggleOn},
+    [OptionUnassigned] = {.value_count = UnassignedLookMAX, .opening_value = UnassignedLookDots},
+};
+
 static const OptionList option_list_builtin_layout = {
-    .options =
-        {
-            [OptionVibration] = {.value_count = 2, .opening_value = true},
-            [OptionBacklight] = {.value_count = 2, .opening_value = true},
-            [OptionUnassigned] =
-                {.value_count = UnassignedLookMAX, .opening_value = UnassignedLookDots},
-        },
+    .options = option_list_builtin_options,
     OPTION_LIST_ROWS({.option = OptionVibration}, {.option = OptionBacklight}),
     .shown_row_count = 3,
 };
 
 static const OptionList option_list_builtin_file = {
-    .options =
-        {
-            [OptionVibration] = {.value_count = 2, .opening_value = true},
-            [OptionBacklight] = {.value_count = 2, .opening_value = true},
-            [OptionUnassigned] =
-                {.value_count = UnassignedLookMAX, .opening_value = UnassignedLookDots},
-        },
+    .options = option_list_builtin_options,
     OPTION_LIST_ROWS(
         {.kind = OptionListRowKindLayout},
         {.option = OptionUnassigned},
