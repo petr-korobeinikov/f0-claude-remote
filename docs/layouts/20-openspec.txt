@@ -9,7 +9,7 @@ mark: Up
 
 button: Up
 gesture: hold
-action: ctrl+x ctrl+o ctrl+p
+action: ctrl+x ctrl+p ctrl+p
 mark: Command
 text: propose
 
@@ -20,7 +20,7 @@ mark: Down
 
 button: Down
 gesture: hold
-action: ctrl+x ctrl+o ctrl+g
+action: ctrl+x ctrl+p ctrl+g
 mark: Command
 text: apply
 

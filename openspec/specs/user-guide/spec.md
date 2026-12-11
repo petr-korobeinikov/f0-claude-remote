@@ -203,9 +203,10 @@ each with its download link and its `keybindings.json` lines, and the site SHALL
 
 #### Scenario: The chords
 - **WHEN** the page is read
-- **THEN** `OpenSpec`'s block binds `ctrl+x ctrl+o` with `ctrl+p` and `ctrl+g`, in turn,
+- **THEN** `OpenSpec`'s block binds `ctrl+x ctrl+p` with `ctrl+p` and `ctrl+g`, in turn,
   to `command:` `openspec-propose` and `openspec-apply-change`, and to no other command,
   apply taking `g` as `ctrl+a` is reserved;
+  no chord on the page or in `docs/layouts/` holds `ctrl+o`, the page saying a terminal multiplexer may take it as its prefix;
   and `Read`'s page keys scroll only under fullscreen rendering, linking `https://code.claude.com/docs/en/fullscreen`
 
 #### Scenario: On the device

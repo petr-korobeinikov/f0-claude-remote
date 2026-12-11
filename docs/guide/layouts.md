@@ -83,7 +83,7 @@ An action's keys are names Claude Code's [`keybindings.json`](https://code.claud
 one space between them, in either case, as many as the file has room for:
 
 - `up`, `down`, `left`, `right`, `enter`, `esc`, `tab`, `space`, `backspace`, `delete`, `home`, `end`, `pageup` and `pagedown`;
-- `ctrl+` and a letter, as `ctrl+x ctrl+o ctrl+p`.
+- `ctrl+` and a letter, as `ctrl+x ctrl+p ctrl+p`.
 
 Only these short names are taken: `esc`, not `escape`; `enter`, not `return`.
 Eight letters are refused, as Claude Code or the terminal takes them first:
@@ -154,7 +154,8 @@ A file's lines join the `Chat` block from [Claude Code setup](claude-code-setup.
 on chords Claude Code does not bind itself:
 it takes Ctrl+X with Ctrl+A, Ctrl+B, Ctrl+E, Ctrl+K and Ctrl+S
 ([unbind default shortcuts](https://code.claude.com/docs/en/keybindings#unbind-default-shortcuts)).
-A chord names its area, then the verb: Ctrl+X, Ctrl+O for OpenSpec, then the command's letter.
+A chord names its area, then the verb: Ctrl+X, Ctrl+P for OpenSpec, then the command's letter.
+Ctrl+O is left out, as a terminal multiplexer may take it as its prefix.
 
 Tried on Claude Code 2.1.332.
 
@@ -189,8 +190,8 @@ apply takes `g`, as `ctrl+a` is reserved:
 {
   "context": "Chat",
   "bindings": {
-    "ctrl+x ctrl+o ctrl+p": "command:openspec-propose",
-    "ctrl+x ctrl+o ctrl+g": "command:openspec-apply-change"
+    "ctrl+x ctrl+p ctrl+p": "command:openspec-propose",
+    "ctrl+x ctrl+p ctrl+g": "command:openspec-apply-change"
   }
 }
 ```
