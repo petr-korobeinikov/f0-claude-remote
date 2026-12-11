@@ -44,7 +44,7 @@ static const OptionList option_choice_test_layout_option_list = {
 static void test_fresh_choice_has_every_option_on(void) {
     OptionChoice* option_choice = option_choice_alloc(&option_choice_test_option_list);
 
-    for(Option option = OptionVibration; option < OptionMAX; option++) {
+    for(Option option = 0; option < OptionMAX; option++) {
         assert(option_choice_value(option_choice, option));
     }
 
@@ -76,17 +76,17 @@ static void test_choice_answers_its_option_list(void) {
 }
 
 static void test_choice_takes_each_saved_option(void) {
-    for(Option option = OptionVibration; option < OptionMAX; option++) {
+    for(Option option = 0; option < OptionMAX; option++) {
         OptionChoice* option_choice = option_choice_alloc(&option_choice_test_option_list);
         option_choice_set_value(option_choice, option, false);
 
-        for(Option other = OptionVibration; other < OptionMAX; other++) {
+        for(Option other = 0; other < OptionMAX; other++) {
             assert(option_choice_value(option_choice, other) == (other != option));
         }
 
         option_choice_set_value(option_choice, option, true);
 
-        for(Option other = OptionVibration; other < OptionMAX; other++) {
+        for(Option other = 0; other < OptionMAX; other++) {
             assert(option_choice_value(option_choice, other));
         }
 

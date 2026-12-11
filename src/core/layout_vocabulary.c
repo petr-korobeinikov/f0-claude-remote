@@ -2,9 +2,6 @@
 
 #include <string.h>
 
-/* LayoutMark has no …MAX, as a switch is over it, so the marks are pairs. */
-#define LAYOUT_VOCABULARY_MARKS 9
-
 typedef struct {
     LayoutMark mark;
     const char* name;
@@ -62,7 +59,8 @@ static const char* const layout_vocabulary_key_names[TransportKeyMAX] = {
     [TransportKeyTab] = "tab",
 };
 
-static const LayoutVocabularyMark layout_vocabulary_marks[LAYOUT_VOCABULARY_MARKS] = {
+/* LayoutMark has no …MAX, as a switch is over it, so the marks are pairs. */
+static const LayoutVocabularyMark layout_vocabulary_marks[] = {
     {LayoutMarkArrowUp, "Up"},
     {LayoutMarkArrowDown, "Down"},
     {LayoutMarkArrowLeft, "Left"},
@@ -73,6 +71,9 @@ static const LayoutVocabularyMark layout_vocabulary_marks[LAYOUT_VOCABULARY_MARK
     {LayoutMarkCommand, "Command"},
     {LayoutMarkVoice, "Voice"},
 };
+
+static const size_t layout_vocabulary_mark_count =
+    sizeof(layout_vocabulary_marks) / sizeof(layout_vocabulary_marks[0]);
 
 /* <ctype.h> is undefined for a negative char, which a byte above 0x7F is where char is signed. */
 static bool layout_vocabulary_is_printable(char c) {
@@ -98,7 +99,7 @@ static bool layout_vocabulary_names(const char* value, size_t length, const char
 }
 
 static bool layout_vocabulary_key(const char* name, size_t length, TransportKey* key) {
-    for(TransportKey candidate = TransportKeyArrowDown; candidate < TransportKeyMAX; candidate++) {
+    for(TransportKey candidate = 0; candidate < TransportKeyMAX; candidate++) {
         if(layout_vocabulary_names(name, length, layout_vocabulary_key_names[candidate])) {
             *key = candidate;
 
@@ -110,7 +111,7 @@ static bool layout_vocabulary_key(const char* name, size_t length, TransportKey*
 }
 
 bool layout_vocabulary_button(const char* value, KeymapKey* button) {
-    for(KeymapKey candidate = KeymapKeyUp; candidate < KeymapKeyMAX; candidate++) {
+    for(KeymapKey candidate = 0; candidate < KeymapKeyMAX; candidate++) {
         if(layout_vocabulary_names(
                value, strlen(value), layout_vocabulary_button_names[candidate])) {
             *button = candidate;
@@ -123,7 +124,7 @@ bool layout_vocabulary_button(const char* value, KeymapKey* button) {
 }
 
 bool layout_vocabulary_gesture(const char* value, LayoutGesture* gesture) {
-    for(LayoutGesture candidate = LayoutGestureTap; candidate < LayoutGestureMAX; candidate++) {
+    for(LayoutGesture candidate = 0; candidate < LayoutGestureMAX; candidate++) {
         if(layout_vocabulary_names(
                value, strlen(value), layout_vocabulary_gesture_names[candidate])) {
             *gesture = candidate;
@@ -169,7 +170,7 @@ bool layout_vocabulary_keys(const char* value, TransportKey* keys, size_t room, 
 }
 
 bool layout_vocabulary_mark(const char* value, LayoutMark* mark) {
-    for(size_t i = 0; i < LAYOUT_VOCABULARY_MARKS; i++) {
+    for(size_t i = 0; i < layout_vocabulary_mark_count; i++) {
         if(layout_vocabulary_names(value, strlen(value), layout_vocabulary_marks[i].name)) {
             *mark = layout_vocabulary_marks[i].mark;
 

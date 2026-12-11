@@ -90,8 +90,8 @@ static void test_back_gets_nothing(void) {
 }
 
 static void test_left_hold_alone_clears(void) {
-    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
-        for(LayoutGesture gesture = LayoutGestureTap; gesture < LayoutGestureMAX; gesture++) {
+    for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
+        for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
             assert(
                 layout_builtin.cells[key][gesture].clears ==
                 (key == KeymapKeyLeft && gesture == LayoutGestureHold));

@@ -69,7 +69,7 @@ OptionChoice* option_choice_alloc(const OptionList* option_list) {
     OptionChoice* option_choice = malloc(sizeof(OptionChoice));
     option_choice->option_list = option_list;
 
-    for(Option option = OptionVibration; option < OptionMAX; option++) {
+    for(Option option = 0; option < OptionMAX; option++) {
         option_choice->values[option] = option_list->options[option].opening_value;
     }
 

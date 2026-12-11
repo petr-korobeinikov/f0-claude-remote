@@ -74,7 +74,7 @@ static void options_file_write(const OptionsFile* options_file) {
             flipper_format_write_string(format, options_file_layout_key, options_file->layout);
         }
 
-        for(Option option = OptionVibration; option < OptionMAX; option++) {
+        for(Option option = 0; option < OptionMAX; option++) {
             size_t value = options_file->options[option];
             flipper_format_write_string_cstr(
                 format, options_file_keys[option], options_file_words[option].words[value]);

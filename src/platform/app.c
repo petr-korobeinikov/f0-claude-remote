@@ -24,8 +24,6 @@ struct App {
     FuriEventLoop* event_loop;
     FuriMessageQueue* input_queue;
     FuriMessageQueue* link_queue;
-    FuriMessageQueue* charge_queue;
-    FuriMessageQueue* charging_queue;
     FuriEventLoopTimer* wait_timer;
 
     LayoutFolder* layout_folder;
@@ -76,7 +74,7 @@ static void app_follow_keymap(App* app, ViewState* state) {
 static void app_follow_option_choice(App* app, ViewState* state) {
     state->option_list = option_choice_list(app->option_choice);
 
-    for(Option option = OptionVibration; option < OptionMAX; option++) {
+    for(Option option = 0; option < OptionMAX; option++) {
         state->options[option] = option_choice_value(app->option_choice, option);
     }
 
@@ -85,7 +83,7 @@ static void app_follow_option_choice(App* app, ViewState* state) {
 }
 
 static void app_follow_options(App* app) {
-    for(Option option = OptionVibration; option < OptionMAX; option++) {
+    for(Option option = 0; option < OptionMAX; option++) {
         options_file_set_option(
             app->options_file, option, option_choice_value(app->option_choice, option));
     }
@@ -167,18 +165,11 @@ static void app_link_callback(FuriEventLoopObject* object, void* context) {
     app_settle(app, keymap_set_connected(app->keymap, connected));
 }
 
-static void app_charge_callback(FuriEventLoopObject* object, void* context) {
+static void app_battery_callback(uint8_t charge, bool charging, void* context) {
     App* app = context;
     ViewState state = screen_state(app->screen);
-    furi_check(furi_message_queue_get(object, &state.charge, 0) == FuriStatusOk);
-
-    screen_set_state(app->screen, &state);
-}
-
-static void app_charging_callback(FuriEventLoopObject* object, void* context) {
-    App* app = context;
-    ViewState state = screen_state(app->screen);
-    furi_check(furi_message_queue_get(object, &state.charging, 0) == FuriStatusOk);
+    state.charge = charge;
+    state.charging = charging;
 
     screen_set_state(app->screen, &state);
 }
@@ -206,12 +197,6 @@ App* app_alloc(void) {
     app->link_queue = furi_message_queue_alloc(8, sizeof(bool));
     furi_event_loop_subscribe_message_queue(
         app->event_loop, app->link_queue, FuriEventLoopEventIn, app_link_callback, app);
-    app->charge_queue = furi_message_queue_alloc(8, sizeof(uint8_t));
-    furi_event_loop_subscribe_message_queue(
-        app->event_loop, app->charge_queue, FuriEventLoopEventIn, app_charge_callback, app);
-    app->charging_queue = furi_message_queue_alloc(8, sizeof(bool));
-    furi_event_loop_subscribe_message_queue(
-        app->event_loop, app->charging_queue, FuriEventLoopEventIn, app_charging_callback, app);
     app->wait_timer = furi_event_loop_timer_alloc(
         app->event_loop, app_wait_callback, FuriEventLoopTimerTypeOnce, app);
     app->layout_folder = layout_folder_card_alloc();
@@ -226,7 +211,7 @@ App* app_alloc(void) {
     app->option_choice =
         option_choice_alloc(option_list_builtin_for(layout_choice_in_use(app->layout_choice)));
 
-    for(Option option = OptionVibration; option < OptionMAX; option++) {
+    for(Option option = 0; option < OptionMAX; option++) {
         size_t fallback = option_choice_value(app->option_choice, option);
         option_choice_set_value(
             app->option_choice,
@@ -243,9 +228,7 @@ App* app_alloc(void) {
     app_follow_keymap(app, &state);
     app_follow_option_choice(app, &state);
     app->screen = screen_alloc(app->event_loop, app->input_queue, &state);
-    /* Ahead of the transport: the loop serves the first reading before any link report
-     * (event_loop.c:149, :552), so before the main screen. */
-    app->battery = battery_alloc(app->charge_queue, app->charging_queue);
+    app->battery = battery_alloc(app->event_loop, app_battery_callback, app);
     app->transport = transport_hid_alloc(app->link_queue, keymap_link(app->keymap));
     app_follow_wait(app);
 
@@ -264,10 +247,6 @@ void app_free(App* app) {
     backlight_free(app->backlight);
     furi_record_close(RECORD_NOTIFICATION);
     furi_event_loop_timer_free(app->wait_timer);
-    furi_event_loop_unsubscribe(app->event_loop, app->charging_queue);
-    furi_message_queue_free(app->charging_queue);
-    furi_event_loop_unsubscribe(app->event_loop, app->charge_queue);
-    furi_message_queue_free(app->charge_queue);
     furi_event_loop_unsubscribe(app->event_loop, app->link_queue);
     furi_message_queue_free(app->link_queue);
     furi_event_loop_unsubscribe(app->event_loop, app->input_queue);

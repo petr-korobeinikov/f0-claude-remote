@@ -187,8 +187,8 @@ static void test_the_opening_alone(void) {
         LAYOUT_READER_TEST_COUNT(layout_reader_test_opening));
     assert(layout != NULL);
 
-    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
-        for(LayoutGesture gesture = LayoutGestureTap; gesture < LayoutGestureMAX; gesture++) {
+    for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
+        for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
             assert_empty_cell(layout, key, gesture);
         }
     }
@@ -251,8 +251,8 @@ static void test_blocks(void) {
         layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
     assert(layout != NULL);
 
-    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
-        for(LayoutGesture gesture = LayoutGestureTap; gesture < LayoutGestureMAX; gesture++) {
+    for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
+        for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
             if(key == KeymapKeyRight && gesture == LayoutGestureHold) {
                 const TransportKey keys[] = {
                     TransportKeyControlX, TransportKeyControlO, TransportKeyControlP};
@@ -295,7 +295,7 @@ static void test_skipped(void) {
     assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyArrowUp);
     assert_one_key(layout, KeymapKeyRight, LayoutGestureTap, TransportKeyArrowRight);
 
-    for(LayoutGesture gesture = LayoutGestureTap; gesture < LayoutGestureMAX; gesture++) {
+    for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
         assert_empty_cell(layout, KeymapKeyBack, gesture);
         assert_empty_cell(layout, KeymapKeyDown, gesture);
         assert_empty_cell(layout, KeymapKeyLeft, gesture);

@@ -32,24 +32,24 @@ static void screen_input_callback(InputEvent* event, void* context) {
     furi_message_queue_put(input_queue, event, 0);
 }
 
-static void screen_flash_callback(void* context) {
+/* A once timer stops before its callback runs (event_loop_timer.h:110-117), and screen_confirm
+ * sets a moment iff it starts its timer: the moments whose timers stopped have ended. */
+static void screen_timer_callback(void* context) {
     Screen* screen = context;
     ViewState state = screen_state(screen);
-    state.flash = NULL;
-    screen_set_state(screen, &state);
-}
 
-static void screen_sent_callback(void* context) {
-    Screen* screen = context;
-    ViewState state = screen_state(screen);
-    state.sent = NULL;
-    screen_set_state(screen, &state);
-}
+    if(!furi_event_loop_timer_is_running(screen->flash_timer)) {
+        state.flash = NULL;
+    }
 
-static void screen_no_next_layout_callback(void* context) {
-    Screen* screen = context;
-    ViewState state = screen_state(screen);
-    state.no_next_layout = false;
+    if(!furi_event_loop_timer_is_running(screen->sent_timer)) {
+        state.sent = NULL;
+    }
+
+    if(!furi_event_loop_timer_is_running(screen->no_next_layout_timer)) {
+        state.no_next_layout = false;
+    }
+
     screen_set_state(screen, &state);
 }
 
@@ -69,11 +69,11 @@ Screen*
     screen->mutex = furi_mutex_alloc(FuriMutexTypeNormal);
     screen->state = *state;
     screen->flash_timer = furi_event_loop_timer_alloc(
-        event_loop, screen_flash_callback, FuriEventLoopTimerTypeOnce, screen);
+        event_loop, screen_timer_callback, FuriEventLoopTimerTypeOnce, screen);
     screen->sent_timer = furi_event_loop_timer_alloc(
-        event_loop, screen_sent_callback, FuriEventLoopTimerTypeOnce, screen);
+        event_loop, screen_timer_callback, FuriEventLoopTimerTypeOnce, screen);
     screen->no_next_layout_timer = furi_event_loop_timer_alloc(
-        event_loop, screen_no_next_layout_callback, FuriEventLoopTimerTypeOnce, screen);
+        event_loop, screen_timer_callback, FuriEventLoopTimerTypeOnce, screen);
 
     screen->view_port = view_port_alloc();
     view_port_draw_callback_set(screen->view_port, screen_draw_callback, screen);

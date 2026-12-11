@@ -119,7 +119,7 @@ static void test_named_in_either_case(void) {
 }
 
 static void test_every_key_by_its_name(void) {
-    for(TransportKey key = TransportKeyArrowDown; key < TransportKeyMAX; key++) {
+    for(TransportKey key = 0; key < TransportKeyMAX; key++) {
         assert(layout_vocabulary_test_names(key) == 1);
     }
 

@@ -123,10 +123,10 @@ or `transport_usb.c`'s, in the USB interrupt, puts `true` or `false` on the link
 and `app.c` hands it to `keymap.c`,
 whose answer `actions.c` sends as a press's would be.
 
-The charge takes a third queue, and the charging a fourth:
-`battery.c` puts on each what the power service reads at the opening,
-then each change its callback, on the power service's thread, is told of,
-and `app.c` writes it into the `ViewState` `screen.c` shows and sets it whole.
+The battery takes a queue of its own:
+`battery.c`'s callback, on the power service's thread, puts each event it is told of on it,
+and `battery.c`, on the event loop's thread, keeps the charge and the charging from them and from what the power service reads at the opening,
+then hands both to `app.c`, which writes them into the `ViewState` `screen.c` shows and sets it whole.
 
 The wait takes a timer in `app.c`, started and stopped as `keymap.c`'s `keymap_wait` answers after every event.
 Its end goes to `keymap.c` too, whose answer `actions.c` turns into withdrawing the link,

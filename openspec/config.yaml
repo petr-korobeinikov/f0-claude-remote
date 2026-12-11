@@ -122,6 +122,11 @@ context: |
   out reads as zero with no warning, where a case left out stops the
   build.
 
+  A loop over an enum runs from `0` to its `…MAX`, the indexes of every
+  table the enum sizes: C numbers enumerators from 0 unless one is given
+  a value, and a loop from the first one by name skips, with no warning,
+  one written before it.
+
   A named constant is a `static const` of its type, since a `#define` is
   text with no type of its own. A `#define` names a constant only where C
   requires an integer constant expression, which a `const` object is not,

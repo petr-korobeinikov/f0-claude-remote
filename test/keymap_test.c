@@ -340,7 +340,7 @@ static void test_press_before_a_layout_set_never_acts(void) {
 }
 
 static void test_tap_and_hold_answer_their_own_cell(void) {
-    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyBack; key++) {
+    for(KeymapKey key = 0; key < KeymapKeyBack; key++) {
         OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
         Keymap* keymap = keymap_test_alloc_connected(option_choice);
         keymap_handle(keymap, key, KeymapEventPress);
@@ -467,19 +467,19 @@ static void test_nothing_else_answers_keys(void) {
 }
 
 static void test_press_never_acts(void) {
-    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
+    for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
         assert(keymap_test_fresh(key, KeymapEventPress) == ActionNone);
     }
 }
 
 static void test_repeat_never_acts(void) {
-    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
+    for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
         assert(keymap_test_fresh(key, KeymapEventRepeat) == ActionNone);
     }
 }
 
 static void test_release_without_voice_does_nothing(void) {
-    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
+    for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
         assert(keymap_test_fresh(key, KeymapEventRelease) == ActionNone);
     }
 }
@@ -565,8 +565,8 @@ static void test_voice_ignores_every_other_event(void) {
     OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
     Keymap* keymap = keymap_test_alloc_voice(option_choice);
 
-    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
-        for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
+    for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
+        for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
             if(key != KeymapKeyOk || event != KeymapEventRelease) {
                 assert(keymap_handle(keymap, key, event) == ActionNone);
                 assert(keymap_mode(keymap) == ModeVoice);
@@ -588,8 +588,8 @@ static void test_voice_ignores_every_event_but_its_buttons_release(void) {
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventLong);
 
-    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
-        for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
+    for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
+        for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
             if(key != KeymapKeyUp || event != KeymapEventRelease) {
                 assert(keymap_handle(keymap, key, event) == ActionNone);
                 assert(keymap_mode(keymap) == ModeVoice);
@@ -699,8 +699,8 @@ static void test_no_link_acts_only_on_held_back_or_right(void) {
     OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
     Keymap* keymap = keymap_test_alloc(option_choice);
 
-    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
-        for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
+    for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
+        for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
             bool right_held = key == KeymapKeyRight && event == KeymapEventLong;
             Action expected = key == KeymapKeyBack && event == KeymapEventLong ? ActionExit :
                                                                                  ActionNone;
@@ -914,8 +914,8 @@ static void test_voice_cut_acts_only_on_held_back(void) {
     OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
     Keymap* keymap = keymap_test_alloc_voice_cut(option_choice);
 
-    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
-        for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
+    for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
+        for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
             if(key != KeymapKeyOk || event != KeymapEventRelease) {
                 Action expected = key == KeymapKeyBack && event == KeymapEventLong ? ActionExit :
                                                                                      ActionNone;
@@ -937,8 +937,8 @@ static void test_voice_cut_ends_on_its_buttons_release(void) {
     keymap_handle(keymap, KeymapKeyDown, KeymapEventLong);
     keymap_set_connected(keymap, false);
 
-    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
-        for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
+    for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
+        for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
             if(key != KeymapKeyDown || event != KeymapEventRelease) {
                 Action expected = key == KeymapKeyBack && event == KeymapEventLong ? ActionExit :
                                                                                      ActionNone;
@@ -1094,7 +1094,7 @@ static void test_stopped_back_hold_exits(void) {
 }
 
 static void test_stopped_any_other_press_starts_over(void) {
-    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
+    for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
         if(key != KeymapKeyBack) {
             OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
             Keymap* keymap = keymap_test_alloc_stopped(option_choice);
@@ -1110,8 +1110,8 @@ static void test_stopped_ignores_every_other_event(void) {
     OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
     Keymap* keymap = keymap_test_alloc_stopped(option_choice);
 
-    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
-        for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
+    for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
+        for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
             bool back_held = key == KeymapKeyBack && event == KeymapEventLong;
 
             if(event != KeymapEventPress && !back_held) {
@@ -1295,8 +1295,8 @@ static void test_presses_with_no_link_keep_the_wait(void) {
     Keymap* keymap = keymap_test_alloc(option_choice);
     assert(keymap_wait(keymap) == KeymapWaitStart);
 
-    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
-        for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
+    for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
+        for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
             if(key != KeymapKeyRight || event != KeymapEventLong) {
                 keymap_handle(keymap, key, event);
                 assert(keymap_wait(keymap) == KeymapWaitKeep);
@@ -1500,8 +1500,8 @@ static void test_options_act_only_on_held_back(void) {
     };
 
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
-        for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
-            for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
+        for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
+            for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
                 OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
                 Keymap* keymap = allocs[i](option_choice);
                 Mode mode = keymap_mode(keymap);
@@ -1547,7 +1547,7 @@ static void test_side_tap_on_the_options_switches_the_option_under_the_cursor(vo
             for(size_t k = 0; k < sizeof(keys) / sizeof(keys[0]); k++) {
                 assert(keymap_test_tap(keymap, keys[k]) == ActionNone);
 
-                for(Option other = OptionVibration; other < OptionMAX; other++) {
+                for(Option other = 0; other < OptionMAX; other++) {
                     assert(
                         option_choice_value(option_choice, other) ==
                         (other != option || k % 2 == 1));
@@ -1662,8 +1662,8 @@ static void test_nothing_else_switches_an_option(void) {
     };
 
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
-        for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
-            for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
+        for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
+            for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
                 OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
                 Keymap* keymap = allocs[i](option_choice);
                 bool on_the_options = keymap_overlay(keymap) == OverlayOptions;
@@ -1676,7 +1676,7 @@ static void test_nothing_else_switches_an_option(void) {
 
                     keymap_handle(keymap, key, event);
 
-                    for(Option option = OptionVibration; option < OptionMAX; option++) {
+                    for(Option option = 0; option < OptionMAX; option++) {
                         assert(option_choice_value(option_choice, option));
                     }
                 }
@@ -1692,7 +1692,7 @@ static void test_nothing_else_switches_an_option(void) {
         keymap_set_connected(keymap, true);
         keymap_time_out(keymap);
 
-        for(Option option = OptionVibration; option < OptionMAX; option++) {
+        for(Option option = 0; option < OptionMAX; option++) {
             assert(option_choice_value(option_choice, option));
         }
 
@@ -1713,8 +1713,8 @@ static void test_nothing_else_moves_the_cursor(void) {
     };
 
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
-        for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
-            for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
+        for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
+            for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
                 OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
                 Keymap* keymap = allocs[i](option_choice);
                 bool on_the_options = keymap_overlay(keymap) == OverlayOptions;
@@ -1909,7 +1909,7 @@ static void test_press_on_the_main_screen_ends_the_legend(void) {
     Keymap* (*const allocs[])(OptionChoice*) = {keymap_test_alloc, keymap_test_alloc_on_usb};
 
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
-        for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
+        for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
             OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
             Keymap* keymap = allocs[i](option_choice);
             keymap_set_connected(keymap, true);
@@ -1929,8 +1929,8 @@ static void test_nothing_else_ends_the_legend(void) {
     };
 
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
-        for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
-            for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
+        for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
+            for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
                 OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
                 Keymap* keymap = allocs[i](option_choice);
                 keymap_handle(keymap, key, KeymapEventPress);
@@ -1950,7 +1950,7 @@ static void test_nothing_else_ends_the_legend(void) {
         option_choice_free(option_choice);
     }
 
-    for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
+    for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
         OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
         Keymap* keymap = keymap_test_alloc(option_choice);
         keymap_handle(keymap, key, KeymapEventPress);
@@ -2055,8 +2055,8 @@ static void test_notice_acts_only_on_held_back(void) {
     };
 
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
-        for(KeymapKey key = KeymapKeyUp; key < KeymapKeyMAX; key++) {
-            for(KeymapEvent event = KeymapEventPress; event < KeymapEventMAX; event++) {
+        for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
+            for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
                 if(key == KeymapKeyOk && event == KeymapEventShort) {
                     continue;
                 }
