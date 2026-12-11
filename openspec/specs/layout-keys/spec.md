@@ -16,8 +16,8 @@ Its cell SHALL hold those keys in their order, however many they are.
 The core SHALL drop the cell of an action that names a key any other way.
 
 #### Scenario: A chord
-- **WHEN** the block for Right's hold reads `action: ctrl+x ctrl+o ctrl+p`, and the one for Up's tap `action: esc`
-- **THEN** Right's hold gives Ctrl+X, Ctrl+O, then Ctrl+P, and Up's tap Esc alone
+- **WHEN** the block for Right's hold reads `action: ctrl+x ctrl+p ctrl+g`, and the one for Up's tap `action: esc`
+- **THEN** Right's hold gives Ctrl+X, Ctrl+P, then Ctrl+G, and Up's tap Esc alone
 
 #### Scenario: Every key by its name
 - **WHEN** a block is read for each key the core names, but the eight letters of `A file sends no reserved letter`

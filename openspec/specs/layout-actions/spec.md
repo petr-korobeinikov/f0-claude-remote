@@ -14,7 +14,7 @@ Keys SHALL give the action that sends them,
 and `next layout`, on a tap as on a hold, the action that asks for the next layout, as `layout-switch` has it, with no key.
 
 #### Scenario: Keys
-- **WHEN** the block for Right's hold reads `action: ctrl+x ctrl+o ctrl+p`, and the one for Up's tap `action: up`
+- **WHEN** the block for Right's hold reads `action: ctrl+x ctrl+p ctrl+g`, and the one for Up's tap `action: up`
 - **THEN** each gives the action that sends its keys
 
 #### Scenario: Voice

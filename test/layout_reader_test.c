@@ -241,7 +241,7 @@ static void test_blocks(void) {
     const LayoutSourceFakeField blocks[] = {
         {"button", "Right"},
         {"gesture", "hold"},
-        {"action", "ctrl+x ctrl+o ctrl+p"},
+        {"action", "ctrl+x ctrl+p ctrl+g"},
         {"button", "OK"},
         {"gesture", "tap"},
         {"action", "enter"},
@@ -255,7 +255,7 @@ static void test_blocks(void) {
         for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
             if(key == KeymapKeyRight && gesture == LayoutGestureHold) {
                 const TransportKey keys[] = {
-                    TransportKeyControlX, TransportKeyControlO, TransportKeyControlP};
+                    TransportKeyControlX, TransportKeyControlP, TransportKeyControlG};
                 assert_keys(layout, key, gesture, keys, LAYOUT_READER_TEST_COUNT(keys));
             } else if(key == KeymapKeyOk && gesture == LayoutGestureTap) {
                 assert_one_key(layout, key, gesture, TransportKeyEnter);
@@ -308,7 +308,7 @@ static void test_keys(void) {
     const LayoutSourceFakeField blocks[] = {
         {"button", "Right"},
         {"gesture", "hold"},
-        {"action", "ctrl+x ctrl+o ctrl+p"},
+        {"action", "ctrl+x ctrl+p ctrl+g"},
         {"button", "Up"},
         {"gesture", "tap"},
         {"action", "up"},
@@ -318,7 +318,7 @@ static void test_keys(void) {
         layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
     assert(layout != NULL);
 
-    const TransportKey keys[] = {TransportKeyControlX, TransportKeyControlO, TransportKeyControlP};
+    const TransportKey keys[] = {TransportKeyControlX, TransportKeyControlP, TransportKeyControlG};
     assert_keys(layout, KeymapKeyRight, LayoutGestureHold, keys, LAYOUT_READER_TEST_COUNT(keys));
     assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyArrowUp);
     layout_reader_free(layout_reader);
@@ -394,7 +394,7 @@ static void test_a_chord(void) {
     const LayoutSourceFakeField blocks[] = {
         {"button", "Right"},
         {"gesture", "hold"},
-        {"action", "ctrl+x ctrl+o ctrl+p"},
+        {"action", "ctrl+x ctrl+p ctrl+g"},
         {"button", "Up"},
         {"gesture", "tap"},
         {"action", "esc"},
@@ -404,7 +404,7 @@ static void test_a_chord(void) {
         layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
     assert(layout != NULL);
 
-    const TransportKey keys[] = {TransportKeyControlX, TransportKeyControlO, TransportKeyControlP};
+    const TransportKey keys[] = {TransportKeyControlX, TransportKeyControlP, TransportKeyControlG};
     assert_keys(layout, KeymapKeyRight, LayoutGestureHold, keys, LAYOUT_READER_TEST_COUNT(keys));
     assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyEsc);
     layout_reader_free(layout_reader);
