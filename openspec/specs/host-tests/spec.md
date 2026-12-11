@@ -558,7 +558,7 @@ A suite of its own SHALL pin it, and the UI SHALL size a plate's halves by that 
 
 #### Scenario: By that answer alone
 - **WHEN** `git grep -n 'plate_fit(' -- src/ui` runs
-- **THEN** it prints one line of `view_main.c`
+- **THEN** it prints one line of `view_ring_plate.c`
 
 ### Requirement: The switch shows the other link the core answers
 The plate reading `Switch to` on `app-screen`'s no-link boards SHALL show the mark of the other link the keymap answers,

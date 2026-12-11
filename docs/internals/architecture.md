@@ -64,6 +64,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/ui/view_main.h`, `src/ui/view_main.c` | Draws what only the main board shows |
 | `src/ui/view_ok_button.h`, `src/ui/view_ok_button.c` | Draws OK's button, halved on its diagonal |
 | `src/ui/view_battery.h`, `src/ui/view_battery.c` | Draws the battery as the firmware's status bar does |
+| `src/ui/view_ring_plate.h`, `src/ui/view_ring_plate.c` | Draws one of the ring's plates, halved by its labels' widths |
 | `src/ui/view_options.h`, `src/ui/view_options.c` | Draws the options board's controls |
 | `src/ui/view_notice.h`, `src/ui/view_notice.c` | Draws the launch's notice |
 | `src/ui/view_plate.h`, `src/ui/view_plate.c` | Draws the parts of a plate |

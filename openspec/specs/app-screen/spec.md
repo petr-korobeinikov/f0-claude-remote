@@ -316,7 +316,7 @@ and the platform SHALL hand the screen that layout and the cell the keymap answe
 - **THEN** it prints nothing
 
 #### Scenario: No box of the flash's own
-- **WHEN** `git grep -c -E '(canvas|view_rectangle)_draw_box' -- src/ui/view_main.c src/ui/view_ok_button.c` runs,
+- **WHEN** `git grep -c -E '(canvas|view_rectangle)_draw_box' -- src/ui/view_ring_plate.c src/ui/view_ok_button.c` runs,
   over the files that flash a half
 - **THEN** it prints nothing
 
