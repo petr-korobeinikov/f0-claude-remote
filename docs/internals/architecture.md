@@ -103,7 +103,7 @@ and the platform supplies it, as `transport_hid.c` does.
 7. `transport_bluetooth.c` or `transport_usb.c`: puts the code into the link's report.
 
 Before step 5, `app.c` writes the layout, the notice, the mode, what stands over it, the button whose hold started voice,
-the link and the legend `keymap.c` holds,
+the link, the other link and the legend `keymap.c` holds,
 and the list of options, each option, the cursor and the first row shown `option_choice.c` holds,
 into the `ViewState` `screen.c` shows and sets it whole,
 hands `options_file.c` each option, which writes the options to the SD card unless it is the one held,

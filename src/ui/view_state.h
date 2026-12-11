@@ -18,6 +18,7 @@ typedef struct {
     Overlay overlay;
     KeymapKey voice_key;
     Link link;
+    Link other_link;
     bool legend;
 
     uint8_t charge;

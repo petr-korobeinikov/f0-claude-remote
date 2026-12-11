@@ -61,4 +61,6 @@ KeymapKey keymap_voice_key(const Keymap* keymap);
 
 Link keymap_link(const Keymap* keymap);
 
+Link keymap_other_link(const Keymap* keymap);
+
 bool keymap_legend(const Keymap* keymap);

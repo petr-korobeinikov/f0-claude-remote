@@ -185,7 +185,7 @@ static Action keymap_handle_mode(Keymap* keymap, KeymapKey key, KeymapEvent even
         break;
     case ModeNoLink:
         if(key == KeymapKeyRight && event == KeymapEventLong) {
-            keymap_set_screen(keymap, ModeNoLink, keymap_other_links[keymap->link]);
+            keymap_set_screen(keymap, ModeNoLink, keymap_other_link(keymap));
         }
 
         break;
@@ -342,6 +342,10 @@ KeymapKey keymap_voice_key(const Keymap* keymap) {
 
 Link keymap_link(const Keymap* keymap) {
     return keymap->link;
+}
+
+Link keymap_other_link(const Keymap* keymap) {
+    return keymap_other_links[keymap->link];
 }
 
 bool keymap_legend(const Keymap* keymap) {

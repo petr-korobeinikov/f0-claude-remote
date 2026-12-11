@@ -7,11 +7,6 @@
 #include "view_point.h"
 #include "view_voice_key.h"
 
-typedef struct {
-    const char* message;
-    const Icon* switch_mark;
-} ViewNoLinkLink;
-
 static const struct {
     ViewPoint message;
     int32_t hint_top;
@@ -52,33 +47,25 @@ static const struct {
     .text = {.x = 100, .y = 9},
 };
 
-static const ViewNoLinkLink view_no_link_links[LinkMAX] = {
-    [LinkBluetooth] =
-        {
-            .message = "Reconnecting...",
-            .switch_mark = &I_usb,
-        },
-    [LinkUsb] =
-        {
-            .message = "Connect the cable",
-            .switch_mark = &I_bluetooth,
-        },
+static const char* const view_no_link_messages[LinkMAX] = {
+    [LinkBluetooth] = "Reconnecting...",
+    [LinkUsb] = "Connect the cable",
 };
 
 static void
     view_no_link_draw_message(Canvas* canvas, Link link, int32_t hint_x, const char* hint) {
     canvas_set_font(canvas, FontPrimary);
-    view_point_draw_str_centered(canvas, &view_no_link.message, view_no_link_links[link].message);
+    view_point_draw_str_centered(canvas, &view_no_link.message, view_no_link_messages[link]);
     canvas_set_font(canvas, FontSecondary);
     view_line_draw_str(canvas, hint_x, view_no_link.hint_top, hint);
 }
 
-static void view_no_link_draw_switch_plate(Canvas* canvas, Link link) {
+static void view_no_link_draw_switch_plate(Canvas* canvas, const Icon* switch_mark) {
     view_plate_draw_solid(canvas, &view_no_link_switch.plate);
     canvas_set_color(canvas, ColorWhite);
     view_point_draw_icon(canvas, &view_no_link_switch.arrow, &I_right);
     view_point_draw_str(canvas, &view_no_link_switch.text, "Switch to");
-    view_point_draw_icon(canvas, &view_no_link_switch.mark, view_no_link_links[link].switch_mark);
+    view_point_draw_icon(canvas, &view_no_link_switch.mark, switch_mark);
     canvas_set_color(canvas, ColorBlack);
 }
 
@@ -87,9 +74,9 @@ static void view_no_link_draw_hold_legend(Canvas* canvas) {
     view_plate_draw_white_str(canvas, &view_no_link_hold_legend.text, "HOLD");
 }
 
-void view_no_link_draw(Canvas* canvas, Link link) {
+void view_no_link_draw(Canvas* canvas, Link link, const Icon* switch_mark) {
     view_no_link_draw_message(canvas, link, view_no_link.hint_x, "Keys are not sent");
-    view_no_link_draw_switch_plate(canvas, link);
+    view_no_link_draw_switch_plate(canvas, switch_mark);
     view_no_link_draw_hold_legend(canvas);
 }
 

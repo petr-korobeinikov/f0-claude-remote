@@ -749,6 +749,27 @@ static void test_right_held_again_switches_back_and_forth(void) {
     option_choice_free(option_choice);
 }
 
+static void test_right_held_takes_the_other_link(void) {
+    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    Keymap* keymap = keymap_test_alloc(option_choice);
+
+    assert(keymap_other_link(keymap) == LinkUsb);
+
+    for(size_t hold = 0; hold < LinkMAX; hold++) {
+        Link other_link = keymap_other_link(keymap);
+
+        assert(other_link != keymap_link(keymap));
+
+        keymap_handle(keymap, KeymapKeyRight, KeymapEventPress);
+        keymap_handle(keymap, KeymapKeyRight, KeymapEventLong);
+        keymap_handle(keymap, KeymapKeyRight, KeymapEventRelease);
+        assert(keymap_link(keymap) == other_link);
+    }
+
+    keymap_free(keymap);
+    option_choice_free(option_choice);
+}
+
 static void test_link_stays_through_every_mode(void) {
     OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
     Keymap* keymap = keymap_test_alloc_on_usb(option_choice);
@@ -2176,6 +2197,7 @@ int main(void) {
     test_run(test_no_link_acts_only_on_held_back_or_right);
     test_run(test_right_held_on_no_link_takes_usb_once);
     test_run(test_right_held_again_switches_back_and_forth);
+    test_run(test_right_held_takes_the_other_link);
     test_run(test_link_stays_through_every_mode);
     test_run(test_right_pressed_on_usb_stopped_returns_nothing);
     test_run(test_right_pressed_on_usb_main_returns_nothing);

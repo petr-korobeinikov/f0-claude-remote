@@ -65,7 +65,7 @@ static void view_draw_mode(Canvas* canvas, const Icon* mark, const ViewState* st
         break;
     case ModeNoLink:
         view_status_row_draw(canvas, mark, view_no_link_text);
-        view_no_link_draw(canvas, state->link);
+        view_no_link_draw(canvas, state->link, view_links[state->other_link].mark);
         break;
     case ModeVoiceCut:
         view_status_row_draw(canvas, mark, view_no_link_text);
