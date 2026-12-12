@@ -35,6 +35,11 @@ static PlateFitLabel text(size_t width) {
     return (PlateFitLabel){.before = 2, .width = width, .after = 3};
 }
 
+static void test_the_widest_is_the_last_width(void) {
+    assert(plate_fit_most(&up_plate) == 62);
+    assert(plate_fit_most(&right_plate) == 35);
+}
+
 static void test_labels_filling_the_widest_fit_exactly(void) {
     PlateFitLabel labels[LayoutGestureMAX] = {
         [LayoutGestureTap] = mark(7),
@@ -119,6 +124,7 @@ static void test_a_label_overflowing_its_margins_centers_on_its_half(void) {
 }
 
 int main(void) {
+    test_run(test_the_widest_is_the_last_width);
     test_run(test_labels_filling_the_widest_fit_exactly);
     test_run(test_empty_labels_are_raised_to_the_least);
     test_run(test_labels_between_widths_take_the_next);

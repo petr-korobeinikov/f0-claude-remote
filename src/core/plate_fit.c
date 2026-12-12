@@ -1,13 +1,13 @@
 #include "plate_fit.h"
 
-static size_t plate_fit_need(const PlateFitLabel* label, size_t least) {
-    size_t need = label->before + label->width + label->after;
-
-    return need > least ? need : least;
+static size_t plate_fit_taken(const PlateFitLabel* label) {
+    return label->before + label->width + label->after;
 }
 
-static size_t plate_fit_most(const PlateFitPlate* plate) {
-    return plate->widths[plate->width_count - 1].most;
+static size_t plate_fit_need(const PlateFitLabel* label, size_t least) {
+    size_t need = plate_fit_taken(label);
+
+    return need > least ? need : least;
 }
 
 static size_t plate_fit_total(const PlateFitPlate* plate, size_t wanted) {
@@ -18,6 +18,10 @@ static size_t plate_fit_total(const PlateFitPlate* plate, size_t wanted) {
     }
 
     return plate_fit_most(plate);
+}
+
+size_t plate_fit_most(const PlateFitPlate* plate) {
+    return plate->widths[plate->width_count - 1].most;
 }
 
 void plate_fit(
@@ -46,7 +50,7 @@ void plate_fit(
 /* A label past its margins is centered on the half: a text cut with `...` may end a pixel past
  * its room, and a mark whose text was cut away may be wider than its margins allow. */
 size_t plate_fit_offset(size_t width, const PlateFitLabel* label) {
-    size_t taken = label->before + label->width + label->after;
+    size_t taken = plate_fit_taken(label);
 
     if(width >= taken) {
         return label->before + (width - taken) / 2;

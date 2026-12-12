@@ -100,7 +100,7 @@ void view_ring_plate_draw(
     UnassignedLook look) {
     const LayoutCell* cells = layout->cells[plate->key];
     bool hold_assigned = layout_cell_assigned(&cells[LayoutGestureHold]);
-    size_t most = plate->fit.widths[plate->fit.width_count - 1].most;
+    size_t most = plate_fit_most(&plate->fit);
     PlateFitLabel measured[LayoutGestureMAX];
 
     for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {

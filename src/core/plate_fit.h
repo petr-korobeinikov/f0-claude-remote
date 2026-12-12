@@ -22,6 +22,8 @@ typedef struct {
     size_t least[LayoutGestureMAX];
 } PlateFitPlate;
 
+size_t plate_fit_most(const PlateFitPlate* plate);
+
 void plate_fit(
     const PlateFitPlate* plate,
     const PlateFitLabel labels[LayoutGestureMAX],
