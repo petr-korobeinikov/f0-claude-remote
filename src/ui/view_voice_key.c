@@ -2,6 +2,10 @@
 
 #include <f0_claude_remote_icons.h>
 
+#include "view_line.h"
+
+static const int32_t view_voice_key_gap = 3;
+
 /* OK's row is left empty, as its hint keeps the word, and Back's, as its hold starts no voice. */
 static const Icon* const view_voice_key_arrows[KeymapKeyMAX] = {
     [KeymapKeyUp] = &I_up,
@@ -10,6 +14,23 @@ static const Icon* const view_voice_key_arrows[KeymapKeyMAX] = {
     [KeymapKeyRight] = &I_right,
 };
 
-const Icon* view_voice_key_arrow(KeymapKey key) {
-    return view_voice_key_arrows[key];
+void view_voice_key_draw_hint(
+    Canvas* canvas,
+    int32_t top,
+    const ViewVoiceKeyHint* hint,
+    KeymapKey key) {
+    const Icon* arrow = view_voice_key_arrows[key];
+
+    if(arrow == NULL) {
+        view_line_draw_str(canvas, hint->ok_x, top, hint->ok_text);
+        return;
+    }
+
+    view_line_draw_str(canvas, hint->x, top, hint->before);
+    view_line_draw_mark(canvas, hint->arrow_x, top, arrow);
+
+    if(hint->after != NULL) {
+        view_line_draw_str(
+            canvas, hint->arrow_x + icon_get_width(arrow) + view_voice_key_gap, top, hint->after);
+    }
 }

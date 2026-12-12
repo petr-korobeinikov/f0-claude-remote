@@ -52,12 +52,9 @@ static const char* const view_no_link_messages[LinkMAX] = {
     [LinkUsb] = "Connect the cable",
 };
 
-static void
-    view_no_link_draw_message(Canvas* canvas, Link link, int32_t hint_x, const char* hint) {
+static void view_no_link_draw_message(Canvas* canvas, Link link) {
     canvas_set_font(canvas, FontPrimary);
     view_point_draw_str_centered(canvas, &view_no_link.message, view_no_link_messages[link]);
-    canvas_set_font(canvas, FontSecondary);
-    view_line_draw_str(canvas, hint_x, view_no_link.hint_top, hint);
 }
 
 static void view_no_link_draw_switch_plate(Canvas* canvas, const Icon* switch_mark) {
@@ -75,20 +72,24 @@ static void view_no_link_draw_hold_legend(Canvas* canvas) {
 }
 
 void view_no_link_draw(Canvas* canvas, Link link, const Icon* switch_mark) {
-    view_no_link_draw_message(canvas, link, view_no_link.hint_x, "Keys are not sent");
+    view_no_link_draw_message(canvas, link);
+    canvas_set_font(canvas, FontSecondary);
+    view_line_draw_str(canvas, view_no_link.hint_x, view_no_link.hint_top, "Keys are not sent");
     view_no_link_draw_switch_plate(canvas, switch_mark);
     view_no_link_draw_hold_legend(canvas);
 }
 
 void view_no_link_draw_voice_cut(Canvas* canvas, Link link, KeymapKey key) {
-    const Icon* arrow = view_voice_key_arrow(key);
+    view_no_link_draw_message(canvas, link);
+    canvas_set_font(canvas, FontSecondary);
 
-    if(arrow == NULL) {
-        view_no_link_draw_message(
-            canvas, link, view_no_link_voice_cut.ok_hint_x, "Voice stopped: release OK");
-    } else {
-        view_no_link_draw_message(
-            canvas, link, view_no_link_voice_cut.hint_x, "Voice stopped: release");
-        view_line_draw_mark(canvas, view_no_link_voice_cut.arrow_x, view_no_link.hint_top, arrow);
-    }
+    const ViewVoiceKeyHint hint = {
+        .ok_x = view_no_link_voice_cut.ok_hint_x,
+        .ok_text = "Voice stopped: release OK",
+        .x = view_no_link_voice_cut.hint_x,
+        .before = "Voice stopped: release",
+        .arrow_x = view_no_link_voice_cut.arrow_x,
+        .after = NULL,
+    };
+    view_voice_key_draw_hint(canvas, view_no_link.hint_top, &hint, key);
 }

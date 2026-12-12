@@ -58,7 +58,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/ui/view.h`, `src/ui/view.c` | Draws the frame a state names |
 | `src/ui/view_status_row.h`, `src/ui/view_status_row.c` | Draws a board's status row |
 | `src/ui/view_voice.h`, `src/ui/view_voice.c` | Draws the voice board |
-| `src/ui/view_voice_key.h`, `src/ui/view_voice_key.c` | Names the arrow of the button holding voice |
+| `src/ui/view_voice_key.h`, `src/ui/view_voice_key.c` | Draws the hint naming the button that holds voice |
 | `src/ui/view_no_link.h`, `src/ui/view_no_link.c` | Draws what a board seeking the link shows under its status row |
 | `src/ui/view_stopped.h`, `src/ui/view_stopped.c` | Draws what the stopped board shows under its status row |
 | `src/ui/view_main.h`, `src/ui/view_main.c` | Draws what only the main board shows |

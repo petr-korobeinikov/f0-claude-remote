@@ -2,14 +2,11 @@
 
 #include <f0_claude_remote_icons.h>
 
-#include "view_line.h"
 #include "view_point.h"
 #include "view_rectangle.h"
 #include "view_screen.h"
 #include "view_status_row.h"
 #include "view_voice_key.h"
-
-static const int32_t view_voice_hint_gap = 3;
 
 static const struct {
     ViewPoint microphone;
@@ -32,19 +29,15 @@ void view_voice_draw(Canvas* canvas, const Icon* mark, const char* name, KeymapK
     view_point_draw_str(canvas, &view_voice.title, "Listening");
     canvas_set_font(canvas, FontSecondary);
 
-    const Icon* arrow = view_voice_key_arrow(key);
-
-    if(arrow == NULL) {
-        view_line_draw_str(canvas, view_voice.title.x, view_voice.hint_top, "Release OK to stop");
-    } else {
-        view_line_draw_str(canvas, view_voice.title.x, view_voice.hint_top, "Release");
-        view_line_draw_mark(canvas, view_voice.arrow_x, view_voice.hint_top, arrow);
-        view_line_draw_str(
-            canvas,
-            view_voice.arrow_x + icon_get_width(arrow) + view_voice_hint_gap,
-            view_voice.hint_top,
-            "to stop");
-    }
+    const ViewVoiceKeyHint hint = {
+        .ok_x = view_voice.title.x,
+        .ok_text = "Release OK to stop",
+        .x = view_voice.title.x,
+        .before = "Release",
+        .arrow_x = view_voice.arrow_x,
+        .after = "to stop",
+    };
+    view_voice_key_draw_hint(canvas, view_voice.hint_top, &hint, key);
 
     canvas_set_color(canvas, ColorBlack);
 }
