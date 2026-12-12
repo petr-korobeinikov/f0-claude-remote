@@ -38,16 +38,16 @@ and as far down the rest of the track as the first row shown is of the last that
 A suite of its own SHALL pin it, and the UI SHALL draw the scrollbar by that answer alone.
 
 #### Scenario: Three of four
-- **WHEN** the core is asked of a track of 43 px and four rows, three shown, the first shown first, then the second
-- **THEN** it answers a thumb of 32 px at 0, then one of 32 px at 11
+- **WHEN** the core is asked of a track and four rows, three shown, the first shown first, then the second
+- **THEN** it answers a thumb three quarters of the track, a part of a pixel dropped, at the track's top, then at its bottom
 
 #### Scenario: Fits
 - **WHEN** it is asked of two rows, and of three, three shown
 - **THEN** it answers none
 
 #### Scenario: Many rows
-- **WHEN** it is asked of a track of 43 px and 200 rows, three shown, the first shown first, then the 198th
-- **THEN** it answers a thumb of 1 px at 0, then one of 1 px at 42
+- **WHEN** it is asked of a track and more rows than it has pixels, three shown, the first shown first, then the last that can stand first
+- **THEN** it answers a thumb of a pixel at the track's top, then on its last pixel
 
 #### Scenario: By that answer alone
 - **WHEN** `git grep -n 'scrollbar_thumb' -- src/ui src/platform` runs

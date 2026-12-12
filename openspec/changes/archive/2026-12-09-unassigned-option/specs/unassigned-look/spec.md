@@ -6,8 +6,7 @@ Says how an unassigned half of the main screen looks while the option `Unassigne
 
 ### Requirement: An unassigned half shows Tread when Unassigned picks it
 Under any layout of the buttons and Unassigned `Tread`, an unassigned half SHALL show,
-where `Dots` would show dots and in the same cells, 2 px dashes, `/` and `\` by turns,
-4 px apart in a row, the rows 3 px apart and every second one 2 px to the right,
+where `Dots` would show dots and in the same cells, dashes in `D_layout_fill_tread`'s lattice, `/` and `\` by turns,
 as many as fit whole, centered, the spare pixel after them;
 in OK, only those whose every pixel keeps the dots' side of the diagonal.
 

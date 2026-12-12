@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Builds the Flipper application from a pinned SDK,
+Builds the Flipper app from a pinned SDK,
 on a machine that holds nothing but mise and a clone of the repository.
 
 ## Requirements
@@ -27,7 +27,7 @@ with no Rosetta and nothing installed outside the project.
 - **WHEN** a build runs on arm64 macOS with `/Library/Apple/usr/libexec/oah/libRosettaRuntime` absent
 - **THEN** it exits 0 using `.ufbt/toolchain/arm64-darwin`
 
-### Requirement: A build yields the application package
+### Requirement: A build yields the app package
 Building from the repository root SHALL produce a package for hardware target 7
 against the pinned SDK's API.
 
@@ -50,8 +50,8 @@ and the sources SHALL pass the SDK's linter against it.
 - **WHEN** `mise exec -- ufbt lint` runs
 - **THEN** it exits 0
 
-### Requirement: Tasks build the application and start it on the device
-`mise run build` SHALL build the application,
+### Requirement: Tasks build the app and start it on the device
+`mise run build` SHALL build the app,
 and `mise run launch` SHALL build it, upload it to the device and start it.
 
 #### Scenario: Build
@@ -65,20 +65,6 @@ and `mise run launch` SHALL build it, upload it to the device and start it.
 #### Scenario: Device locked by PIN
 - **WHEN** `mise run launch` runs while a PIN locks the device, which drops its USB console
 - **THEN** it exits non-zero
-
-### Requirement: The app's pictures live under `asset/`
-The repository SHALL keep every picture of the app under `asset/`, in one folder per purpose:
-the Apps menu's icon in `asset/icon/`, what the screens draw in `asset/image/`, the screenshots in `asset/screenshot/`.
-Only the site's links to the screenshots SHALL stand outside it.
-
-#### Scenario: Paths
-- **WHEN** `git ls-files '*.png' | grep -vE '^asset/(icon|image|screenshot)/[^/]+$'` runs
-- **THEN** it prints `docs/assets/screenshot/<name>` for each `asset/screenshot/<name>`,
-  each a link reading `../../../asset/screenshot/<name>`
-
-#### Scenario: The icon
-- **WHEN** `git ls-files asset/icon` runs
-- **THEN** it prints `asset/icon/f0_claude_remote.png` alone
 
 ### Requirement: The package takes its pictures from `asset/`
 The package SHALL carry the icon from `asset/icon/` and every image from `asset/image/`,
@@ -100,47 +86,6 @@ so no package ships without it.
 #### Scenario: A missing icon
 - **WHEN** `asset/icon/f0_claude_remote.png` is missing and `mise run build` runs
 - **THEN** it exits non-zero and names the file
-
-### Requirement: An undecided enumerator stops the build
-A `switch` over an enum SHALL name each of its enumerators and carry no `default:`,
-so `mise run build` fails at an enumerator a switch leaves out,
-and no package ships one that no switch has decided.
-
-#### Scenario: No default
-- **WHEN** `git grep -n 'default:' -- src test` runs
-- **THEN** it prints nothing
-
-#### Scenario: A new action
-- **WHEN** an enumerator is added to the enum in `src/core/action.h`, and to no switch, and `mise run build` runs
-- **THEN** it exits non-zero and names that enumerator
-
-### Requirement: No table decides for a mode or an action
-An enum a `switch` is over SHALL index no table,
-where a row left out reads as zero with no warning:
-`mise run build` SHALL fail at a mode that a link report has no answer for.
-
-#### Scenario: No table over a mode or an action
-- **WHEN** `git grep -n -E '\[(Mode|Action)[A-Z]' -- src` runs
-- **THEN** it prints nothing
-
-#### Scenario: A new mode
-- **WHEN** an enumerator is added to the enum in `src/core/mode.h`, and to no switch, and `mise run build` runs
-- **THEN** it exits non-zero and names that enumerator at the switch that answers a link report
-
-### Requirement: A table is as long as its enum
-A table indexed by an enum SHALL take its length from the enum's `…MAX`, never from its rows,
-so no value of the enum reads past the table's end.
-A list no enum indexes SHALL take its length from its rows and count them with `sizeof`,
-never with a number written by hand, which a row added or dropped leaves wrong.
-
-#### Scenario: No table sized by its rows
-- **WHEN** `git grep -n '\[\] = {' -- src` runs
-- **THEN** each line it prints declares a list no enum indexes:
-  the widths an arrow's plate may take, or the marks a label may name
-
-#### Scenario: No count by hand
-- **WHEN** `git grep -n -E '^#define [A-Z_]+ [0-9]+$' -- src` runs
-- **THEN** it prints one line, `LAYOUT_FOLDER_NAME_SIZE`'s, an array's length
 
 ### Requirement: The sources pass the checks picked for C
 The repository SHALL name its clang-tidy checks one by one in `.clang-tidy`,

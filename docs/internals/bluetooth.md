@@ -53,7 +53,7 @@ The link reads as up only once pairing completes
 (firmware 1.5.1's sources: [`gap.c`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/targets/f7/ble_glue/gap.c#L280)),
 so `Reconnecting...` shows until OK.
 
-The open Apps browser blocks pairing.
+Pairing waits while the Apps browser is open.
 The browser is a dialog of the dialogs service
 (firmware 1.5.1's sources: [`loader_applications.c`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/applications/services/loader/loader_applications.c#L110)),
 which shows one dialog at a time
@@ -86,7 +86,7 @@ and reports the link down itself
 (firmware 1.5.1's sources: [`bt.c`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/applications/services/bt/bt_service/bt.c#L312-L313)),
 so `Reconnect stopped` ignores link reports until a press.
 
-A pressed key stays in the profile's report until a release clears it
+A key sent down stays in the profile's report until its key up clears it
 (firmware 1.5.1's sources: [`hid_profile.c`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/lib/ble_profile/extra_profiles/hid_profile.c#L188-L227)),
 so Ctrl+Q, held for voice, would go out with the next key after the link returns.
 A drop during voice therefore releases it at once, with no link:

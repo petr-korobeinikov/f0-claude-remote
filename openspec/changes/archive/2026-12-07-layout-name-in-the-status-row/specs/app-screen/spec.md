@@ -8,7 +8,7 @@ the Bluetooth mark and the name of the layout of the buttons, as `status-row` gi
 a microphone, `Listening` and `Release OK to stop`,
 with no legend and no ring.
 When the hold of Up, Down, Left or Right started voice,
-that button's arrow SHALL take `OK`'s place, `Release` before it and `to stop` after it, 3 px from each,
+that button's arrow SHALL take `OK`'s place, `Release` before it and `to stop` after it, as `D_voice_down_icon` spaces them,
 standing on the line as `Sent:` stands it.
 
 #### Scenario: Voice on
@@ -26,7 +26,7 @@ standing on the line as `Sent:` stands it.
 #### Scenario: Voice on another arrow's hold
 - **WHEN** the voice board is drawn for the hold of Up, Left or Right and read off the device
 - **THEN** it equals `D_voice_down_icon` but for that button's arrow in Down's,
-  with `to stop` 3 px past it
+  with `to stop` past it as `D_voice_down_icon` spaces Down's
 
 ### Requirement: The status follows the link
 The screen SHALL show the ring, under the name of the layout of the buttons,

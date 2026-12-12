@@ -6,8 +6,8 @@ description: How a text file on the SD card gives the buttons other keys and lab
 
 A layout of the buttons gives Up, Down, Left, Right and OK a tap and a hold each.
 Back stays as it is: the options on a tap, leaving on a hold.
-With no layout file the remote uses the built-in layout, `Built-in`,
-as [Using the remote](using-the-remote.md#buttons) gives it.
+With no layout file the app uses the built-in layout, `Built-in`,
+as [Using the app](using-the-remote.md#buttons) gives it.
 
 ## Where the files go
 
@@ -15,7 +15,7 @@ Layout files lie in `apps_data/f0_claude_remote/layout/` on the SD card,
 under any names.
 A folder inside it, and a name that opens with a dot, as the Mac's `._` files do, are passed over.
 
-The remote opens with the file `next layout` or the options moved to last, if it loads,
+The app opens with the file `next layout` or the options moved to last, if it loads,
 and with the first file by name that loads otherwise.
 Names are ordered by their bytes:
 `10-` before `20-`, and before `9-` too, a digit before a letter, a capital before a small letter.
@@ -35,7 +35,7 @@ This is `30-read.txt`'s opening and first block:
 - An empty line, a line that opens with `#` and a line with no colon are passed over.
 - A file is 4096 bytes at most.
 - The opening is `Filetype: Claude Remote Layout`, `Version: 1` and `Name:`, in this order.
-- `Name` is printable ASCII; the top row shows it, cut with `...` past 60 px.
+- `Name` is printable ASCII; the [status row](../domain.md#status-row) shows it, cut with `...` past 60 px.
 - A block is `button`, `gesture`, `action`, `mark` and `text`, in this order; `mark` and `text` may be left out.
 - Each button and gesture takes one block at most.
 
@@ -55,17 +55,17 @@ and its half of the ring shows the look the options' `Unassigned` picks, dots un
 
 `next layout` opens the next file by name that loads, past the one in use, then round from the first.
 A file that does not load is passed over with no notice.
-With none to open, the layout in use stays and the top row reads `No next layout` for 3 s.
+With none to open, the layout in use stays and the status row reads `No next layout` for 3 s.
 It sends no key, and neither buzzes nor flashes.
 
 ## From the options
 
-While a file gives the layout, the options open with `Layout`, its value the layout's name, cut with `...` past the top row's 60 px, in smaller letters.
+While a file gives the layout, the options open with `Layout`, its value the layout's name, cut with `...` past the status row's 60 px, in smaller letters.
 A tap on Right there opens the next layout, as `next layout` does,
 and a tap on Left the one before by name, round from the last.
 The row reads the new name at once, and the main screen takes the layout.
 With none to open, the row stays as it was,
-and the top row reads `No next layout` if Back returns to the main screen within 3 s.
+and the status row reads `No next layout` if Back returns to the main screen within 3 s.
 
 `Unassigned` follows it and picks how a half no block names looks:
 `Dots`, `Tread` or `Cross`, `Dots` until changed.
@@ -115,8 +115,8 @@ the last three as [terminal conflicts](https://code.claude.com/docs/en/keybindin
 | `Voice` | A microphone |
 
 `text` is printable ASCII, kept as written.
-OK shows the mark alone, and the text only after `Sent:` in the top row.
-A tap or a hold shows the mark, then the text, and the two share their plate, each as wide as it needs.
+OK shows the mark alone, and the text only after `Sent:` in the status row.
+A tap or a hold shows the mark, then the text, and the two share their half, each as wide as it needs.
 When both do not fit, the narrower stays whole and the wider is cut with `...`, or each is cut in half the plate.
 A half no block names narrows to its least.
 
@@ -144,13 +144,13 @@ A file with a mistake shows a notice at launch:
 `Layout not loaded` for a file, `Block not loaded` for a block,
 then the file's name and line, and the mistake's words.
 A tap of OK continues.
-The remote opens with a layout that loads, or with `Built-in` where none does,
+The app opens with a layout that loads, or with `Built-in` where none does,
 and the tap or hold of a block not loaded looks as one no block names.
 
 ## `keybindings.json`
 
 A line `command:<name>` in `keybindings.json` runs `/<name>`.
-A file's lines join the `Chat` block from [Claude Code setup](claude-code-setup.md),
+A file's lines join the `Chat` binding block from [Claude Code setup](claude-code-setup.md),
 on chords Claude Code does not bind itself:
 it takes Ctrl+X with Ctrl+A, Ctrl+B, Ctrl+E, Ctrl+K and Ctrl+S
 ([unbind default shortcuts](https://code.claude.com/docs/en/keybindings#unbind-default-shortcuts)).
@@ -172,7 +172,7 @@ The built-in layout, but Right's hold opens the next layout, not Esc.
 --8<-- "docs/layouts/10-default.txt"
 ```
 
-It takes the block from [Claude Code setup](claude-code-setup.md) alone.
+It takes the binding block from [Claude Code setup](claude-code-setup.md) alone.
 
 ### OpenSpec
 
@@ -205,6 +205,6 @@ Up and Down page through the conversation, Left's hold stops a turn, and four ha
 --8<-- "docs/layouts/30-read.txt"
 ```
 
-It takes the block from [Claude Code setup](claude-code-setup.md) alone.
+It takes the binding block from [Claude Code setup](claude-code-setup.md) alone.
 PageUp and PageDown scroll only under [fullscreen rendering](https://code.claude.com/docs/en/fullscreen),
 which `/tui fullscreen` turns on.

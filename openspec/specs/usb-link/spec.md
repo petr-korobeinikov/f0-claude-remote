@@ -22,13 +22,13 @@ with no buzz, no flash and no key sent.
 
 #### Scenario: Another screen
 - **WHEN** Right is held on `D_disc_voice`, `D_Main` or `D_voice`
-- **THEN** the application stays on Bluetooth
+- **THEN** the app stays on Bluetooth
 
 #### Scenario: Opened again
-- **WHEN** the application ends on USB and opens again
+- **WHEN** the app ends on USB and opens again
 - **THEN** a frame equals `D_disconnected` or `D_Main`
 
-### Requirement: On USB the application is a keyboard named Claude Remote
+### Requirement: On USB the app is a keyboard named Claude Remote
 On USB, with the cable in, the Mac SHALL list the device as `Claude Remote`
 on vendor ID `046D` and product ID `C529`,
 and every button SHALL do what it does over Bluetooth.
@@ -38,8 +38,8 @@ and every button SHALL do what it does over Bluetooth.
 - **THEN** `system_profiler SPUSBHostDataType` lists `Claude Remote` on vendor ID `046D` and product ID `C529`
 
 #### Scenario: Buttons
-- **WHEN** the owner runs a Claude Code session on USB, dictation included
-- **THEN** the owner reports no difference from Bluetooth
+- **WHEN** the user runs a Claude Code session on USB, dictation included
+- **THEN** the user reports no difference from Bluetooth
 
 ### Requirement: On USB the status follows the cable
 On USB, the link SHALL come up and drop with the cable, with no press.
@@ -54,7 +54,7 @@ On USB, the link SHALL come up and drop with the cable, with no press.
 
 ### Requirement: On USB the link is awaited a minute at a time
 From the hold, a drop, or the press that starts over,
-the application SHALL wait for the link for 60 s,
+the app SHALL wait for the link for 60 s,
 and then SHALL stop waiting until a button is pressed.
 
 #### Scenario: A minute with no link
@@ -77,13 +77,13 @@ and then SHALL stop waiting until a button is pressed.
 On USB the device SHALL offer no USB console, and leaving USB SHALL return it.
 
 #### Scenario: On USB
-- **WHEN** the application is on USB with the cable in
+- **WHEN** the app is on USB with the cable in
 - **THEN** no `/dev/cu.usbmodemflip_*` exists, and `mise run launch` fails
 
 #### Scenario: Leaving
 - **WHEN** Back is held until the long press fires on USB
-- **THEN** the application ends, and `mise run launch` exits 0
+- **THEN** the app ends, and `mise run launch` exits 0
 
 #### Scenario: Returning
-- **WHEN** the application is back on Bluetooth with the cable in
+- **WHEN** the app is back on Bluetooth with the cable in
 - **THEN** `mise run launch` exits 0

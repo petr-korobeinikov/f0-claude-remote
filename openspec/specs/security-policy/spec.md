@@ -8,7 +8,7 @@ how the device reaches the Mac and what a press does there.
 ## Requirements
 
 ### Requirement: SECURITY.md names every way the device reaches the Mac
-`SECURITY.md`'s `## What the App Can Do` SHALL name each link the application takes
+`SECURITY.md`'s `## What the App Can Do` SHALL name each link the app takes
 and how the Mac comes to trust it,
 and for USB the name and IDs `usb-link` gives, with the IDs' owner.
 

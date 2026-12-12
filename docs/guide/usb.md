@@ -10,7 +10,7 @@ so there USB takes forgetting `Claude Remote` on the Mac or turning its Bluetoot
 
 ## Taking USB
 
-`No link` shows a black plate, `Switch to` and the USB mark.
+`No link` shows Right's hold, `Switch to` and the USB mark, white on black.
 Hold Right on it until the long press fires,
 and connect the cable, before or after.
 The hold counts only if Right went down on that screen,
@@ -43,7 +43,7 @@ A cable connected then waits for a press.
 
 ## Returning
 
-With the cable out, `No link` shows the plate with the Bluetooth mark.
+With the cable out, `No link` shows Right's hold with the Bluetooth mark.
 Hold Right on it to return to Bluetooth,
 with no need to leave the app.
 Holding Back leaves the app, from either link.

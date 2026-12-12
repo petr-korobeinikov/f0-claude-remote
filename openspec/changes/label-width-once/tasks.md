@@ -8,16 +8,16 @@ Equal means `canvas-check/trace/trace.sh` on the checkout gives 1.1's `base.txt`
 
 ## 1. The trace
 
-- [ ] 1.1 Start the branch; run `trace.sh` twice on its start and keep one output as `base.txt`, replacing the one there; save `mise run test | grep '^ok '` in a `mktemp -d` folder. Check: both traces equal; 260 `ok` lines, `develop`'s 258 and `notice-from-the-app`'s two.
+- [ ] 1.1 Start the branch; run `trace.sh` twice on its start and keep one output as `base.txt`, replacing the one there; save `mise run test | grep '^ok '` in a `mktemp -d` folder. Check: both traces equal; 260 `ok` lines expected, the 258 at `74b35ae` and `notice-from-the-app`'s two.
 
 ## 2. The span
 
 - [ ] 2.1 Add `view_label_span` and write `view_label_width` and `view_label_cut` through it by `design.md`'s table. Check: clean; equal; `git grep -c -E 'icon_get_width|canvas_string_width' -- src/ui/view_label.c` prints `src/ui/view_label.c:3`, 5 at the start; `git grep -c 'cut->width =' -- src/ui/view_label.c` prints 1.
-- [ ] 2.2 Read `README.md` and `docs/` against the tree for statements the change makes false; fix each. Check: the findings in this task's notes; `mise run docs-build` exits 0.
+- [ ] 2.2 Read `README.md` and `docs/` against the tree for statements the change makes false; fix each. Check: the findings in this task's notes; `mise run docs:build` exits 0.
 
 ## 3. Close
 
-- [ ] 3.1 Check: clean; equal; `app-screen`'s and `source-layers`' greps over `src/ui` and `host-tests`' `plate_fit(` grep print what they did at the branch's start; `mise exec -- prek run --all-files` and `mise exec -- openspec validate label-width-once --strict` exit 0; `git diff --name-only develop` lists `src/ui/view_label.c` and this change's files alone; `wc -w` holds the budgets.
+- [ ] 3.1 Check: clean; equal; `app-screen`'s greps over `src/ui` and `host-tests`' `plate_fit(` grep print what they did at the branch's start; `mise exec -- prek run --all-files` and `mise exec -- openspec validate label-width-once --strict` exit 0; `git diff --name-only develop` lists `src/ui/view_label.c` and this change's files alone.
 
 ## Workflow follow-up
 

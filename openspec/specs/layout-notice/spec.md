@@ -2,24 +2,24 @@
 
 ## Purpose
 
-Says what the remote tells at its launch of a file it rejected as a layout of the buttons:
+Says what the app tells at its launch of a file it rejected as a layout of the buttons:
 a notice that names the file and the layout opened, and what ends that notice.
 
 ## Requirements
 
 ### Requirement: The launch names a rejected layout file
-Where `layout-choice` names a rejected file, the application SHALL open on a notice, before any other board:
+Where `layout-choice` names a rejected file, the app SHALL open on a notice, before any other board:
 the link's mark and the name of the layout it opens with, as `status-row` reads and cuts it, above a line across the display;
 `Layout not loaded`; the two lines `The notice says where` and `The notice says why` give;
-and OK's mark with `continue` in a thin frame.
+and OK's mark with `continue` in a thin outline.
 Where it names no file, no notice SHALL show.
 
 #### Scenario: A rejected file
 - **WHEN** the folder holds `openspec.txt`, which is `layout-folder`'s `05-broken`,
   and `read.txt`, the built-in layout written as its ten blocks with the `Name` `Read`,
-  and the application is launched with the paired Mac in range
-- **THEN** a frame equals `D_layout_error_notice` outside rows 30..47,
-  which read `openspec.txt, line 6:` in x 23..104, and under it `unexpected field` in x 30..96
+  and the app is launched with the paired Mac in range
+- **THEN** a frame equals `D_layout_error_notice` but for the two lines under `Layout not loaded`,
+  which read, centered, `openspec.txt, line 6:`, and under it `unexpected field`
 
 #### Scenario: No layout to open
 - **WHEN** the folder holds that `openspec.txt` alone
@@ -27,7 +27,7 @@ Where it names no file, no notice SHALL show.
 
 #### Scenario: A long name
 - **WHEN** that one file is named `openspec-propose-and-apply-change.txt`
-- **THEN** its upper line reads `openspec-propose-..., line 6:`, in x 5..122
+- **THEN** its upper line reads `openspec-propose-..., line 6:`, centered within the notice's line
 
 #### Scenario: No notice
 - **WHEN** the folder holds `read.txt` alone
@@ -36,7 +36,7 @@ Where it names no file, no notice SHALL show.
 ### Requirement: OK's tap ends the notice
 A tap of OK SHALL end the notice until the next launch,
 with no key sent, no buzz and no flash, and the screen SHALL then show what it would with no notice.
-Holding Back SHALL end the application, and no other tap, hold or press SHALL act or change the screen.
+Holding Back SHALL end the app, and no other tap, hold or press SHALL act or change the screen.
 What `app-screen`, `main-screen`, `button-actions`, `prompt-control`, `effort-control` and `voice-control`
 require of the screen and of a press, and `layout-fields` of the main screen's frame, they require once the notice has ended.
 
@@ -52,22 +52,22 @@ and 60 s after the opening or a drop `D_stopped` SHALL take the notice's place u
 
 #### Scenario: No link
 - **WHEN** the notice's board for no link is drawn under `A rejected file`'s files and read off the device
-- **THEN** it equals that scenario's frame below row 11,
-  and above shows the no-link mark, as `E_options_no_link` does, with `Read` from x 15
+- **THEN** it equals that scenario's frame from the line across the display down,
+  and above it the no-link mark, as `E_options_no_link` shows it, with `Read` past it as `status-row` places a name
 
 ### Requirement: The notice says where
 Under `Layout not loaded` the notice SHALL read, centered in the small font, the file's name,
 then `, line ` with the number of the line `layout-rejection` answers, where it answers one, then a colon.
-A name wider than the 120 px less what follows it SHALL be cut to that width, as `status-row` cuts a layout's,
+A name wider than the notice's line less what follows it SHALL be cut to that width, as `status-row` cuts a layout's,
 and what follows it SHALL stay whole.
 
 #### Scenario: No line
 - **WHEN** the folder's only file is `layout-folder`'s `07-large`
-- **THEN** the line reads `07-large:`, in x 44..83
+- **THEN** the line reads `07-large:`, centered
 
 ### Requirement: The notice says why
 Under that line the notice SHALL read, centered in the small font,
-the words of the reason `layout-rejection` answers, each within 120 px:
+the words of the reason `layout-rejection` answers, each within the notice's line:
 
 | Reason | Words |
 |---|---|

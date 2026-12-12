@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Proves the remote's logic on the Mac, with no device and no Flipper SDK,
+Proves the app's logic on the Mac, with no device and no Flipper SDK,
 so a failure names the broken rule before anything reaches the hardware.
 
 ## Requirements
@@ -20,13 +20,6 @@ and run it. It is the one task that needs a compiler from outside the project.
 - **WHEN** an assertion fails and the output is piped
 - **THEN** the task exits non-zero, names the assertion's file and line,
   and the `ok` lines before it are all there
-
-### Requirement: The logic needs no SDK
-The sources under test, all of `src/core/`, SHALL include no Flipper header.
-
-#### Scenario: Includes
-- **WHEN** `git grep -E '#include <(furi|gui|input|notification)' -- src/core` runs
-- **THEN** it prints nothing
 
 ### Requirement: Tests stay out of the package
 `test/` SHALL build into no package, and SHALL stay under the linter.
@@ -47,7 +40,7 @@ The keymap's suite SHALL pin that answer,
 and the platform SHALL start and stop its timer by it alone, keeping no count of its own.
 
 #### Scenario: Started
-- **WHEN** the application opens, the link drops, a press starts over on the stopped screen, or Right's hold switches the link
+- **WHEN** the app opens, the link drops, a press starts over on the stopped screen, or Right's hold switches the link
 - **THEN** the core answers that the count starts
 
 #### Scenario: Stopped
@@ -108,7 +101,7 @@ naming no action for the light.
 - **THEN** it exits non-zero and names that enumerator at the switch that says what light a mode gives the display
 
 ### Requirement: The core decides which link is in use
-Which of the links of `bluetooth-link` and `usb-link` the remote is on, and which is the other one,
+Which of the links of `bluetooth-link` and `usb-link` the app is on, and which is the other one,
 SHALL be decided in `src/core/` by the keymap,
 which answers both after every event, and SHALL be named there by no action and by no call on the transport.
 The keymap's suite SHALL pin when the link moves to the other and when it stays,
@@ -282,11 +275,11 @@ and the platform SHALL hand the core the keys of the cell the keymap answers.
 - **WHEN** the core performs the action that sends its cell's keys,
   handed a sequence of no key, of one, of two or of three
 - **THEN** it sends nothing for the first,
-  and for each of the others presses and releases each key in order, each released before the next is pressed
+  and for each of the others sends each key down and up in order, each up before the next goes down
 
 #### Scenario: Not sent by the rest
 - **WHEN** the core performs any other action, handed two keys
-- **THEN** the start of voice presses Ctrl+Q alone, its stop releases it alone,
+- **THEN** the start of voice sends Ctrl+Q down alone, its stop sends it up alone,
   and no action, exit, giving up and starting over send no key
 
 #### Scenario: Keys named by the layout alone
@@ -449,8 +442,8 @@ The reader's suite SHALL pin it.
 - **WHEN** the reader reads a block whose action reads `ctrl+x ctrl+l`, the built-in layout's own keys for `/clear`
 - **THEN** its cell gives both keys, and does not say it runs `/clear`
 
-### Requirement: The core chooses the layout the remote opens with
-Which of the folder's files the remote opens with and moves to SHALL be decided in `src/core/`,
+### Requirement: The core chooses the layout the app opens with
+Which of the folder's files the app opens with and moves to SHALL be decided in `src/core/`,
 which asks for names and layouts through an interface it names, and is handed the kept name, the fallback and the notice.
 The choice's suite SHALL pin `layout-choice`'s, `layout-choice-previous`' and `layout-kept-file`'s scenarios on a folder of its own,
 which frees each name at the next it hands,
@@ -534,27 +527,28 @@ the label centered between those pixels, a spare pixel after it.
 A suite of its own SHALL pin it, and the UI SHALL size a plate's halves by that answer alone.
 
 #### Scenario: Exact
-- **WHEN** the core is asked, in Up's plate, for a tap's label 7 px wide with 2 px either side
-  and a hold's 46 px wide with 2 before and 3 after
-- **THEN** it answers 11 and 51 px, each label 2 px in
+- **WHEN** the core is asked, in Up's plate, for a tap's mark alone and a hold's text
+  that with their margins fill Up's widest exactly
+- **THEN** it answers each half as wide as its label with its margins, each label its margin before it in
 
 #### Scenario: Raised to the least
-- **WHEN** it is asked, in Up's plate, for two labels 0 px wide with 2 px before and 3 after
-- **THEN** it answers 11 and 11 px, each label 5 px in
+- **WHEN** it is asked, in Up's plate, for two texts that take no width
+- **THEN** it answers each half at its least, each label centered between its margins
 
 #### Scenario: Between Right's widths
-- **WHEN** it is asked, in Right's plate, for a tap's label 4 px wide with 2 px either side,
-  beside a hold's 9 px wide, then 14, with 2 before and 3 after
-- **THEN** it answers 8 and 17 px, the hold's label 3 px in, then 8 and 19 px, 2 px in
+- **WHEN** it is asked, in Right's plate, for a tap's mark alone at its least,
+  beside a hold's text that with the tap needs a width between two Right allows, then one Right allows exactly
+- **THEN** it answers the tap at its least and the hold taking the rest of the next width Right allows,
+  the hold's label centered between its margins, then the two as their labels need
 
 #### Scenario: Past every width
-- **WHEN** it is asked, in Right's plate, for a tap's label 4 px wide with 2 px either side beside a hold's 40 px wide with 2 and 3,
+- **WHEN** it is asked, in Right's plate, for a tap's mark alone at its least beside a hold's text wider than Right's widest,
   then for those two labels swapped
-- **THEN** it answers 8 and 27 px, then 26 and 9 px
+- **THEN** it answers the narrower at its least and the wider taking the rest of Right's widest, then the same swapped
 
 #### Scenario: Halved
-- **WHEN** it is asked, in Right's plate, for two labels 30 px wide with 2 px before and 3 after
-- **THEN** it answers 17 px for the tap and 18 for the hold
+- **WHEN** it is asked, in Right's plate, for two texts alike, each needing all of Right's widest with its margins
+- **THEN** it answers Right's widest split in two, the spare pixel to the hold
 
 #### Scenario: By that answer alone
 - **WHEN** `git grep -n 'plate_fit(' -- src/ui` runs

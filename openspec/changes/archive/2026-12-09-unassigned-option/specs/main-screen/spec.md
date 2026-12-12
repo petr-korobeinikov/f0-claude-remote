@@ -3,9 +3,8 @@
 ### Requirement: An unassigned half shows dots
 Under any layout of the buttons and Unassigned `Dots`, an unassigned half of Up, Down, Left or Right,
 as `host-tests`' `The core says whether a tap or a hold is assigned` tells one,
-SHALL show, in place of a label and of a hold's black plate, dots 4 px apart in a row,
-the rows 2 px apart and every second one 2 px to the right:
-as many rows, and dots in each, as the half's cells less 1 px all round hold, centered, the spare pixel after them.
+SHALL show, in place of a label and of a hold's black plate, dots in `D_layout_fill_dots`'s lattice:
+as many rows, and dots in each, as the half's cells less the lattice's inset all round hold, centered, the spare pixel after them.
 Every other half SHALL stand as with none unassigned.
 
 #### Scenario: Halves on the board
@@ -27,8 +26,8 @@ Every other half SHALL stand as with none unassigned.
 
 ### Requirement: OK's unassigned half keeps its dots off the diagonal
 Under any layout of the buttons and Unassigned `Dots`, an unassigned half of OK SHALL show, in place of a mark and of the hold's black,
-the dots `An unassigned half shows dots` gives OK's cells less 1 px all round
-that lie on its side of the diagonal, 2 px clear of it.
+the dots `An unassigned half shows dots` gives OK's cells less the inset all round
+that lie on its side of the diagonal and clear of it, as `D_layout_fill_dots` keeps them.
 Where OK's hold is unassigned, the diagonal SHALL stand as a line.
 
 #### Scenario: OK's hold

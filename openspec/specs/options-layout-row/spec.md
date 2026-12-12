@@ -15,7 +15,7 @@ while the built-in layout is in use, `Vibration` and `Backlight` alone, as `opti
 
 #### Scenario: Shown
 - **WHEN** the folder holds `layout-switch`'s `Next and round` files and the card no `options.txt`,
-  the application is launched, its notice ended by a tap of OK, Up held once, then Back tapped, then Down three times
+  the app is launched, its notice ended by a tap of OK, Up held once, then Back tapped, then Down three times
 - **THEN** the frames after Back, the first Down and the third equal `E_options_layout`, `E_options_unassigned_dots`
   and `E_options_layout_scrolled`
 
@@ -37,14 +37,14 @@ The keymap's suite SHALL pin both answers.
 
 #### Scenario: Right and Left
 - **WHEN** the folder holds the `Next and round` files and the card no `options.txt`,
-  the application is launched, its notice ended, Back tapped, then Right, Left and Left, then Back
+  the app is launched, its notice ended, Back tapped, then Right, Left and Left, then Back
 - **THEN** the frames after Back and the first Left equal `E_options_layout`
-  with `Read` in x 71..90 of rows 18..24 in place of `OpenSpec`, those after Right and the second Left equal it,
+  with `Read` in place of `OpenSpec`, those after Right and the second Left equal it,
   then one equals `Next and round`'s second, the status row's end aside;
   `options.txt` reads `Layout: 30-spec`, and nothing buzzes, flashes or tells of `20-broken`
 
 #### Scenario: No other layout
-- **WHEN** the folder holds `10-read` alone, the application is launched, Back tapped, then Right, Left and Back within 3 s
+- **WHEN** the folder holds `10-read` alone, the app is launched, Back tapped, then Right, Left and Back within 3 s
 - **THEN** the options' frames equal `Right and Left`'s first, and then the status row reads `No next layout`
 
 #### Scenario: The keymap's answers

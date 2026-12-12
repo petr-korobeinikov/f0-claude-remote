@@ -11,7 +11,7 @@ a notice that names the file and the layout opened in its place, and what ends t
 Where `layout-choice` names a rejected file, the application SHALL open on a notice, before any other board:
 the link's mark and the name of the layout it opens with, as `status-row` reads and cuts it, above a line across the display;
 `Layout not loaded`; the file's name, centered; and OK's mark with `continue` in a thin frame.
-A name wider than 120 px SHALL be cut as `status-row` cuts a layout's.
+A name wider than the notice's line SHALL be cut as `status-row` cuts a layout's.
 Where it names none, no notice SHALL show.
 
 #### Scenario: A rejected file

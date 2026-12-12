@@ -2,11 +2,11 @@
 
 ## Why
 
-At `d64427e` the hint naming the button that holds voice is built twice:
+At `74b35ae` the hint naming the button that holds voice is built twice:
 `src/ui/view_voice.c:35-47` and `src/ui/view_no_link.c:84-93` each ask `view_voice_key_arrow` for the key's arrow
 and branch the same way: no arrow, OK's words drawn whole; an arrow, the words before it, the arrow, and on the voice board `to stop` past it.
 It is one rule, which `app-screen` gives both boards
-(`Voice has a screen of its own`, `A voice cut by the link has a screen of its own`: the arrow takes `OK`'s place, 3 px past the words before it),
+(`Voice has a screen of its own`, `A voice cut by the link has a screen of its own`: the arrow takes `OK`'s place, past the words before it by the voice board's gap),
 held by two branches: a change to it, or a third board naming the key, has two places to follow with no build or test to notice.
 It is part of the owner's cleanup of the C code.
 
@@ -19,6 +19,8 @@ Decisions:
 - **The cost:** a type of six fields in `view_voice_key.h` for two callers, against two branches of 13 and 10 lines; weighed and kept, as the owner's bar puts one rule in one place.
 - **Relatively simple:** drawing code moves into one function with no branch changed;
   implemented on `feature/voice-key-hint-once` on Opus 5.5 at `high`, by the owner's call that every plan of this cleanup gets its own branch.
+- **Rigor:** lite - no API, contract, migration or security in it.
+- **Touches no term, actor or lasting decision.**
 - **It builds on `develop` alone.**
 - **It lands as `refactor(view): write the voice key's hint once`.**
 

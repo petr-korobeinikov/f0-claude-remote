@@ -125,7 +125,7 @@ static const ViewRingPlate view_main_right_plate = {
 static void view_main_draw_legend(Canvas* canvas) {
     ViewPlate hold = view_plate_narrowed(&view_main_legend.plate, view_main_legend.hold_width);
 
-    view_plate_draw_outline(canvas, &view_main_legend.plate);
+    view_plate_draw_cleared_outline(canvas, &view_main_legend.plate);
     view_plate_draw_fill(canvas, &hold);
     view_plate_draw_white_str(canvas, &view_main_legend.hold_text, "HOLD");
     view_point_draw_str(canvas, &view_main_legend.tap_text, "TAP");
@@ -151,7 +151,7 @@ static void view_main_draw_side_actions(
 
     view_ring_plate_draw(canvas, &view_main_left_plate, layout, flash, look);
     view_ring_plate_draw(canvas, &view_main_right_plate, layout, flash, look);
-    view_plate_draw_outline(canvas, &view_main_back.plate);
+    view_plate_draw_cleared_outline(canvas, &view_main_back.plate);
     view_plate_draw_fill(canvas, &hold);
     view_plate_draw_white_icon(canvas, &view_main_back.hold_mark, &I_back);
     view_plate_draw_white_str(canvas, &view_main_back.hold_text, "exit");

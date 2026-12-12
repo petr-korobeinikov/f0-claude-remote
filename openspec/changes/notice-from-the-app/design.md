@@ -2,7 +2,7 @@
 
 ## Context
 
-See `proposal.md`, Why. Lines cite `d64427e`.
+See `proposal.md`, Why. Lines cite `74b35ae`.
 The rule lands in the core, `layout_notice`; the keymap keeps its own rules; the platform wires them.
 
 | Fact | Where |

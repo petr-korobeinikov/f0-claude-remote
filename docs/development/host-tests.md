@@ -29,7 +29,7 @@ is built with every `.c` under `src/core/` and every `*_fake.c` under `test/`:
 - each test is a `static void test_…(void)` function on `assert`;
 - `main` runs each through `test_run` from `test/test.h`, which prints `ok <name>`;
 - code that sends keys gets a `Transport` from `transport_fake_alloc` in `test/transport_fake.h`,
-  reads back each press and release with `transport_fake_count` and `transport_fake_event`;
+  reads back each key down and up with `transport_fake_count` and `transport_fake_event`;
 - code that reads a layout file gets a `LayoutSource` from `layout_source_fake_alloc` in `test/layout_source_fake.h`,
   which hands it the fields it is given, a line each;
 - code that chooses among layout files gets a `LayoutFolder` from `layout_folder_fake_alloc` in `test/layout_folder_fake.h`,

@@ -7,7 +7,7 @@ While voice is on, the screen SHALL show, white on black, the Bluetooth mark and
 a microphone, `Listening` and `Release OK to stop`,
 with no legend and no ring.
 When the hold of Up, Down, Left or Right started voice,
-that button's arrow SHALL take `OK`'s place, `Release` before it and `to stop` after it, 3 px from each,
+that button's arrow SHALL take `OK`'s place, `Release` before it and `to stop` after it, as `D_voice_down_icon` spaces them,
 standing on the line as `Sent:` stands it.
 
 #### Scenario: Voice on
@@ -25,13 +25,13 @@ standing on the line as `Sent:` stands it.
 #### Scenario: Voice on another arrow's hold
 - **WHEN** the voice board is drawn for the hold of Up, Left or Right and read off the device
 - **THEN** it equals `D_voice_down_icon` but for that button's arrow in Down's,
-  with `to stop` 3 px past it
+  with `to stop` past it as `D_voice_down_icon` spaces Down's
 
 ### Requirement: A voice cut by the link has a screen of its own
 While the button whose hold started voice stays down after a link lost during voice,
 the screen SHALL show `No link`, `Reconnecting...` and `Voice stopped: release OK`.
 When the hold of Up, Down, Left or Right started voice,
-that button's arrow SHALL take `OK`'s place, 3 px past `Voice stopped: release`, which starts at x 13,
+that button's arrow SHALL take `OK`'s place past `Voice stopped: release`, which starts at x 13, by the gap `Voice has a screen of its own` leaves after `Release`,
 standing on the line as `Sent:` stands it.
 
 #### Scenario: The link drops during voice

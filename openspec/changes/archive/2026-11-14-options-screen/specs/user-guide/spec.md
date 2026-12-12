@@ -23,7 +23,7 @@ the buzz and flash confirming it, and each screen, below its screenshot.
 
 ### Requirement: The README shows every screen
 `README.md` SHALL show `asset/screenshot/main.png` on top
-and, in `## Screens` after `## Features`, the other seven screenshots, two to a row and the last alone, each 256 px wide.
+and, in `## Screens` after `## Features`, the other seven screenshots, two to a row and the last alone, all at one width.
 
 #### Scenario: Screens
 - **WHEN** `README.md` is read

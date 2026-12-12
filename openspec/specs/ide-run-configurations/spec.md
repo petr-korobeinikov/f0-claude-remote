@@ -49,13 +49,13 @@ SHALL leave no change that `git status` reports.
 - **THEN** `git status --short` prints nothing
 
 #### Scenario: Profile selection
-- **WHEN** the user selects `Flipper` and closes CLion
+- **WHEN** the developer selects `Flipper` and closes CLion
 - **THEN** `git status --short` prints nothing
 
 ### Requirement: The debug profile needs one selection per clone
 CLion SHALL offer the `Flipper` profile on first open,
-and SHALL keep the selection once the user makes it.
+and SHALL keep the selection once the developer makes it.
 
 #### Scenario: Selecting the profile
-- **WHEN** the user selects `Flipper` and CLion restarts on the same clone
+- **WHEN** the developer selects `Flipper` and CLion restarts on the same clone
 - **THEN** `Flipper` is still selected

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Says which file of the remote's folder of layouts of the buttons it opens with and moves to:
+Says which file of the app's folder of layouts of the buttons it opens with and moves to:
 the first by name that the core does not reject, and the next after it,
 chosen with three names in memory and no folder left open.
 

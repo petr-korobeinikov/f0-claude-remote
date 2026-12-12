@@ -20,11 +20,11 @@ and the platform supplies it, as `transport_hid.c` does.
 
 | File | Its one task |
 |---|---|
-| `src/core/action.h` | Names the remote's actions |
-| `src/core/mode.h` | Names the remote's modes |
+| `src/core/action.h` | Names the app's actions |
+| `src/core/mode.h` | Names the app's modes |
 | `src/core/overlay.h` | Names what stands over a mode |
-| `src/core/link.h` | Names the remote's links |
-| `src/core/option.h` | Names the remote's options |
+| `src/core/link.h` | Names the app's links |
+| `src/core/option.h` | Names the app's options |
 | `src/core/unassigned_look.h` | Names the looks an unassigned half takes |
 | `src/core/option_toggle.h` | Names the values of an option that is on or off |
 | `src/core/option_list.h` | Names what a list of options holds |
@@ -43,7 +43,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/layout_folder_name.h` | Names the size of a layout file's name |
 | `src/core/layout_folder.h` | Names what the core needs of the folder of layout files |
 | `src/core/layout_notice.h` | Names what the launch tells of a layout file |
-| `src/core/layout_choice.h`, `src/core/layout_choice.c` | Chooses which of the folder's layouts of the buttons the remote uses |
+| `src/core/layout_choice.h`, `src/core/layout_choice.c` | Chooses which of the folder's layouts of the buttons the app uses |
 | `src/core/keymap.h`, `src/core/keymap.c` | Maps a button event, a link change or the wait's end to an action, given the mode with what stands over it, by its layout |
 | `src/core/feedback.h`, `src/core/feedback.c` | Says how an action confirms itself |
 | `src/core/deed.h`, `src/core/deed.c` | Says which deed an action earns |
@@ -79,7 +79,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/ui/view_segment.h`, `src/ui/view_segment.c` | Draws a line segment |
 | `src/ui/view_screen.h`, `src/ui/view_screen.c` | Names the display's rectangle |
 | `src/platform/main.c` | Hands the firmware's entry point to `app` |
-| `src/platform/app.h`, `src/platform/app.c` | Runs the application's event loop |
+| `src/platform/app.h`, `src/platform/app.c` | Runs the app's event loop |
 | `src/platform/backlight.h`, `src/platform/backlight.c` | Gives the display the light asked for |
 | `src/platform/battery.h`, `src/platform/battery.c` | Reports the battery as the firmware measures it |
 | `src/platform/keymap_input.h`, `src/platform/keymap_input.c` | Translates a firmware event for the keymap |
@@ -100,7 +100,7 @@ and the platform supplies it, as `transport_hid.c` does.
 4. `keymap.c`: answers the action the layout gives the tap or hold, with the cell it comes from, given the mode with what stands over it, and moves them;
    on the options, it hands an arrow's tap to `option_choice.c`, which moves the cursor or the value under it,
    and answers Left or Right on `Layout`'s row with the action that asks for the next layout or the one before, with no cell.
-5. `actions.c`: presses and releases that cell's keys through `transport.h`.
+5. `actions.c`: sends that cell's keys, each down and up, through `transport.h`.
 6. `transport_hid.c`: turns each key into its code, for the link in use.
 7. `transport_bluetooth.c` or `transport_usb.c`: puts the code into the link's report.
 

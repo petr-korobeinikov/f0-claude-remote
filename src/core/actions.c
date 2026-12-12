@@ -7,23 +7,23 @@
  * matches. */
 static const TransportKey actions_voice_key = TransportKeyControlQ;
 
-static void actions_tap(Transport* transport, const KeySequence* sequence) {
+static void actions_send_keystrokes(Transport* transport, const KeySequence* sequence) {
     for(size_t i = 0; i < sequence->count; i++) {
-        transport_press(transport, sequence->keys[i]);
-        transport_release(transport, sequence->keys[i]);
+        transport_key_down(transport, sequence->keys[i]);
+        transport_key_up(transport, sequence->keys[i]);
     }
 }
 
 void actions_perform(Transport* transport, Action action, const KeySequence* sequence) {
     switch(action) {
     case ActionSend:
-        actions_tap(transport, sequence);
+        actions_send_keystrokes(transport, sequence);
         break;
     case ActionVoiceStart:
-        transport_press(transport, actions_voice_key);
+        transport_key_down(transport, actions_voice_key);
         break;
     case ActionVoiceStop:
-        transport_release(transport, actions_voice_key);
+        transport_key_up(transport, actions_voice_key);
         break;
     case ActionGiveUp:
         transport_withdraw(transport);

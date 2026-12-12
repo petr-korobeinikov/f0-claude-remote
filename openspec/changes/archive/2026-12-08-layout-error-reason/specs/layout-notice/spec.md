@@ -33,7 +33,7 @@ Where it names none, no notice SHALL show.
 ### Requirement: The notice says where
 Under `Layout not loaded` the notice SHALL read, centered in the small font, the file's name,
 then `, line ` with the number of the line `layout-rejection` answers, where it answers one, then a colon.
-A name wider than the 120 px less what follows it SHALL be cut to that width, as `status-row` cuts a layout's,
+A name wider than the notice's line less what follows it SHALL be cut to that width, as `status-row` cuts a layout's,
 and what follows it SHALL stay whole.
 
 #### Scenario: No line
@@ -42,7 +42,7 @@ and what follows it SHALL stay whole.
 
 ### Requirement: The notice says why
 Under that line the notice SHALL read, centered in the small font,
-the words of the reason `layout-rejection` answers, each within 120 px:
+the words of the reason `layout-rejection` answers, each within the notice's line:
 
 | Reason | Words |
 |---|---|

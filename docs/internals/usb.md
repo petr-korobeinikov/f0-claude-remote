@@ -10,7 +10,7 @@ A firmware bump can break the second kind, so its links pin tag `1.5.1`.
 
 ## A hold on `No link`
 
-The stock Remote builds a second application for USB
+The stock Remote builds a second app for USB
 (firmware 1.5.1's sources: [`application.fam`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/applications/system/hid_app/application.fam#L2-L19)).
 This app stays one, so one `.fap` and one Flipper Apps Catalog listing.
 

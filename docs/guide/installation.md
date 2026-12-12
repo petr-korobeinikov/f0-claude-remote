@@ -16,15 +16,15 @@ description: What the app needs, and how to install, update and remove it from t
 
 ## From the Flipper Apps Catalog
 
-Press Install on the app's
+Choose Install on the app's
 [page](https://lab.flipper.net/apps/f0_claude_remote)
 in Flipper Mobile App, with the device on Bluetooth,
 or in Flipper Lab in a Chromium browser, with the device on USB.
 The app then lives under Apps → Bluetooth on the device, as `Claude Remote`.
 
-To update, press Update on the app under Installed.
+To update, choose Update on the app under Installed.
 
-To remove, press 🗑 on the app under Installed,
+To remove, choose 🗑 on the app under Installed,
 then delete `apps_data/f0_claude_remote/` if it is left.
 Then forget `Claude Remote` on the computer.
 

@@ -17,7 +17,7 @@ and when `release.yml` calls it, and on nothing else.
 - **THEN** it holds `push`, limited to `develop` and `main`, `pull_request` and `workflow_call`
 
 #### Scenario: On GitHub
-- **WHEN** a commit whose jobs pass under `check-workflow` is pushed to `develop`
+- **WHEN** a commit whose jobs pass under `workflow:check` is pushed to `develop`
 - **THEN** its `ci` run ends with `test`, `build`, `hygiene` and `docs` succeeded
 
 ### Requirement: The jobs run the local checks
@@ -32,7 +32,7 @@ each step a command that runs the same on the Mac.
 - **THEN** `test` runs `mise run test`;
   `build` deploys the SDK at `FLIPPER_SDK_VERSION` with `ufbt update --branch`, then runs `mise run build`, `mise exec -- ufbt lint` and `mise run clang-tidy`;
   `hygiene` installs `aqua:koalaman/shellcheck`, then runs `mise exec -- prek run --all-files` and `mise exec -- actionlint -pyflakes=`;
-  `docs` runs `mise run docs-build`
+  `docs` runs `mise run docs:build`
 
 #### Scenario: Shell checked
 - **WHEN** a `.sh` file, an executable task under `.mise/tasks/` or a workflow's `run` step holds `echo $1`
@@ -77,7 +77,7 @@ A run SHALL hold no write permission and leave no credential in its checkout.
 - **THEN** `permissions` grants `contents: read` alone, and each checkout sets `persist-credentials` to `false`
 
 ### Requirement: Local workflow runs stay contained
-`mise run check-workflow` SHALL run `ci.yml`'s jobs with no Docker socket,
+`mise run workflow:check` SHALL run `ci.yml`'s jobs with no Docker socket,
 no host network, no GitHub token and nothing written to the real `HOME`.
 
 #### Scenario: Contained job
@@ -85,7 +85,7 @@ no host network, no GitHub token and nothing written to the real `HOME`.
 - **THEN** it mounts no Docker socket and its network is `bridge`
 
 #### Scenario: No credential
-- **WHEN** `.mise/tasks/check-workflow` is read
+- **WHEN** `.mise/tasks/workflow/check` is read
 - **THEN** it passes an empty `GITHUB_TOKEN` secret, so `act` does not call `gh auth token`
 
 #### Scenario: Local outcome

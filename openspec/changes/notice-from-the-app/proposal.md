@@ -2,7 +2,7 @@
 
 ## Why
 
-At `d64427e` the launch's notice of a layout of the buttons crosses the core and comes back to reach the screen.
+At `74b35ae` the launch's notice of a layout of the buttons crosses the core and comes back to reach the screen.
 `App` owns the notice (`app.c:32`), which the core's choice writes (`:207-211`);
 the keymap is handed a pointer to it (`:223`), keeps it (`keymap.c:8`, `:213`),
 reads one fact of it once, whether its name is empty (`:216`),
@@ -18,10 +18,12 @@ Decisions:
 - **The core says whether a notice names a file,** in a new `layout_notice.c`, which the platform and the core's choice ask alike.
 - **`app.c` gives the screen's first state its own notice;** every later state keeps it.
 - **`layout-notice-state`'s `The core decides when the notice stands` follows,**
-  and `host-tests` gains `The core says whether a notice names a file`, which pins the rule and that it is read once:
-  `layout-notice-state` has no room for it within the spec budget.
+  and `host-tests` gains `The core says whether a notice names a file`, which pins the rule and that it is read once,
+  beside the six other rules `host-tests` has the core say.
 - **Relatively simple:** one function, one argument's type, four lines of `app.c`, no behavior changed;
   implemented on `feature/notice-from-the-app`, on Opus 5.5 at `high`, by the owner's call that every plan of this cleanup gets its own branch.
+- **Rigor:** lite - no API, contract, migration or security in it.
+- **Touches no term, actor or lasting decision.**
 - **It builds on `develop` alone.**
 - **It lands as `refactor(keymap): leave the notice to the app`.**
 

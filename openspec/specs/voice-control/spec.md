@@ -14,7 +14,7 @@ until OK is released,
 and SHALL send no message.
 
 #### Scenario: Held
-- **WHEN** OK is held for 10 seconds with the owner speaking
+- **WHEN** OK is held for 10 seconds with the user speaking
 - **THEN** Claude Code's footer reads `listening…` until the release,
   and the words appear in the prompt
 
@@ -23,12 +23,12 @@ and SHALL send no message.
 - **THEN** recording stops, the transcript stays in the prompt, and no message is sent
 
 #### Scenario: Non-Latin layout
-- **WHEN** a non-Latin layout is active on the Mac and OK is held
+- **WHEN** a non-Latin keyboard layout is active on the Mac and OK is held
 - **THEN** recording starts, and the prompt gains nothing but the words
 
 ### Requirement: Voice is one key held down
-The start of voice SHALL press Ctrl+Q and leave it down,
-and the stop SHALL release it,
+The start of voice SHALL send Ctrl+Q down and leave it down,
+and the stop SHALL send it up,
 with no other key.
 
 #### Scenario: Start's key

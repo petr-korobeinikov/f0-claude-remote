@@ -1,36 +1,55 @@
 #!/bin/sh
+# https://mise.jdx.dev/tasks/file-tasks.html
 #MISE description="Build and run the host tests"
 set -eu
 
-dir=$(mktemp -d)
-trap 'rm -rf "$dir"' EXIT
+make_build_dir() {
+  dir=$(mktemp -d)
+  trap 'rm -rf "$dir"' EXIT
+}
 
-# Files at any depth; here-documents, unlike pipes, keep the loops in this shell.
-sources=$(find src/core -type f -name '*.c' | sort)
-fakes=$(find test -type f -name '*_fake.c' | sort)
-tests=$(find test -type f -name '*_test.c' | sort)
+find_files() {
+  sources=$(find src/core -type f -name '*.c' | sort)
+  fakes=$(find test -type f -name '*_fake.c' | sort)
+  tests=$(find test -type f -name '*_test.c' | sort)
+}
+
+# The SDK's warning flags, plus the sanitizers the device cannot run.
+run_test() {
+  test=$1
+  shift
+  unit=${test#test/}
+  unit=${unit%_test.c}
+
+  mkdir -p "$(dirname "$dir/$unit")"
+  cc \
+    -Wall -Wextra -Werror -Wredundant-decls -Wdouble-promotion -Wundef \
+    -fsanitize=address,undefined -fno-sanitize-recover=all -g \
+    -Isrc/core -Itest \
+    -o "$dir/$unit" \
+    "$test" "$@"
+  "$dir/$unit"
+}
 
 # A test links every core source and every fake there is.
-set --
-while IFS= read -r file; do
+run_tests() {
+  set --
+  while IFS= read -r file; do
     [ -n "$file" ] || continue
     set -- "$@" "$file"
-done <<EOF
+  done <<EOF
 $sources
 $fakes
 EOF
 
-# test/<path>_test.c tests src/core/<path>.c. The SDK's warning flags, plus the sanitizers
-# the device cannot run.
-while IFS= read -r test; do
+  while IFS= read -r test; do
     [ -n "$test" ] || continue
-    unit=${test#test/}
-    unit=${unit%_test.c}
-    mkdir -p "$(dirname "$dir/$unit")"
-    cc -Wall -Wextra -Werror -Wredundant-decls -Wdouble-promotion -Wundef \
-        -fsanitize=address,undefined -fno-sanitize-recover=all -g \
-        -Isrc/core -Itest -o "$dir/$unit" "$test" "$@"
-    "$dir/$unit"
-done <<EOF
+    run_test "$test" "$@"
+  done <<EOF
 $tests
 EOF
+}
+
+make_build_dir
+find_files
+run_tests

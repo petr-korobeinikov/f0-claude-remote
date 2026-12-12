@@ -4,7 +4,7 @@ The work runs on `feature/notice-from-the-app`, started with `git flow feature s
 one commit for group 2, one for group 3, as each group's first task alone stops the build.
 No task needs the device or the trace (`design.md`, facts 6 and 7). Each step is `design.md`'s, by its table.
 Clean means `mise run build`, `mise exec -- ufbt lint` and `mise run clang-tidy` exit 0.
-The counts are `develop`'s 258 `ok` lines, 112 of them `keymap_test.c`'s and 24 `layout_choice_test.c`'s.
+The counts are the 258 `ok` lines at `74b35ae`, 112 of them `keymap_test.c`'s and 24 `layout_choice_test.c`'s.
 
 ## 1. Start
 
@@ -18,13 +18,13 @@ The counts are `develop`'s 258 `ok` lines, 112 of them `keymap_test.c`'s and 24 
 ## 3. The keymap told, not handed
 
 - [ ] 3.1 Open `test/keymap_test.c`'s keymaps with `true` or `false` and drop its `keymap_notice` assert, by `design.md`'s Test seams; run `mise run test`. Check: the build stops at the `true` handed to `keymap_alloc`.
-- [ ] 3.2 Make `keymap.h`, `keymap.c` and `app.c` `design.md`'s; rewrite `architecture.md:107` and `:142` by its table; read `README.md` and `docs/` against the tree for statements the change makes false and fix each. Check: 260 `ok` lines, 112 of them `keymap_test.c`'s; clean; the delta's `The platform follows` grep prints what it says; `mise run docs-build` exits 0.
+- [ ] 3.2 Make `keymap.h`, `keymap.c` and `app.c` `design.md`'s; rewrite `architecture.md:107` and `:142` by its table; read `README.md` and `docs/` against the tree for statements the change makes false and fix each. Check: 260 `ok` lines, 112 of them `keymap_test.c`'s; clean; the delta's `The platform follows` grep prints what it says; `mise run docs:build` exits 0.
 
 ## 4. Close
 
 - [ ] 4.1 Check: clean; 260 `ok` lines; `git grep -n -w keymap_notice -- src test docs` prints nothing;
   `mise exec -- prek run --all-files` and `mise exec -- openspec validate notice-from-the-app --strict` exit 0;
-  `git diff --name-only develop` lists the proposal's Impact and this change's files alone; `wc -w` holds the budgets.
+  `git diff --name-only develop` lists the proposal's Impact and this change's files alone.
 
 ## Workflow follow-up
 

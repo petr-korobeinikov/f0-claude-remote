@@ -1,3 +1,4 @@
+# https://zensical.org/docs/setup/basics/
 [project]
 site_name = "F0 Claude Remote"
 site_description = "Your voice runs Claude Code. Your Flipper Zero runs the shortcuts."
@@ -18,10 +19,11 @@ nav = [
     { "Pairing" = "guide/pairing.md" },
     { "USB" = "guide/usb.md" },
     { "Claude Code setup" = "guide/claude-code-setup.md" },
-    { "Using the remote" = "guide/using-the-remote.md" },
+    { "Using the app" = "guide/using-the-remote.md" },
     { "Button layouts" = "guide/layouts.md" },
     { "Troubleshooting" = "guide/troubleshooting.md" },
   ] },
+  { "Domain" = "domain.md" },
   { "Development" = [
     { "Toolchain" = "development/toolchain.md" },
     { "Build and run" = "development/build-and-run.md" },
@@ -73,7 +75,7 @@ markdown_description = "Your voice runs Claude Code. Your Flipper Zero runs the 
 full_output = "llms-full.txt"
 
 [project.plugins.llmstxt.sections]
-Start = ["index.md", "quick-start.md"]
+Start = ["index.md", "quick-start.md", "domain.md"]
 Guide = [
   "guide/installation.md",
   "guide/pairing.md",
@@ -103,13 +105,29 @@ Contributing = [
   "contributing/release.md",
 ]
 
+# This table replaces Zensical's default set: it is that set
+# without math, mermaid and emoji, which load from another host.
 [project.markdown_extensions]
+abbr = {}
 admonition = {}
 attr_list = {}
-tables = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
 toc.permalink = true
-pymdownx.highlight = {}
+pymdownx.betterem = {}
+pymdownx.caret = {}
+pymdownx.details = {}
+pymdownx.highlight = { anchor_linenums = true, line_spans = "__span", pygments_lang_class = true }
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.magiclink = {}
+pymdownx.mark = {}
+pymdownx.smartsymbols = {}
 # Paths are the repository's: both docs tasks run Zensical at the root, which is the snippets' base path.
 pymdownx.snippets = { check_paths = true }
 # Without the Mermaid fence, which the theme renders from a CDN.
 pymdownx.superfences = {}
+pymdownx.tabbed = { alternate_style = true, combine_header_slug = true }
+pymdownx.tasklist = { custom_checkbox = true }
+pymdownx.tilde = {}

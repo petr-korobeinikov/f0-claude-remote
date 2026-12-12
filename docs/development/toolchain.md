@@ -34,11 +34,11 @@ Project tasks are files in `.mise/tasks/`:
   and deploys the pinned SDK and builds once,
   under a sandbox that denies writes outside the project and temp.
   It runs on macOS only.
-- `check-workflow` runs the jobs of `.github/workflows/ci.yml` through `act`,
+- `workflow:check` runs the jobs of `.github/workflows/ci.yml` through `act`,
   contained, against colima's Docker socket unless `DOCKER_HOST` says otherwise.
-- `docs-build` builds the site from `docs/` into `.site/`,
+- `docs:build` builds the site from `docs/` into `.site/`,
   failing on a link to a missing page.
-- `docs-dev` serves it at `http://127.0.0.1:8000/f0-claude-remote/`,
+- `docs:serve` serves it at `http://127.0.0.1:8000/f0-claude-remote/`,
   reloading the open page on each saved edit.
 - `release` cuts a release from `develop` and pushes it; see [Release](../contributing/release.md).
 

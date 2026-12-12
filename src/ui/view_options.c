@@ -47,7 +47,7 @@ static const struct {
     ViewRectangle preview;
     ViewRectangle cursor;
     ViewPoint name;
-    /* The text sits 1 px above the frame's middle, where the g of Backlight clears its bottom. */
+    /* The text sits 1 px above the outline's middle, where the g of Backlight clears its bottom. */
     ViewPoint word;
     ViewPoint layout_name;
     ViewPoint right_arrow;
@@ -63,7 +63,7 @@ static const struct {
 static const int32_t view_options_row_height = 15;
 
 static const struct {
-    /* Clear of the cursor's frame, which ends at x 125, from the first row's top to the last
+    /* Clear of the cursor's outline, which ends at x 125, from the first row's top to the last
      * row's bottom: the rows start at its top. */
     ViewRectangle area;
     int32_t dot_spacing;
@@ -99,10 +99,10 @@ static void view_options_draw_preview(
     size_t value) {
     UNUSED(words);
 
-    ViewRectangle frame = view_rectangle_moved(&view_options_row_items.preview, *origin);
-    view_rectangle_draw_rframe(canvas, &frame);
+    ViewRectangle outline = view_rectangle_moved(&view_options_row_items.preview, *origin);
+    view_rectangle_draw_outline(canvas, &outline);
 
-    ViewRectangle inside = view_rectangle_inside(&frame);
+    ViewRectangle inside = view_rectangle_inside(&outline);
     ViewUnassignedHalf half = view_unassigned_half(&inside);
     view_unassigned_draw(canvas, &half, (UnassignedLook)value);
 }
@@ -123,7 +123,7 @@ static void view_options_draw_plate(Canvas* canvas) {
     ViewPlate hold =
         view_plate_narrowed(&view_options_legend.plate, view_options_legend.hold_width);
 
-    view_plate_draw_outline(canvas, &view_options_legend.plate);
+    view_plate_draw_cleared_outline(canvas, &view_options_legend.plate);
     view_plate_draw_fill(canvas, &hold);
     view_plate_draw_white_icon(canvas, &view_options_legend.hold_mark, &I_back);
     view_plate_draw_white_str(canvas, &view_options_legend.hold_text, "EXIT");
@@ -167,7 +167,7 @@ static const ViewOptionsKind view_options_kinds[OptionListRowKindMAX] = {
 static void
     view_options_draw_cursor(Canvas* canvas, const ViewPoint* origin, const ViewOptionsKind* kind) {
     ViewRectangle cursor = view_rectangle_moved(&view_options_row_items.cursor, *origin);
-    view_rectangle_draw_rframe(canvas, &cursor);
+    view_rectangle_draw_outline(canvas, &cursor);
 
     ViewPoint left_arrow = view_point_moved(&kind->left_arrow, *origin);
     view_point_draw_icon(canvas, &left_arrow, &I_left);

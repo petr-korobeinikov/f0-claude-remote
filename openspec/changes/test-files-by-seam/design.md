@@ -3,18 +3,18 @@
 ## Context
 
 See `proposal.md`, Why. The change lands in the host tests, `test/`; no layer of `src/` moves.
-Lines cite `d64427e`; `notice-from-the-app` drops `keymap_test.c:55`, `:57` and `:2022`
+Lines cite `74b35ae`; `notice-from-the-app` drops `keymap_test.c:55`, `:57` and `:2022`
 and rewrites `:98`, `:161`, `:169`, `:190` and `:445`, none of the lines here.
 
 | Fact | Where |
 |---|---|
-| 1. A suite links every core source and every `*_fake.c`; `copier-f0`'s runner, `src/core/<path>.c` alone for `test/<path>_test.c` and every `*_fake.c` | `.mise/tasks/test:9-21`, `:32`; `copier-f0` `v2026.12.1`, `template/.mise/tasks/test:9-19`, `:30`; `.copier-answers.yml:2` |
+| 1. A suite links every core source and every `*_fake.c`; `copier-f0`'s runner, `src/core/<path>.c` alone for `test/<path>_test.c` and every `*_fake.c` | `.mise/tasks/test:11-15`, `:34`; `copier-f0` `8942b6f`, `template/.mise/tasks/test:11-14`, `:29`; `.copier-answers.yml:2` |
 | 2. The three lists, alike but for their names | `keymap_test.c:59-95`, `option_choice_test.c:6-42` |
 | 3. Their reads: 133 openings of a choice, `:1557-1558`, `:1595`, `:1648`, `:1791-1792`; 15 lines | `keymap_test.c`; `option_choice_test.c:45-195` |
-| 4. The keymap's 112 tests pin one state machine: every event passes one table of presses, which each move of the mode clears, before the overlay or the mode answers it | `keymap.c:68-79`, `:231-256`; 13 requirements of seven specs name its suite, `host-tests/spec.md:46` the first |
-| 5. The reader's 42 tests are the scenarios its specs assign it | `host-tests/spec.md:413-420`, `:431`, `:446`; `layout-rejection/spec.md:54`; `layout-block-rejection/spec.md:36` |
-| 6. The choice's 24 tests are its three specs' 25 scenarios but `Listings ended` | `host-tests/spec.md:455-461`; `layout-choice/spec.md:47` |
-| 7. "Of its own" names a double: the choice's suite pins "on a folder of its own", the fake folder | `options-list/spec.md:15`; `host-tests/spec.md:455` |
+| 4. The keymap's 112 tests pin one state machine: every event passes one table of presses, which each move of the mode clears, before the overlay or the mode answers it | `keymap.c:68-79`, `:231-256`; 13 requirements of seven specs name its suite, `host-tests/spec.md:39` the first |
+| 5. The reader's 42 tests are the scenarios its specs assign it | `host-tests/spec.md:406-413`, `:424`, `:439`; `layout-rejection/spec.md:54`; `layout-block-rejection/spec.md:36` |
+| 6. The choice's 24 tests are its three specs' 25 scenarios but `Listings ended` | `host-tests/spec.md:448-454`; `layout-choice/spec.md:47` |
+| 7. "Of its own" names a double: the choice's suite pins "on a folder of its own", the fake folder | `options-list/spec.md:15`; `host-tests/spec.md:448` |
 
 ## Goals / Non-Goals
 

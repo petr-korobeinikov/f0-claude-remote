@@ -1,12 +1,12 @@
 ---
-description: The one block of keybindings Claude Code needs, and what else dictation needs on the Mac.
+description: The one binding block Claude Code needs, and what else dictation needs on the Mac.
 ---
 
 # Claude Code setup
 
-Dictation, effort and `/clear` take one block in `keybindings.json`,
+Dictation, effort and `/clear` take one binding block in `keybindings.json`,
 in Claude Code's config directory: `~/.claude`, or what `CLAUDE_CONFIG_DIR` names.
-It goes into the file's `bindings` array, or its lines into a `Chat` block already there,
+It goes into the file's `bindings` array, or its lines into a `Chat` binding block already there,
 and the file reloads by itself:
 
 ```json
@@ -22,9 +22,9 @@ and the file reloads by itself:
 ```
 
 The device sends Ctrl chords rather than typed commands,
-since a Ctrl chord arrives the same under any keyboard layout.
+since a Ctrl keystroke arrives the same under any keyboard layout.
 Enter, the arrows and Esc need nothing configured.
-Without the block, the chords leave the prompt and the conversation as they are.
+Without the binding block, the chords leave the prompt and the conversation as they are.
 A layout file's own commands take lines of their own, as [Button layouts](layouts.md#keybindingsjson) gives them.
 
 Tried on Claude Code 2.1.311.

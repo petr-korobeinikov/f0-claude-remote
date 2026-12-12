@@ -16,7 +16,7 @@ typedef struct {
 
 ViewRectangle view_rectangle_moved(const ViewRectangle* rectangle, ViewPoint by);
 
-ViewRectangle view_rectangle_inside(const ViewRectangle* frame);
+ViewRectangle view_rectangle_inside(const ViewRectangle* outline);
 
 ViewRectangle view_rectangle_around(const ViewRectangle* rectangle);
 
@@ -32,6 +32,6 @@ int32_t view_rectangle_last_row(const ViewRectangle* rectangle);
 
 void view_rectangle_draw_box(Canvas* canvas, const ViewRectangle* rectangle);
 
-void view_rectangle_draw_rframe(Canvas* canvas, const ViewRectangle* rectangle);
+void view_rectangle_draw_outline(Canvas* canvas, const ViewRectangle* rectangle);
 
 void view_rectangle_draw_rbox(Canvas* canvas, const ViewRectangle* rectangle);

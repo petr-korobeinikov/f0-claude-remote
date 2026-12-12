@@ -2,10 +2,10 @@
 
 ## Why
 
-`openspec/config.yaml`'s Engineering gives a file one screen of code and one task,
+`.claude/rules/engineering.md` gives a file one screen of code and one task,
 and the cleanup's earlier pass applied it to `src/` alone
 (`view-main-seams`, `view-screens-own-files`, `layout-reader-vocabulary`, `keymap-options-cursor`).
-At `d64427e` three suites outgrow a screen:
+At `74b35ae` three suites outgrow a screen:
 `test/keymap_test.c` holds 2279 lines, 2020 of them not blank, and 112 tests;
 `test/layout_reader_test.c` 1008, 899 and 42; `test/layout_choice_test.c` 710, 639 and 24;
 every other file under `test/` is under 230 lines.
@@ -27,6 +27,8 @@ Decisions:
 - **Relatively simple:** one double of three lists, two suites asking it, no test and no count changed;
   implemented on `feature/test-files-by-seam`, on Opus 5.5 at `high`,
   by the owner's call that every plan of this cleanup gets its own branch.
+- **Rigor:** lite - no API, contract, migration or security in it.
+- **Touches no term, actor or lasting decision.**
 - **It builds on the queued `notice-from-the-app`, `label-width-once`, `plate-fit-sums-once`, `voice-key-hint-once`
   and `light-and-key-room-once`, in that order, and lands last.**
   Only `notice-from-the-app` meets a file here: it edits `keymap_test.c`'s notices and openings of a keymap, none of the lines this change writes.

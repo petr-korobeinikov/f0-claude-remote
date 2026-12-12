@@ -95,7 +95,7 @@ void view_notice_draw(Canvas* canvas, const LayoutNotice* notice) {
     view_notice_draw_file(canvas, notice);
     view_notice_draw_centered(
         canvas, view_notice.reason_baseline, view_notice_reason(notice->rejection.reason));
-    view_plate_draw_frame(canvas, &view_notice.plate);
+    view_plate_draw_outline(canvas, &view_notice.plate);
     view_point_draw_icon(canvas, &view_notice.mark, &I_ok);
     view_point_draw_str(canvas, &view_notice.text, "continue");
 }

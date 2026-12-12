@@ -20,12 +20,12 @@ in the Claude Code session focused on the Mac.
 - **WHEN** Down is held until the long press fires
 - **THEN** Claude Code prints `Set effort level to max (this session only)`
 
-### Requirement: The Mac's layout does not matter
-The level SHALL be set the same under a Latin and a non-Latin layout,
+### Requirement: The Mac's keyboard layout does not matter
+The level SHALL be set the same under a Latin and a non-Latin keyboard layout,
 and no letter SHALL be typed.
 
 #### Scenario: Non-Latin layout
-- **WHEN** a non-Latin layout is active on the Mac and Up is held
+- **WHEN** a non-Latin keyboard layout is active on the Mac and Up is held
 - **THEN** Claude Code prints the same line, and the prompt gains no character
 
 ### Requirement: The prompt and the running work stay
@@ -40,10 +40,10 @@ and SHALL not interrupt Claude's turn.
 - **WHEN** Claude is working and Down is held
 - **THEN** the level becomes max with no line printed, and the turn goes on
 
-### Requirement: Each level is two chords and nothing more
+### Requirement: Each level is one chord and nothing more
 Effort high SHALL send Ctrl+X then Ctrl+F,
 and effort max Ctrl+X twice,
-each released before the next is pressed,
+each key up before the next goes down,
 with no Enter and no other key.
 
 #### Scenario: Effort high's keys

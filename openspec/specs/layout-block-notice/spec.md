@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Says what the remote tells at its launch of a block it did not load from a file
+Says what the app tells at its launch of a block it did not load from a file
 whose layout of the buttons it took: `layout-notice`'s notice under another message,
 with the block's line and its reason's words.
 
@@ -10,7 +10,7 @@ with the block's line and its reason's words.
 
 ### Requirement: The launch tells of a block not loaded
 Where `layout-choice` names a file that gave its layout of the buttons,
-the application SHALL open on `layout-notice`'s notice, with three things changed:
+the app SHALL open on `layout-notice`'s notice, with three things changed:
 `Block not loaded`, centered, stands in the place of `Layout not loaded`;
 `The notice says where`'s line gives the line of the block's reason, as `layout-block-rejection` answers it;
 and the line under it reads that reason's words.
@@ -18,18 +18,18 @@ What `layout-notice` says of OK's tap, of Back and of a change of link, it SHALL
 
 #### Scenario: A dropped cell
 - **WHEN** the folder's only file is `layout-notice`'s `read.txt` with Up's tap reading `action: ctrl+c`,
-  and the application is launched with the paired Mac in range
-- **THEN** a frame equals `D_layout_error_notice` outside rows 18..47,
-  which read `Block not loaded` in x 23..103, `read.txt, line 6:` in x 33..94,
-  and under it `unknown or reserved key` in x 12..115
+  and the app is launched with the paired Mac in range
+- **THEN** a frame equals `D_layout_error_notice` but for `Layout not loaded` and the two lines under it,
+  which read, each centered, `Block not loaded`, `read.txt, line 6:`,
+  and under it `unknown or reserved key`
 
 #### Scenario: Continued
 - **WHEN** OK is tapped on that notice
-- **THEN** a frame equals `D_Main` with `Read` in the name's place, outside Up's plate, x 3..67 of rows 14..24
+- **THEN** a frame equals `D_Main` with `Read` in the name's place, outside Up's plate
 
 ### Requirement: A block's reason has its words
 Under the file's line the notice SHALL read, centered in the small font,
-the words of the block's reason, each within 120 px:
+the words of the block's reason, each within the notice's line, as `layout-notice`'s `The notice says why` gives it:
 
 | Reason | Words |
 |---|---|

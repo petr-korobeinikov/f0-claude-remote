@@ -2,7 +2,7 @@
 
 ## Context
 
-See `proposal.md`, Why. The change lands in the UI, `src/ui/`; the core and the platform stay. Lines cite `d64427e`.
+See `proposal.md`, Why. The change lands in the UI, `src/ui/`; the core and the platform stay. Lines cite `74b35ae`.
 
 | Fact | Where |
 |---|---|
@@ -22,7 +22,7 @@ See `proposal.md`, Why. The change lands in the UI, `src/ui/`; the core and the 
 
 - Placing the arrow by the width of the words before it (see Decisions).
 - The texts, rows and x's of either board, and `app-screen`.
-- A host suite for `src/ui`: it builds for the device alone (`openspec/config.yaml`, Platform).
+- A host suite for `src/ui`: it runs on the device alone (`docs/development/host-tests.md`, What only the device checks).
 
 ## Decisions
 

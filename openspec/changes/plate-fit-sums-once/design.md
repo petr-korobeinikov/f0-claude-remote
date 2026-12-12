@@ -2,7 +2,7 @@
 
 ## Context
 
-See `proposal.md`, Why. The change lands in the core, `plate_fit`, and in one line of the UI above it. Lines cite `d64427e`, which `label-width-once` leaves as they are in these files.
+See `proposal.md`, Why. The change lands in the core, `plate_fit`, and in one line of the UI above it. Lines cite `74b35ae`, which `label-width-once` leaves as they are in these files.
 
 | Fact | Where |
 |---|---|
@@ -11,7 +11,7 @@ See `proposal.md`, Why. The change lands in the core, `plate_fit`, and in one li
 | 3. `plate_fit_need` sums a label and its margins, then raises the sum to the half's least; `plate_fit_offset` sums them again | `plate_fit.c:3-7`, `:48-56` |
 | 4. `plate_fit.h` serves the ring plate's calls and the tables `view_main.c` hands it | `view_ring_plate.c:60`, `:111`; `view_ring_plate.h:9`; `view_main.c:5`, `:50-122` |
 | 5. `room` names a text's room inside the margins, the half less them | `view_label.h:17`; `view_ring_plate.c:137-142` |
-| 6. The suite's plates are Up's, `most` 62, and Right's, its last `most` 35; the host tests build with `-Werror` | `test/plate_fit_test.c:4-28`; `.mise/tasks/test:30` |
+| 6. The suite's plates are Up's, `most` 62, and Right's, its last `most` 35; the host tests build with `-Werror` | `test/plate_fit_test.c:4-28`; `.mise/tasks/test:26` |
 
 ## Goals / Non-Goals
 

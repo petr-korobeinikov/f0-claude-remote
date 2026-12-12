@@ -1,8 +1,8 @@
 ## MODIFIED Requirements
 
 ### Requirement: A sent label is cut to the row
-Under any layout of the buttons, the status row SHALL draw the label after `Sent:` in 56 px from x 41:
-the mark, then the text 1 px past it, or in its place with no mark, in what is left,
+Under any layout of the buttons, the status row SHALL draw the label after `Sent:` from x 41, in the room `D_sent_long` gives it:
+the mark, then the text past it by the mark's gap, or in its place with no mark, in what is left,
 whichever half of the ring the label stands in, and whatever that half shows of it.
 A text wider than what is left SHALL be cut as `main-screen`'s `A label is cut to its half` cuts one,
 and whole or cut the label SHALL end short of x 98, a column before the battery.

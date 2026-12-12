@@ -94,12 +94,12 @@ void transport_hid_set_link(Transport* transport, Link link) {
     transport_hid_open(transport, link);
 }
 
-void transport_press(Transport* transport, TransportKey key) {
-    transport->link->press(transport->instance, transport_hid_keys[key]);
+void transport_key_down(Transport* transport, TransportKey key) {
+    transport->link->key_down(transport->instance, transport_hid_keys[key]);
 }
 
-void transport_release(Transport* transport, TransportKey key) {
-    transport->link->release(transport->instance, transport_hid_keys[key]);
+void transport_key_up(Transport* transport, TransportKey key) {
+    transport->link->key_up(transport->instance, transport_hid_keys[key]);
 }
 
 void transport_offer(Transport* transport) {

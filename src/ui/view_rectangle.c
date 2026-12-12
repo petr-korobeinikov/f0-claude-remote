@@ -11,12 +11,12 @@ ViewRectangle view_rectangle_moved(const ViewRectangle* rectangle, ViewPoint by)
     };
 }
 
-ViewRectangle view_rectangle_inside(const ViewRectangle* frame) {
+ViewRectangle view_rectangle_inside(const ViewRectangle* outline) {
     return (ViewRectangle){
-        .x = frame->x + 1,
-        .y = frame->y + 1,
-        .width = frame->width - 2,
-        .height = frame->height - 2,
+        .x = outline->x + 1,
+        .y = outline->y + 1,
+        .width = outline->width - 2,
+        .height = outline->height - 2,
     };
 }
 
@@ -64,7 +64,7 @@ void view_rectangle_draw_box(Canvas* canvas, const ViewRectangle* rectangle) {
     canvas_draw_box(canvas, rectangle->x, rectangle->y, rectangle->width, rectangle->height);
 }
 
-void view_rectangle_draw_rframe(Canvas* canvas, const ViewRectangle* rectangle) {
+void view_rectangle_draw_outline(Canvas* canvas, const ViewRectangle* rectangle) {
     canvas_draw_rframe(
         canvas,
         rectangle->x,

@@ -40,8 +40,8 @@ In a clone [CLion](clion.md) has opened:
 4. Run the `Launch` configuration.
    CLion stops in disassembly at `flipper_application_alloc_thread`:
    the app is loaded and its symbols are in.
-5. Press Resume. CLion stops on the breakpoint.
-6. Press Stop when done.
+5. Click Resume. CLion stops on the breakpoint.
+6. Click Stop when done.
    The red `exit code 137 (interrupted by signal 9:SIGKILL)` is CLion ending GDB after it detached,
    and it is harmless.
 

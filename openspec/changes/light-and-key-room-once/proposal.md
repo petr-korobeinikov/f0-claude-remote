@@ -2,7 +2,7 @@
 
 ## Why
 
-At `d64427e` two facts are each written twice in one file.
+At `74b35ae` two facts are each written twice in one file.
 The light the display wants, `display_light` of the keymap's mode and Backlight's value,
 is asked in `app_settle` after an event (`src/platform/app.c:146-149`) and again in `app_alloc` for the backlight's opening (`:225-226`).
 The number of keys the layout reader holds, `layout_reader_size_max / layout_reader_key_size_min`,
@@ -20,6 +20,8 @@ Decisions:
   and `host-tests`' `Past the room` under the sanitizers already fails on a room past the allocation.
 - **Relatively simple:** two static functions, four call sites, two files, no behavior changed;
   implemented on `feature/light-and-key-room-once`, on Opus 5.5 at `high`, by the owner's call that every plan of this cleanup gets its own branch.
+- **Rigor:** lite - no API, contract, migration or security in it.
+- **Touches no term, actor or lasting decision.**
 - **It builds on the queued `notice-from-the-app`,**
   which adds an include to `app.c`, drops `:66` and rewrites `:223` and `:228`, none of the lines here,
   and adds two tests, which the total here counts.

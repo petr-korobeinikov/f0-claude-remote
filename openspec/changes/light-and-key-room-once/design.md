@@ -2,13 +2,13 @@
 
 ## Context
 
-See `proposal.md`, Why. Lines cite `d64427e`; `notice-from-the-app` moves none of them but those of `app_alloc` after its `:223`.
+See `proposal.md`, Why. Lines cite `74b35ae`; `notice-from-the-app` moves none of them but those of `app_alloc` after its `:223`.
 The light's wiring stays in platform-specific code, `app.c`: the rule is the core's `display_light`, and `app.c` alone hands it the keymap's mode and Backlight's value; the reader is the core's.
 
 | Fact | Where |
 |---|---|
 | 1. The light is asked in two places, the same expression | `app.c:146-149`, `:225-226` |
-| 2. Two specs' greps count both | `host-tests/spec.md:102-104`; `options-state/spec.md:47-52` |
+| 2. Two specs' greps count both | `host-tests/spec.md:95-97`; `options-state/spec.md:47-52` |
 | 3. The key count is computed in two places, the same quotient | `layout_reader.c:35`, `:227` |
 | 4. A run writes up to the room it is handed, so a room past the allocation writes past it | `layout_vocabulary.c:154`; `layout_reader_test.c:601-633`, 4097 keys |
 | 5. The device compiles with GCC 12.3.1, no `-std` in the SDK's `cc_args`; C23's `constexpr` came in GCC 13 | the checkout's `.ufbt/toolchain/arm64-darwin/bin/arm-none-eabi-gcc-12.3.1`, `.ufbt/current/sdk_headers/sdk.opts:3`; [GCC 13 changes](https://gcc.gnu.org/gcc-13/changes.html) |

@@ -48,9 +48,9 @@ void view_plate_draw_white_icon(Canvas* canvas, const ViewPoint* point, const Ic
     canvas_set_color(canvas, ColorBlack);
 }
 
-void view_plate_draw_frame(Canvas* canvas, const ViewPlate* plate) {
-    ViewRectangle frame = view_plate_area(plate);
-    view_rectangle_draw_rframe(canvas, &frame);
+void view_plate_draw_outline(Canvas* canvas, const ViewPlate* plate) {
+    ViewRectangle outline = view_plate_area(plate);
+    view_rectangle_draw_outline(canvas, &outline);
 }
 
 void view_plate_draw_solid(Canvas* canvas, const ViewPlate* plate) {
@@ -59,13 +59,13 @@ void view_plate_draw_solid(Canvas* canvas, const ViewPlate* plate) {
 }
 
 /* Clears first: the recess runs under the plates that lie on it. */
-void view_plate_draw_outline(Canvas* canvas, const ViewPlate* plate) {
+void view_plate_draw_cleared_outline(Canvas* canvas, const ViewPlate* plate) {
     ViewRectangle outline = view_plate_area(plate);
 
     canvas_set_color(canvas, ColorWhite);
     view_rectangle_draw_box(canvas, &outline);
     canvas_set_color(canvas, ColorBlack);
-    view_rectangle_draw_rframe(canvas, &outline);
+    view_rectangle_draw_outline(canvas, &outline);
 }
 
 void view_plate_draw_fill(Canvas* canvas, const ViewPlate* plate) {

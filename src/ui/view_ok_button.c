@@ -96,8 +96,8 @@ void view_ok_button_draw(
     const Layout* layout,
     const LayoutCell* flash,
     UnassignedLook look) {
-    ViewRectangle frame = view_rectangle_around(&view_ok_button.face);
-    view_rectangle_draw_rframe(canvas, &frame);
+    ViewRectangle outline = view_rectangle_around(&view_ok_button.face);
+    view_rectangle_draw_outline(canvas, &outline);
 
     int32_t last_row = view_rectangle_last_row(&view_ok_button.face);
     ViewSegment diagonal = {

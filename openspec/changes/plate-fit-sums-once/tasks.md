@@ -1,11 +1,11 @@
 # Tasks
 
 The work runs on `feature/plate-fit-sums-once`, started with `git flow feature start plate-fit-sums-once`:
-one commit for 2.1 and 2.2 together, as 2.1 alone stops the build, one each for 2.3 and 2.4, one for 3.1 if it fixes a statement.
+one commit for 2.1 and 2.2 together, as 2.1 alone stops the build, one each for 2.3 and 2.4, one for 2.5 if it fixes a statement.
 No task needs the device. Each step is `design.md`'s, by its table.
 Clean means `mise run build`, `mise exec -- ufbt lint` and `mise run clang-tidy` exit 0.
 Equal means `canvas-check/trace/trace.sh` on the checkout gives 1.1's `base.txt`, byte for byte.
-The counts are `develop`'s 258 `ok` lines and `notice-from-the-app`'s two: 260 expected, as `label-width-once` adds no test.
+The counts are the 258 `ok` lines at `74b35ae` and `notice-from-the-app`'s two: 260 expected, as `label-width-once` adds no test.
 
 ## 1. Start
 
@@ -17,16 +17,13 @@ The counts are `develop`'s 258 `ok` lines and `notice-from-the-app`'s two: 260 e
 - [ ] 2.2 Declare `plate_fit_most` in `plate_fit.h` and move its definition to open the public functions. Check: 261 `ok` lines, 7 of them `plate_fit_test.c`'s.
 - [ ] 2.3 Add `plate_fit_taken` and sum through it in `plate_fit_need` and `plate_fit_offset`. Check: the `ok` lines 2.2 printed; `git grep -c 'label->after' -- src/core/plate_fit.c` prints `src/core/plate_fit.c:1`, 2 at the start.
 - [ ] 2.4 Read the widest through `plate_fit_most` in `view_ring_plate.c`. Check: clean; equal; `host-tests`' `By that answer alone` greps print `view_ring_plate.c:111`, then `view_ring_plate.c:103` and `view_main.c:81`, `:94`, `:107`, `:120`.
+- [ ] 2.5 Read `README.md` and `docs/` against the tree for statements the change makes false; fix each. Check: the findings in this task's notes; `mise run docs:build` exits 0.
 
-## 3. The docs
+## 3. Close
 
-- [ ] 3.1 Read `README.md` and `docs/` against the tree for statements the change makes false; fix each. Check: the findings in this task's notes; `mise run docs-build` exits 0.
-
-## 4. Close
-
-- [ ] 4.1 Check: clean; equal; 261 `ok` lines; `app-screen`'s and `source-layers`' greps over `src/ui` print what they did at the branch's start;
+- [ ] 3.1 Check: clean; equal; 261 `ok` lines; `app-screen`'s greps over `src/ui` print what they did at the branch's start;
   `mise exec -- prek run --all-files` and `mise exec -- openspec validate plate-fit-sums-once --strict` exit 0;
-  `git diff --name-only develop` lists the proposal's Impact and this change's files alone; `wc -w` holds the budgets.
+  `git diff --name-only develop` lists the proposal's Impact and this change's files alone.
 
 ## Workflow follow-up
 

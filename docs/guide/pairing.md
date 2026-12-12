@@ -18,7 +18,7 @@ With the device on its desktop:
    the pairing dialog waits behind it, and closing the app hangs until the browser ends.
 2. If the device shows `Reconnect stopped`, press any button but Back:
    the Mac can reach the device only for a minute after that press or the launch.
-3. In the Mac's Bluetooth settings, press Connect on `Claude Remote` under Nearby Devices,
+3. In the Mac's Bluetooth settings, click Connect on `Claude Remote` under Nearby Devices,
    and accept the request.
 4. Press OK in `Verify code` on the device.
    Cancel leaves the app open on `No link`.

@@ -12,7 +12,7 @@ whatever the Mac's keyboard layout.
 With the link up,
 Enter, the arrows and Esc SHALL act
 in the Claude Code session focused on the Mac,
-under a Latin and a non-Latin layout,
+under a Latin and a non-Latin keyboard layout,
 with nothing configured on the Mac.
 
 #### Scenario: Enter
@@ -37,7 +37,7 @@ with nothing configured on the Mac.
 
 ### Requirement: Each plain action is one key
 Enter, the four arrows and Esc
-SHALL each press and release their key once,
+SHALL each send their key as one keystroke,
 with no modifier.
 
 #### Scenario: The plain keys
@@ -53,7 +53,7 @@ holding Left SHALL run `/clear` in the Claude Code session focused on the Mac.
 - **THEN** a new conversation starts, and `/resume` lists the previous one
 
 #### Scenario: Non-Latin layout
-- **WHEN** a non-Latin layout is active on the Mac and Left is held
+- **WHEN** a non-Latin keyboard layout is active on the Mac and Left is held
 - **THEN** a new conversation starts, and the prompt gains no character
 
 #### Scenario: A draft
@@ -64,9 +64,9 @@ holding Left SHALL run `/clear` in the Claude Code session focused on the Mac.
 - **WHEN** Claude is working and Left is held
 - **THEN** the turn goes on, and `/clear` runs when it ends
 
-### Requirement: Clear is two chords and nothing more
+### Requirement: Clear is one chord and nothing more
 Clear SHALL send Ctrl+X then Ctrl+L,
-each released before the next is pressed,
+each key up before the next goes down,
 with no Enter and no other key.
 
 #### Scenario: Clear's keys

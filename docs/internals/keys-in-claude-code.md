@@ -11,16 +11,16 @@ the package publishes no browsable source, so its links go to the archived chang
 
 ## Ctrl chords
 
-Typed, `/effort high` comes out under a non-Latin layout as `.уаащке рушр`,
+Typed, `/effort high` comes out under a non-Latin keyboard layout as `.уаащке рушр`,
 and Enter then sends it as a message
 (seen: [effort-actions, proposal](https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/openspec/changes/archive/2026-11-04-effort-actions/proposal.md)).
 
-Under a non-Latin layout, in a terminal that does not report a key's position,
+Under a non-Latin keyboard layout, in a terminal that does not report a key's position,
 Claude Code matches what the terminal sends:
 an ASCII control code triggers the Latin shortcut,
 and a Cyrillic character matches no binding
 (documented: [Keybindings](https://code.claude.com/docs/en/keybindings#non-us-keyboard-layouts)).
-A Ctrl letter arrives as a control code under any layout,
+A Ctrl letter arrives as a control code under any keyboard layout,
 so each command is a chord of Ctrl letters,
 bound in `keybindings.json` to `command:<name>`, which runs `/<name>`
 (documented: [Keybindings](https://code.claude.com/docs/en/keybindings)).
@@ -44,17 +44,17 @@ and `/resume` lists the conversation it left
 so Ctrl+Q replaces Space, on the Mac's keyboard too.
 Claude Code compares that key with the character it receives
 (Claude Code 2.1.311's package: [remote-actions, design](https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/openspec/changes/archive/2026-11-04-remote-actions/design.md)),
-so Option+K, the first choice, started no dictation under a non-Latin layout
+so Option+K, the first choice, started no dictation under a non-Latin keyboard layout
 (seen: [remote-actions, proposal](https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/openspec/changes/archive/2026-11-04-remote-actions/proposal.md)).
 
 Claude Code tells a held key by its key repeats
 (documented: [Voice dictation](https://code.claude.com/docs/en/voice-dictation#hold-to-record)).
-The first press arms a 2000 ms fallback,
+The key going down arms a 2000 ms fallback,
 then a 200 ms gap between repeats ends the recording
 (Claude Code 2.1.311's package: [remote-actions, design](https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/openspec/changes/archive/2026-11-04-remote-actions/design.md)),
 so with key repeat off a recording ends about 2.2 s into the hold.
 The device holds Ctrl+Q down for as long as OK is held, and the Mac repeats it.
-On the Mac's keyboard, a 10-second hold under a non-Latin layout dictated throughout
+On the Mac's keyboard, a 10-second hold under a non-Latin keyboard layout dictated throughout
 (seen: [remote-actions, task 1.2](https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/openspec/changes/archive/2026-11-04-remote-actions/tasks.md)),
 and a hold of OK over Bluetooth dictated as well
 (seen: [remote-actions, task 4.1](https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/openspec/changes/archive/2026-11-04-remote-actions/tasks.md)).

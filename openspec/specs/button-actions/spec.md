@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Turns each tap and hold of the device's buttons into one of the remote's actions,
+Turns each tap and hold of the device's buttons into one of the app's actions,
 which confirms itself on the device.
 
 ## Requirements
@@ -55,7 +55,7 @@ so, with Vibration `On`, a press with no buzz was not sent;
 
 #### Scenario: Exit
 - **WHEN** there is no link and Back is held until the long press fires
-- **THEN** the application ends
+- **THEN** the app ends
 
 #### Scenario: The link returns
 - **WHEN** the link returns and Up is tapped
@@ -79,7 +79,7 @@ and voice SHALL stay off until OK is released and held again with the link up.
 
 #### Scenario: Exit with OK still down
 - **WHEN** the link dropped during voice, OK stays down and Back is held until the long press fires
-- **THEN** the application ends
+- **THEN** the app ends
 
 ### Requirement: Exit sends no key
 Exit, and a press with no action, SHALL send no key.
@@ -117,7 +117,7 @@ A tap, or a hold other than Back's, SHALL act only if the screen, a flash aside,
 
 #### Scenario: Back held through a drop
 - **WHEN** Back goes down on `D_Main`, and the link drops before its long press fires
-- **THEN** the application ends
+- **THEN** the app ends
 
 ### Requirement: Each button acts on a tap or a hold
 With the link up and the options closed, a tap, released before the device's long press fires, and a hold, kept until it fires,

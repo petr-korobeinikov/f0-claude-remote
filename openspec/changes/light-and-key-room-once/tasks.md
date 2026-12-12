@@ -4,7 +4,7 @@ The work runs on `feature/light-and-key-room-once`, started with `git flow featu
 one commit for group 2, one for group 3. Each step is `design.md`'s, by its table.
 No task opens with a failing test: no behavior changes (`design.md`, Test seams).
 Clean means `mise run build`, `mise exec -- ufbt lint` and `mise run clang-tidy` exit 0.
-The counts are `develop`'s 258 `ok` lines, `notice-from-the-app`'s two more and `plate-fit-sums-once`'s one: 261 expected, 42 of them `layout_reader_test.c`'s.
+The counts are the 258 `ok` lines at `74b35ae`, `notice-from-the-app`'s two more and `plate-fit-sums-once`'s one: 261 expected, 42 of them `layout_reader_test.c`'s.
 
 ## 1. Start
 
@@ -22,7 +22,7 @@ The counts are `develop`'s 258 `ok` lines, `notice-from-the-app`'s two more and 
 
 - [ ] 4.1 Check: clean; 261 `ok` lines;
   `mise exec -- prek run --all-files` and `mise exec -- openspec validate light-and-key-room-once --strict` exit 0;
-  `git diff --name-only develop` lists the proposal's Impact and this change's files alone; `wc -w` holds the budgets.
+  `git diff --name-only develop` lists the proposal's Impact and this change's files alone.
 
 ## Workflow follow-up
 

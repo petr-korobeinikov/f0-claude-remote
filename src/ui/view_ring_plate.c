@@ -116,7 +116,7 @@ void view_ring_plate_draw(
     const ViewPlate* tap = &halves[LayoutGestureTap];
     const ViewPlate* hold = &halves[LayoutGestureHold];
     const ViewPlate* left = plate->edge_left ? tap : hold;
-    view_plate_draw_outline(
+    view_plate_draw_cleared_outline(
         canvas,
         &(ViewPlate){.x = left->x - 1, .y = plate->y, .width = tap->width + hold->width + 3});
 

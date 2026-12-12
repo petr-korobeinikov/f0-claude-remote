@@ -1,7 +1,7 @@
 # options Specification
 
 ## Purpose
-Lets the owner change how the remote behaves from the device itself,
+Lets the user change how the app behaves from the device itself,
 on a screen of options that a tap on Back opens from the main screen.
 
 ## Requirements
@@ -33,7 +33,7 @@ A change SHALL hold from the next action, and across launches, until the next ch
 - **THEN** the device vibrates once
 
 #### Scenario: Opened again
-- **WHEN** the application ends with Vibration `Off` and opens again
+- **WHEN** the app ends with Vibration `Off` and opens again
 - **THEN** the options show Vibration `Off`
 
 ### Requirement: The options outlast a lost link
@@ -59,15 +59,15 @@ Vibration SHALL keep its value throughout.
 On the options a tap on Down SHALL move the cursor to the next row and Up to the one before,
 a tap on Left or Right SHALL step the cursor's option as `options-list` says,
 or on `Layout`'s row move as `options-layout-row` says,
-holding Back SHALL end the application,
+holding Back SHALL end the app,
 and no gesture but these and Back's tap SHALL do anything.
 None SHALL send a key, buzz or flash.
-The cursor SHALL stand on the first row when the application opens,
+The cursor SHALL stand on the first row when the app opens,
 and SHALL move on a tap of Up or Down on the options alone.
 
 #### Scenario: The cursor
 - **WHEN** the options open for the first time since a launch with the built-in layout, and Up is tapped, then Down
-- **THEN** the cursor's frame stands on `Vibration`, on `Backlight`, then on `Vibration`
+- **THEN** the cursor's outline stands on `Vibration`, on `Backlight`, then on `Vibration`
 
 #### Scenario: A value
 - **WHEN** Left or Right is tapped on `Vibration` or `Backlight`
@@ -79,11 +79,11 @@ and SHALL move on a tap of Up or Down on the options alone.
 
 #### Scenario: Exit
 - **WHEN** Back is held on the options until the long press fires
-- **THEN** the application ends
+- **THEN** the app ends
 
 #### Scenario: The cursor stays
 - **WHEN** the cursor stands on `Backlight`, and the options are closed and opened again
-- **THEN** the cursor's frame stands on `Backlight`
+- **THEN** the cursor's outline stands on `Backlight`
 
 ### Requirement: Backlight can be left to the device
 The options SHALL hold Backlight, `On` or `Auto`, and it SHALL be `On` until it is changed.
@@ -92,7 +92,7 @@ each as `app-screen`'s `The backlight follows the offer` says.
 A change SHALL hold at once, and across launches, until the next change.
 
 #### Scenario: Opened again
-- **WHEN** the application ends with Backlight `Auto` and opens again
+- **WHEN** the app ends with Backlight `Auto` and opens again
 - **THEN** the options show Backlight `Auto`
 
 ### Requirement: Unassigned picks how an unassigned half looks
@@ -103,11 +103,11 @@ A change SHALL hold at once, and across launches, until the next change.
 
 #### Scenario: Stepped
 - **WHEN** the folder holds `layout-switch`'s `Next and round` files and the card no `options.txt`,
-  the application is launched, its notice ended by a tap of OK, Up held once, Back tapped, then Down,
+  the app is launched, its notice ended by a tap of OK, Up held once, Back tapped, then Down,
   then Right three times, then Left
 - **THEN** the frames after Down and each tap equal `E_options_unassigned_dots`, `_tread`, `_cross`, `_dots`, then `_cross`
 
 #### Scenario: Opened again
-- **WHEN** the application ends with Unassigned `Cross`, opens again, its notice ended by a tap of OK,
+- **WHEN** the app ends with Unassigned `Cross`, opens again, its notice ended by a tap of OK,
   and Back is tapped, then Down
 - **THEN** a frame equals `E_options_unassigned_cross`

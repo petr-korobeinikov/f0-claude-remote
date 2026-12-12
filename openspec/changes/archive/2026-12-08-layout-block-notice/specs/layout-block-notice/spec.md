@@ -29,7 +29,7 @@ What `layout-notice` says of OK's tap, of Back and of a change of link, it SHALL
 
 ### Requirement: A block's reason has its words
 Under the file's line the notice SHALL read, centered in the small font,
-the words of the block's reason, each within 120 px:
+the words of the block's reason, each within the notice's line, as `layout-notice`'s `The notice says why` gives it:
 
 | Reason | Words |
 |---|---|

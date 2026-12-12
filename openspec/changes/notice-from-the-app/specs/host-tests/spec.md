@@ -7,7 +7,7 @@ A suite of its own SHALL pin it,
 and the core SHALL read the empty name nowhere else.
 
 #### Scenario: A name or none
-- **WHEN** the core is asked of a notice naming `05-broken`, and of one with an empty name
+- **WHEN** the core is asked of a notice with a name, and of one with an empty name
 - **THEN** it answers that the first names a file, and the second none
 
 #### Scenario: Said once

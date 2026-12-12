@@ -2,7 +2,7 @@
 
 ## Purpose
 Keeps the options' values in a file on the SD card,
-so the application opens with them at the next launch.
+so the app opens with them at the next launch.
 
 ## Requirements
 
@@ -12,7 +12,7 @@ to `apps_data/f0_claude_remote/options.txt` on the SD card,
 as text: the file's type, its version, a line `Layout:` naming the file moved to last, once there is one,
 and a line for each option, its value a word.
 No other event SHALL write the file.
-The application SHALL open with the options a file of this type and version gives, and every other by default.
+The app SHALL open with the options a file of this type and version gives, and every other by default.
 A file that cannot be written SHALL change nothing else.
 
 #### Scenario: Written
@@ -25,15 +25,15 @@ A file that cannot be written SHALL change nothing else.
 - **THEN** the file's last line reads `Unassigned: Tread`
 
 #### Scenario: Left at once
-- **WHEN** an option is changed, and Back is held at once until the application ends
+- **WHEN** an option is changed, and Back is held at once until the app ends
 - **THEN** the file holds the new value, whole
 
 #### Scenario: Nothing to write
-- **WHEN** the application opens with no file, and the options are opened, the cursor moved, and the options closed
+- **WHEN** the app opens with no file, and the options are opened, the cursor moved, and the options closed
 - **THEN** they show Vibration `On` and Backlight `On`, and there is still no file
 
 #### Scenario: Another file
-- **WHEN** the application opens on a file of another type or version, on one with a line for one option alone,
+- **WHEN** the app opens on a file of another type or version, on one with a line for one option alone,
   or on one whose lines read `Vibration: yes` and `Backlight: false`
 - **THEN** the options show every option at its default, Vibration and Backlight `On` and Unassigned `Dots`,
   but the one a line gives with a word of its option's, Backlight `Auto` in the last,

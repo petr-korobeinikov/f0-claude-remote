@@ -6,9 +6,9 @@
 ## MODIFIED Requirements
 
 ### Requirement: A plate's halves fit their labels
-Under any layout of the buttons, each half of Up, Down, Left and Right SHALL be as wide as its whole label,
-2 px before it, and 3 after a text or 2 after a mark alone, an unassigned label 0 px wide,
-but no narrower than its tap's width on `D_Main`, or 11 px for Up's and Down's holds and 9 for Left's and Right's.
+Under any layout of the buttons, each half of Up, Down, Left and Right SHALL be as wide as its whole label with the label's margins,
+one before it and one after it, which differs for a text and for a mark alone; an unassigned label takes no width,
+but no narrower than its least: a tap's width on `D_Main`, or a hold's least.
 The plate SHALL keep `D_Main`'s outer edge and end past both halves, Right's at x 99, or 107 to 117 by 2, the spare pixels to the hold.
 
 #### Scenario: Fitted
@@ -20,7 +20,7 @@ The plate SHALL keep `D_Main`'s outer edge and end past both halves, Right's at 
 
 #### Scenario: At its least
 - **WHEN** the folder's only file is `main-screen`'s `The other halves`'
-- **THEN** Down's plate stands in x 43..67 and Left's in x 23..42, their holds 11 and 9 px wide beside their taps,
+- **THEN** Down's plate stands in x 43..67 and Left's in x 23..42, their holds at their least beside their taps,
   and nothing stands left of either plate in its rows
 
 #### Scenario: Text in a tap

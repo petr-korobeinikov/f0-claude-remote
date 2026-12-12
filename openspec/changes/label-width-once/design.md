@@ -2,7 +2,7 @@
 
 ## Context
 
-See `proposal.md`, Why. The change lands in the UI, in `src/ui/view_label.c` alone. Lines cite `d64427e`.
+See `proposal.md`, Why. The change lands in the UI, in `src/ui/view_label.c` alone. Lines cite `74b35ae`.
 
 | Fact | Where |
 |---|---|

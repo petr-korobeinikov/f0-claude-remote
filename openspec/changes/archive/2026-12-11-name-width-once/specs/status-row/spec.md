@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: A long name is cut
-A name wider than 60 px SHALL be cut to its longest start no wider than 52 px, with `...` after it.
+A name wider than its room in the row SHALL be cut to its longest start no wider than that room less the width of `...`, with `...` after it.
 Whole or cut, a name SHALL end short of x 74, where the legend starts,
 and read alike in every status row that reads it.
 However long the name, the screen SHALL answer a press within a second.

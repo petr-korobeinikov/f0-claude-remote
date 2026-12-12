@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Takes a user from nothing to a working remote through Home, Quick start and the Guide.
+Takes a user from nothing to a working app through Home, Quick start and the Guide.
 
 ## Requirements
 
@@ -20,7 +20,7 @@ each step linking its Guide page.
 
 #### Scenario: Steps
 - **WHEN** the page is read
-- **THEN** it holds, in order, the install from the Flipper Apps Catalog, pairing, the `keybindings.json` block with `/voice hold`,
+- **THEN** it holds, in order, the install from the Flipper Apps Catalog, pairing, the `keybindings.json` binding block with `/voice hold`,
   and a try: hold OK, speak, release, wait out `Voice: processing…`, tap OK
 
 ### Requirement: Installation offers each route
@@ -64,23 +64,15 @@ reconnecting, pairing again, and the radio, held only while the app is on Blueto
 - **THEN** it says the app holds the radio while on Bluetooth, so the phone app's connection waits,
   and hands it back on taking USB or leaving, the device's Bluetooth then standing as its setting says
 
-### Requirement: Claude Code setup gives the block
-`docs/guide/claude-code-setup.md` SHALL give the `keybindings.json` block, where that file lives,
-and what else dictation needs on the Mac: `/voice hold` and key repeat.
-
-#### Scenario: Block
-- **WHEN** the page's block is compared with the README's before this change
-- **THEN** both bind the same four keys to the same four actions
-
-### Requirement: Using the remote covers every button and screen
+### Requirement: Using the app covers every button and screen
 `docs/guide/using-the-remote.md` SHALL give each button's tap and hold, what it sends and does in Claude Code,
-the buzz, the flash and the top row's `Sent:` confirming it, and each screen, below its screenshot.
+the buzz, the flash and the status row's `Sent:` confirming it, and each screen, below its screenshot.
 
 #### Scenario: Content
 - **WHEN** the page is read
 - **THEN** it holds the twelve rows of the keys table,
   what the left arrow does on an empty prompt,
-  that the top row reads `Sent:` and the button's label for 3 s after an action,
+  that the status row reads `Sent:` and the button's label for 3 s after an action,
   that Vibration `Off` leaves the screen alone to confirm,
   and the main screen, whose legend gives its place at the first press there to the battery as the device's status bar draws it, the lightning included,
   the options with what Up, Down, Left, Right and Back do there,
@@ -96,7 +88,7 @@ the buzz, the flash and the top row's `Sent:` confirming it, and each screen, be
   and `stopped-bt.png` from `asset/screenshot/`, in that order,
   each directly above the paragraph of the screen it shows
 
-### Requirement: Using the remote gives the dolphin's XP
+### Requirement: Using the app gives the dolphin's XP
 `docs/guide/using-the-remote.md` SHALL give the XP each dictation and each `/clear` earn,
 the Apps menu's for a launch, and the firmware's daily cap,
 naming the firmware these were read from.
@@ -148,7 +140,7 @@ and show the main screen on USB.
 
 ### Requirement: The README shows every screen
 `README.md` SHALL show `asset/screenshot/main.png` on top
-and, in `## Screens` after `## Features`, the other seven screenshots, two to a row and the last alone, each 256 px wide.
+and, in `## Screens` after `## Features`, the other seven screenshots, two to a row and the last alone, all at one width.
 
 #### Scenario: Screens
 - **WHEN** `README.md` is read
@@ -178,7 +170,7 @@ and how `keybindings.json` runs a command, linking `https://code.claude.com/docs
   `voice` on a hold, `next layout`, the 14 keys' names and `ctrl+` with a letter;
   each of `layout-keys`' eight reserved letters with who takes it;
   the nine marks; each of the 13 reasons' words with its cost, the file or the block;
-  that a broken file shows a notice at launch and the remote opens a layout that loads;
+  that a broken file shows a notice at launch and the app opens a layout that loads;
   that a launch opens the file `next layout` or the options moved to last, if it loads;
   that the options lead with `Layout` while a file gives the layout, Left opening the one before and Right the next;
   that `Unassigned` follows it, its values `Dots`, `Tread` and `Cross`, `Dots` until changed;
@@ -189,7 +181,7 @@ and how `keybindings.json` runs a command, linking `https://code.claude.com/docs
 each with its download link and its `keybindings.json` lines, and the site SHALL serve the three.
 
 #### Scenario: Served
-- **WHEN** `mise run docs-build` has run
+- **WHEN** `mise run docs:build` has run
 - **THEN** `.site/layouts/` holds the three files byte for byte,
   and the built page shows each one's text in a code block, linked with a `download` attribute
 
@@ -203,14 +195,14 @@ each with its download link and its `keybindings.json` lines, and the site SHALL
 
 #### Scenario: The chords
 - **WHEN** the page is read
-- **THEN** `OpenSpec`'s block binds `ctrl+x ctrl+p` with `ctrl+p` and `ctrl+g`, in turn,
+- **THEN** `OpenSpec`'s `keybindings.json` lines bind `ctrl+x ctrl+p` with `ctrl+p` and `ctrl+g`, in turn,
   to `command:` `openspec-propose` and `openspec-apply-change`, and to no other command,
   apply taking `g` as `ctrl+a` is reserved;
   no chord on the page or in `docs/layouts/` holds `ctrl+o`, the page saying a terminal multiplexer may take it as its prefix;
   and `Read`'s page keys scroll only under fullscreen rendering, linking `https://code.claude.com/docs/en/fullscreen`
 
 #### Scenario: On the device
-- **WHEN** the folder holds the three alone, the application launched, and Right is held three times
+- **WHEN** the folder holds the three alone, the app launched, and Right is held three times
 - **THEN** no notice shows, the status row reads `Default`, `OpenSpec`, `Read`, then `Default`,
   and Right's hold stands whole on each
 
@@ -221,3 +213,11 @@ and `docs/guide/using-the-remote.md` before its keys table, which it SHALL call 
 #### Scenario: Links
 - **WHEN** both pages are read
 - **THEN** each links it there
+
+### Requirement: Claude Code setup gives the binding block
+`docs/guide/claude-code-setup.md` SHALL give the `keybindings.json` binding block, where that file lives,
+and what else dictation needs on the Mac: `/voice hold` and key repeat.
+
+#### Scenario: The binding block
+- **WHEN** the page's binding block is compared with the README's before this change
+- **THEN** both bind the same four keys to the same four actions

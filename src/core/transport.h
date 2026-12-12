@@ -4,9 +4,9 @@
 
 typedef struct Transport Transport;
 
-void transport_press(Transport* transport, TransportKey key);
+void transport_key_down(Transport* transport, TransportKey key);
 
-void transport_release(Transport* transport, TransportKey key);
+void transport_key_up(Transport* transport, TransportKey key);
 
 void transport_offer(Transport* transport);
 

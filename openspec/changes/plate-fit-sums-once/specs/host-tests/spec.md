@@ -7,31 +7,32 @@ the label centered between those pixels, a spare pixel after it.
 A suite of its own SHALL pin it, and the UI SHALL size a plate's halves, and cap the labels it measures, by that answer alone.
 
 #### Scenario: Exact
-- **WHEN** the core is asked, in Up's plate, for a tap's label 7 px wide with 2 px either side
-  and a hold's 46 px wide with 2 before and 3 after
-- **THEN** it answers 11 and 51 px, each label 2 px in
+- **WHEN** the core is asked, in Up's plate, for a tap's mark alone and a hold's text
+  that with their margins fill Up's widest exactly
+- **THEN** it answers each half as wide as its label with its margins, each label its margin before it in
 
 #### Scenario: Raised to the least
-- **WHEN** it is asked, in Up's plate, for two labels 0 px wide with 2 px before and 3 after
-- **THEN** it answers 11 and 11 px, each label 5 px in
+- **WHEN** it is asked, in Up's plate, for two texts that take no width
+- **THEN** it answers each half at its least, each label centered between its margins
 
 #### Scenario: Between Right's widths
-- **WHEN** it is asked, in Right's plate, for a tap's label 4 px wide with 2 px either side,
-  beside a hold's 9 px wide, then 14, with 2 before and 3 after
-- **THEN** it answers 8 and 17 px, the hold's label 3 px in, then 8 and 19 px, 2 px in
+- **WHEN** it is asked, in Right's plate, for a tap's mark alone at its least,
+  beside a hold's text that with the tap needs a width between two Right allows, then one Right allows exactly
+- **THEN** it answers the tap at its least and the hold taking the rest of the next width Right allows,
+  the hold's label centered between its margins, then the two as their labels need
 
 #### Scenario: Past every width
-- **WHEN** it is asked, in Right's plate, for a tap's label 4 px wide with 2 px either side beside a hold's 40 px wide with 2 and 3,
+- **WHEN** it is asked, in Right's plate, for a tap's mark alone at its least beside a hold's text wider than Right's widest,
   then for those two labels swapped
-- **THEN** it answers 8 and 27 px, then 26 and 9 px
+- **THEN** it answers the narrower at its least and the wider taking the rest of Right's widest, then the same swapped
 
 #### Scenario: Halved
-- **WHEN** it is asked, in Right's plate, for two labels 30 px wide with 2 px before and 3 after
-- **THEN** it answers 17 px for the tap and 18 for the hold
+- **WHEN** it is asked, in Right's plate, for two texts alike, each needing all of Right's widest with its margins
+- **THEN** it answers Right's widest split in two, the spare pixel to the hold
 
 #### Scenario: The widest
 - **WHEN** it is asked for the widest of Up's plate, then of Right's
-- **THEN** it answers 62 px, then 35
+- **THEN** it answers the most of Up's widths, then of Right's
 
 #### Scenario: By that answer alone
 - **WHEN** `git grep -n 'plate_fit(' -- src/ui` runs,

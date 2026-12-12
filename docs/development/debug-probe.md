@@ -16,8 +16,8 @@ so skip the board's cable in the attach order and run the session as usual.
 For Wi-Fi, put the board on a 2.4 GHz network once, from a phone so the Mac stays online:
 join the board's `blackmagic` network, password `iamwitcher`,
 open `http://192.168.4.1`, tab WiFi,
-set Mode to `STA` with the network's SSID and Pass, press SAVE, then REBOOT.
-Holding BOOT for 10 seconds restores the board's own network.
+set Mode to `STA` with the network's SSID and Pass, click SAVE, then REBOOT.
+Keeping BOOT down for 10 seconds restores the board's own network.
 
 ## Firmware
 
@@ -25,7 +25,7 @@ The board needs firmware 0.1.1:
 older firmware hung starting USB, so neither USB nor GDB answered.
 Flash the checked archive rather than `ufbt devboard_flash`,
 which runs a command from an archive it never verifies.
-Hold BOOT, press RESET, release BOOT, and the board appears as `ESP32_S2`, here on `/dev/cu.usbmodem01`:
+Keep BOOT down, push RESET, let BOOT go, and the board appears as `ESP32_S2`, here on `/dev/cu.usbmodem01`:
 
 ```shell
 dir=$(mktemp -d)
@@ -57,7 +57,7 @@ tar -xzf "$dir/fw.tgz" \
   0x8000 "$dir/partition-table.bin"
 ```
 
-Press RESET when it finishes.
+Push RESET when it finishes.
 
 ## Risks
 

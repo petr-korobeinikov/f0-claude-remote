@@ -24,7 +24,7 @@ void view_stopped_draw(Canvas* canvas) {
     view_point_draw_str(canvas, &view_stopped.title, "Reconnect stopped");
     canvas_set_font(canvas, FontSecondary);
     view_point_draw_str(canvas, &view_stopped.hint, "Any button: retry");
-    view_plate_draw_frame(canvas, &view_stopped.plate);
+    view_plate_draw_outline(canvas, &view_stopped.plate);
     view_point_draw_icon(canvas, &view_stopped.mark, &I_back);
     view_point_draw_str(canvas, &view_stopped.text, "exit");
 }

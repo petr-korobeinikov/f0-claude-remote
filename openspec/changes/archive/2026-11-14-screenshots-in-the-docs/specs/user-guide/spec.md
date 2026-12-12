@@ -40,7 +40,7 @@ and show the main screen on USB.
 
 ### Requirement: The README shows every screen
 `README.md` SHALL show `asset/screenshot/main.png` on top
-and, in `## Screens` after `## Features`, the other six screenshots, two to a row, each 256 px wide.
+and, in `## Screens` after `## Features`, the other six screenshots, two to a row, all at one width.
 
 #### Scenario: Screens
 - **WHEN** `README.md` is read
