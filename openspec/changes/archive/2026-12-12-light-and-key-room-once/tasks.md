@@ -8,19 +8,19 @@ The counts are the 258 `ok` lines at `74b35ae`, `notice-from-the-app`'s two more
 
 ## 1. Start
 
-- [ ] 1.1 Start the branch; run `mise run test`. Check: 261 `ok` lines, 42 of them `layout_reader_test.c`'s, expected.
+- [x] 1.1 Start the branch; run `mise run test`. Check: 261 `ok` lines, 42 of them `layout_reader_test.c`'s, expected.
 
 ## 2. The key count once
 
-- [ ] 2.1 Add `layout_reader_key_count_max` to `layout_reader.c` and call it at `:35` and `:226-227`. Check: `mise run test` prints 261 `ok` lines, 42 of them the reader's, and the sanitizers nothing; clean; `git grep -n 'key_size_min' -- src` prints two lines of `layout_reader.c`, the constant and the function's quotient.
+- [x] 2.1 Add `layout_reader_key_count_max` to `layout_reader.c` and call it at `:35` and `:226-227`. Check: `mise run test` prints 261 `ok` lines, 42 of them the reader's, and the sanitizers nothing; clean; `git grep -n 'key_size_min' -- src` prints two lines of `layout_reader.c`, the constant and the function's quotient.
 
 ## 3. The light once
 
-- [ ] 3.1 Add `app_display_light` to `app.c` and call it at the backlight's opening and its set after an event. Check: clean; 261 `ok` lines; the deltas' `The opening` and `The platform follows` greps print what they say.
+- [x] 3.1 Add `app_display_light` to `app.c` and call it at the backlight's opening and its set after an event. Check: clean; 261 `ok` lines; the deltas' `The opening` and `The platform follows` greps print what they say.
 
 ## 4. Close
 
-- [ ] 4.1 Check: clean; 261 `ok` lines;
+- [x] 4.1 Check: clean; 261 `ok` lines;
   `mise exec -- prek run --all-files` and `mise exec -- openspec validate light-and-key-room-once --strict` exit 0;
   `git diff --name-only develop` lists the proposal's Impact and this change's files alone.
 

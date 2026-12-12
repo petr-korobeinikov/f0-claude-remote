@@ -29,10 +29,14 @@ static const KeymapKey layout_reader_no_button = KeymapKeyMAX;
 
 static const LayoutGesture layout_reader_no_gesture = LayoutGestureMAX;
 
+static size_t layout_reader_key_count_max(void) {
+    return layout_reader_size_max / layout_reader_key_size_min;
+}
+
 /* The keys go past the last cell written, and stay only if their block's cell is whole. */
 static bool
     layout_reader_take_keys(LayoutReader* layout_reader, const char* value, KeySequence* keys) {
-    size_t room = layout_reader_size_max / layout_reader_key_size_min - layout_reader->key_count;
+    size_t room = layout_reader_key_count_max() - layout_reader->key_count;
     TransportKey* run = &layout_reader->keys[layout_reader->key_count];
     size_t count = 0;
 
@@ -223,8 +227,7 @@ static bool layout_reader_read_opening(
 
 LayoutReader* layout_reader_alloc(void) {
     LayoutReader* layout_reader = malloc(sizeof(LayoutReader));
-    layout_reader->keys =
-        malloc(layout_reader_size_max / layout_reader_key_size_min * sizeof(TransportKey));
+    layout_reader->keys = malloc(layout_reader_key_count_max() * sizeof(TransportKey));
     layout_reader->texts = malloc(layout_reader_size_max);
 
     return layout_reader;

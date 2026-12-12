@@ -72,7 +72,7 @@ Whether the backlight of `app-screen`'s `The backlight follows the offer` is hel
 SHALL be decided in `src/core/`,
 which says it of each mode, in a `switch` over the modes, given `options`' Backlight.
 A suite of its own SHALL pin that answer for every mode and either value,
-and the platform SHALL light and darken the display by it alone, at the opening as after it,
+and the platform SHALL light and darken the display by it alone, asked in one place, at the opening as after it,
 naming no action for the light.
 
 #### Scenario: Lit
@@ -94,7 +94,8 @@ naming no action for the light.
 
 #### Scenario: The opening
 - **WHEN** `git grep -n 'display_light' -- src/platform` runs
-- **THEN** it prints two lines of `app.c`: the one that opens the backlight, and the one that sets it after an event
+- **THEN** it prints four lines of `app.c`: the head of the one function that asks the core for the light, and its call there,
+  then the one that opens the backlight and the one that sets it after an event, each with that function's answer
 
 #### Scenario: A mode not asked
 - **WHEN** an enumerator is added to the enum in `src/core/mode.h`, and to no switch, and `mise run test` runs

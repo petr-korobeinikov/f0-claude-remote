@@ -133,6 +133,11 @@ static void app_perform(App* app, Action action) {
     }
 }
 
+static DisplayLight app_display_light(const App* app) {
+    return display_light(
+        keymap_mode(app->keymap), option_choice_value(app->option_choice, OptionBacklight));
+}
+
 /* The screen goes first: a switch then holds this loop at least 700 ms. */
 static void app_settle(App* app, Action action) {
     app_show_keymap(app);
@@ -143,10 +148,7 @@ static void app_settle(App* app, Action action) {
         app_perform(app, action);
     }
 
-    backlight_set(
-        app->backlight,
-        display_light(
-            keymap_mode(app->keymap), option_choice_value(app->option_choice, OptionBacklight)));
+    backlight_set(app->backlight, app_display_light(app));
     app_follow_wait(app);
 }
 
@@ -223,8 +225,7 @@ App* app_alloc(void) {
     app->keymap =
         keymap_alloc(layout, layout_notice_names_file(&app->layout_notice), app->option_choice);
     app->notification = furi_record_open(RECORD_NOTIFICATION);
-    app->backlight = backlight_alloc(display_light(
-        keymap_mode(app->keymap), option_choice_value(app->option_choice, OptionBacklight)));
+    app->backlight = backlight_alloc(app_display_light(app));
 
     ViewState state = {
         .notice = &app->layout_notice, .flash = NULL, .sent = NULL, .no_next_layout = false};
