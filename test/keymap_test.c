@@ -1,5 +1,6 @@
 #include "keymap.h"
 #include "option_choice.h"
+#include "option_list_fake.h"
 #include "test.h"
 
 static const Layout keymap_test_layout = {
@@ -50,44 +51,6 @@ static const Layout keymap_test_voice_layout = {
             [KeymapKeyUp] = {[LayoutGestureHold] = {.action = ActionVoiceStart}},
             [KeymapKeyDown] = {[LayoutGestureHold] = {.action = ActionVoiceStart}},
         },
-};
-
-static const OptionList keymap_test_option_list = {
-    .options =
-        (const OptionListEntry[OptionMAX]){
-            [OptionVibration] = {.value_count = 2, .opening_value = true},
-            [OptionBacklight] = {.value_count = 2, .opening_value = true},
-            [OptionUnassigned] = {.value_count = 2, .opening_value = true},
-        },
-    OPTION_LIST_ROWS({.option = OptionVibration}, {.option = OptionBacklight}),
-    .shown_row_count = 3,
-};
-
-static const OptionList keymap_test_long_option_list = {
-    .options =
-        (const OptionListEntry[OptionMAX]){
-            [OptionVibration] = {.value_count = 3, .opening_value = 0},
-            [OptionBacklight] = {.value_count = 4, .opening_value = 2},
-        },
-    OPTION_LIST_ROWS(
-        {.option = OptionVibration},
-        {.option = OptionVibration},
-        {.option = OptionBacklight},
-        {.option = OptionBacklight}),
-    .shown_row_count = 3,
-};
-
-static const OptionList keymap_test_layout_option_list = {
-    .options =
-        (const OptionListEntry[OptionMAX]){
-            [OptionVibration] = {.value_count = 2, .opening_value = true},
-            [OptionBacklight] = {.value_count = 2, .opening_value = true},
-        },
-    OPTION_LIST_ROWS(
-        {.kind = OptionListRowKindLayout},
-        {.option = OptionVibration},
-        {.option = OptionBacklight}),
-    .shown_row_count = 3,
 };
 
 static Keymap* keymap_test_alloc(OptionChoice* option_choice) {
@@ -192,7 +155,7 @@ static Keymap* keymap_test_alloc_notice_connected(OptionChoice* option_choice) {
 }
 
 static Action keymap_test_fresh(KeymapKey key, KeymapEvent event) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_connected(option_choice);
 
     if(event == KeymapEventShort || event == KeymapEventLong) {
@@ -216,7 +179,7 @@ static void test_tap_acts(void) {
 }
 
 static void test_tap_on_back_opens_the_options(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_connected(option_choice);
     assert(keymap_handle(keymap, KeymapKeyBack, KeymapEventPress) == ActionNone);
     assert(keymap_handle(keymap, KeymapKeyBack, KeymapEventShort) == ActionNone);
@@ -239,7 +202,7 @@ static void test_hold_acts(void) {
 }
 
 static void test_tap_and_hold_answer_the_layout_handed(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_other_layout(option_choice);
     assert(keymap_test_tap(keymap, KeymapKeyUp) == ActionSend);
     assert(keymap_test_hold(keymap, KeymapKeyUp) == ActionSend);
@@ -248,7 +211,7 @@ static void test_tap_and_hold_answer_the_layout_handed(void) {
 }
 
 static void test_tap_and_hold_given_nothing_answer_nothing(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_other_layout(option_choice);
     assert(keymap_test_tap(keymap, KeymapKeyDown) == ActionNone);
     assert(keymap_test_hold(keymap, KeymapKeyDown) == ActionNone);
@@ -260,7 +223,7 @@ static void test_tap_and_hold_given_nothing_answer_nothing(void) {
 }
 
 static void test_back_stays_the_keymaps_in_any_layout(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_other_layout(option_choice);
     assert(keymap_test_hold(keymap, KeymapKeyBack) == ActionExit);
     assert(keymap_mode(keymap) == ModeMain);
@@ -273,9 +236,9 @@ static void test_back_stays_the_keymaps_in_any_layout(void) {
 }
 
 static void test_layout_is_the_one_handed(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
-    OptionChoice* other_option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* other_option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* other = keymap_test_alloc_other_layout(other_option_choice);
     assert(keymap_layout(keymap) == &keymap_test_layout);
     assert(keymap_layout(other) == &keymap_test_other_layout);
@@ -286,7 +249,7 @@ static void test_layout_is_the_one_handed(void) {
 }
 
 static void test_layout_set_is_the_one_answered(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_other_layout(option_choice);
     keymap_test_tap(keymap, KeymapKeyUp);
     option_choice_set_value(option_choice, OptionBacklight, false);
@@ -316,7 +279,7 @@ static void test_layout_set_is_the_one_answered(void) {
 }
 
 static void test_press_before_a_layout_set_never_acts(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_connected(option_choice);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
 
@@ -335,7 +298,7 @@ static void test_press_before_a_layout_set_never_acts(void) {
 
 static void test_tap_and_hold_answer_their_own_cell(void) {
     for(KeymapKey key = 0; key < KeymapKeyBack; key++) {
-        OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+        OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = keymap_test_alloc_connected(option_choice);
         keymap_handle(keymap, key, KeymapEventPress);
         keymap_handle(keymap, key, KeymapEventShort);
@@ -348,7 +311,7 @@ static void test_tap_and_hold_answer_their_own_cell(void) {
         option_choice_free(option_choice);
     }
 
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_other_layout(option_choice);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventShort);
@@ -388,7 +351,7 @@ static void assert_three_keys(
 }
 
 static void test_tap_and_hold_answer_their_cells_keys(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_other_layout(option_choice);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventShort) == ActionSend);
@@ -411,21 +374,21 @@ static Keymap* keymap_test_alloc_answered(OptionChoice* option_choice) {
 }
 
 static void test_keys_last_until_the_next_event(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_answered(option_choice);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventRelease);
     assert_no_keys(keymap);
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_answered(option_choice);
     keymap_set_connected(keymap, true);
     assert_no_keys(keymap);
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_answered(option_choice);
     keymap_time_out(keymap);
     assert_no_keys(keymap);
@@ -434,7 +397,7 @@ static void test_keys_last_until_the_next_event(void) {
 }
 
 static void test_nothing_else_answers_keys(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_alloc(&keymap_test_other_layout, false, option_choice);
     assert_no_keys(keymap);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
@@ -478,7 +441,7 @@ static void test_release_without_voice_does_nothing(void) {
 }
 
 static void test_hold_ok_turns_voice_on(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_connected(option_choice);
     assert(keymap_mode(keymap) == ModeMain);
     keymap_handle(keymap, KeymapKeyOk, KeymapEventPress);
@@ -489,7 +452,7 @@ static void test_hold_ok_turns_voice_on(void) {
 }
 
 static void test_release_ok_stops_voice_once(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice(option_choice);
     assert(keymap_handle(keymap, KeymapKeyOk, KeymapEventRelease) == ActionVoiceStop);
     assert(keymap_mode(keymap) == ModeMain);
@@ -502,7 +465,7 @@ static void test_voice_ends_on_its_buttons_release(void) {
     KeymapKey keys[] = {KeymapKeyUp, KeymapKeyDown};
 
     for(size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
-        OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+        OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = keymap_test_alloc_voice_layout(option_choice);
         keymap_handle(keymap, keys[i], KeymapEventPress);
         assert(keymap_handle(keymap, keys[i], KeymapEventLong) == ActionVoiceStart);
@@ -519,7 +482,7 @@ static void test_voice_key_answers_its_button(void) {
     KeymapKey keys[] = {KeymapKeyUp, KeymapKeyDown};
 
     for(size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
-        OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+        OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = keymap_test_alloc_voice_layout(option_choice);
         keymap_handle(keymap, keys[i], KeymapEventPress);
         keymap_handle(keymap, keys[i], KeymapEventLong);
@@ -532,7 +495,7 @@ static void test_voice_key_answers_its_button(void) {
         option_choice_free(option_choice);
     }
 
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice(option_choice);
     assert(keymap_mode(keymap) == ModeVoice);
     assert(keymap_voice_key(keymap) == KeymapKeyOk);
@@ -544,7 +507,7 @@ static void test_voice_key_answers_its_button(void) {
 }
 
 static void test_tap_ok_leaves_voice_off(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_connected(option_choice);
     keymap_handle(keymap, KeymapKeyOk, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyOk, KeymapEventShort);
@@ -555,7 +518,7 @@ static void test_tap_ok_leaves_voice_off(void) {
 }
 
 static void test_voice_ignores_every_other_event(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice(option_choice);
 
     for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
@@ -572,7 +535,7 @@ static void test_voice_ignores_every_other_event(void) {
 }
 
 static void test_voice_ignores_every_event_but_its_buttons_release(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice_layout(option_choice);
     keymap_handle(keymap, KeymapKeyDown, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyDown, KeymapEventLong);
@@ -596,7 +559,7 @@ static void test_voice_ignores_every_event_but_its_buttons_release(void) {
 }
 
 static void test_buttons_act_again_after_voice(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice(option_choice);
     keymap_handle(keymap, KeymapKeyOk, KeymapEventRelease);
     assert(keymap_handle(keymap, KeymapKeyBack, KeymapEventLong) == ActionExit);
@@ -605,7 +568,7 @@ static void test_buttons_act_again_after_voice(void) {
 }
 
 static void test_fresh_keymap_has_no_link(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     assert(keymap_mode(keymap) == ModeNoLink);
     keymap_free(keymap);
@@ -613,7 +576,7 @@ static void test_fresh_keymap_has_no_link(void) {
 }
 
 static void test_fresh_keymap_is_on_bluetooth(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     assert(keymap_link(keymap) == LinkBluetooth);
     keymap_free(keymap);
@@ -621,7 +584,7 @@ static void test_fresh_keymap_is_on_bluetooth(void) {
 }
 
 static void test_link_up_ends_no_link(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     keymap_set_connected(keymap, true);
     assert(keymap_mode(keymap) == ModeMain);
@@ -630,7 +593,7 @@ static void test_link_up_ends_no_link(void) {
 }
 
 static void test_link_down_ends_main(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_connected(option_choice);
     keymap_set_connected(keymap, false);
     assert(keymap_mode(keymap) == ModeNoLink);
@@ -639,7 +602,7 @@ static void test_link_down_ends_main(void) {
 }
 
 static void test_link_down_cuts_voice(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice(option_choice);
     keymap_set_connected(keymap, false);
     assert(keymap_mode(keymap) == ModeVoiceCut);
@@ -648,7 +611,7 @@ static void test_link_down_cuts_voice(void) {
 }
 
 static void test_link_up_ends_voice_cut(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice_cut(option_choice);
     keymap_set_connected(keymap, true);
     assert(keymap_mode(keymap) == ModeMain);
@@ -657,14 +620,14 @@ static void test_link_up_ends_voice_cut(void) {
 }
 
 static void test_repeated_link_up_changes_nothing(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_connected(option_choice);
     keymap_set_connected(keymap, true);
     assert(keymap_mode(keymap) == ModeMain);
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_voice(option_choice);
     keymap_set_connected(keymap, true);
     assert(keymap_mode(keymap) == ModeVoice);
@@ -673,14 +636,14 @@ static void test_repeated_link_up_changes_nothing(void) {
 }
 
 static void test_repeated_link_down_changes_nothing(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     keymap_set_connected(keymap, false);
     assert(keymap_mode(keymap) == ModeNoLink);
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_voice_cut(option_choice);
     keymap_set_connected(keymap, false);
     assert(keymap_mode(keymap) == ModeVoiceCut);
@@ -689,7 +652,7 @@ static void test_repeated_link_down_changes_nothing(void) {
 }
 
 static void test_no_link_acts_only_on_held_back_or_right(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
 
     for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
@@ -710,7 +673,7 @@ static void test_no_link_acts_only_on_held_back_or_right(void) {
 }
 
 static void test_right_held_on_no_link_takes_usb_once(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventPress) == ActionNone);
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventLong) == ActionNone);
@@ -723,7 +686,7 @@ static void test_right_held_on_no_link_takes_usb_once(void) {
 }
 
 static void test_right_held_again_switches_back_and_forth(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     keymap_handle(keymap, KeymapKeyRight, KeymapEventPress);
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventLong) == ActionNone);
@@ -743,7 +706,7 @@ static void test_right_held_again_switches_back_and_forth(void) {
 }
 
 static void test_right_held_takes_the_other_link(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
 
     assert(keymap_other_link(keymap) == LinkUsb);
@@ -764,7 +727,7 @@ static void test_right_held_takes_the_other_link(void) {
 }
 
 static void test_link_stays_through_every_mode(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_on_usb(option_choice);
     keymap_set_connected(keymap, true);
     assert(keymap_mode(keymap) == ModeMain);
@@ -787,7 +750,7 @@ static void test_link_stays_through_every_mode(void) {
 }
 
 static void test_right_pressed_on_usb_stopped_returns_nothing(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_on_usb(option_choice);
     keymap_time_out(keymap);
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventPress) == ActionStartOver);
@@ -799,7 +762,7 @@ static void test_right_pressed_on_usb_stopped_returns_nothing(void) {
 }
 
 static void test_right_pressed_on_usb_main_returns_nothing(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_on_usb(option_choice);
     keymap_set_connected(keymap, true);
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventPress) == ActionNone);
@@ -812,7 +775,7 @@ static void test_right_pressed_on_usb_main_returns_nothing(void) {
 }
 
 static void test_right_held_elsewhere_on_usb_keeps_usb(void) {
-    OptionChoice* main_screen_option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* main_screen_option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* main_screen = keymap_test_alloc_on_usb(main_screen_option_choice);
     keymap_set_connected(main_screen, true);
     keymap_handle(main_screen, KeymapKeyRight, KeymapEventPress);
@@ -821,7 +784,7 @@ static void test_right_held_elsewhere_on_usb_keeps_usb(void) {
     keymap_free(main_screen);
     option_choice_free(main_screen_option_choice);
 
-    OptionChoice* voice_option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* voice_option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* voice = keymap_test_alloc_on_usb(voice_option_choice);
     keymap_set_connected(voice, true);
     keymap_handle(voice, KeymapKeyOk, KeymapEventPress);
@@ -839,7 +802,7 @@ static void test_right_held_elsewhere_on_usb_keeps_usb(void) {
 }
 
 static void test_right_tapped_on_usb_no_link_does_nothing(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_on_usb(option_choice);
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventPress) == ActionNone);
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventShort) == ActionNone);
@@ -851,7 +814,7 @@ static void test_right_tapped_on_usb_no_link_does_nothing(void) {
 }
 
 static void test_right_tapped_on_no_link_does_nothing(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventPress) == ActionNone);
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventShort) == ActionNone);
@@ -863,7 +826,7 @@ static void test_right_tapped_on_no_link_does_nothing(void) {
 }
 
 static void test_right_long_with_no_press_does_nothing(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventLong) == ActionNone);
     assert(keymap_link(keymap) == LinkBluetooth);
@@ -872,7 +835,7 @@ static void test_right_long_with_no_press_does_nothing(void) {
 }
 
 static void test_right_pressed_on_stopped_takes_no_usb(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_stopped(option_choice);
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventPress) == ActionStartOver);
     assert(keymap_mode(keymap) == ModeNoLink);
@@ -883,7 +846,7 @@ static void test_right_pressed_on_stopped_takes_no_usb(void) {
 }
 
 static void test_right_pressed_on_main_takes_no_usb(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_connected(option_choice);
     assert(keymap_handle(keymap, KeymapKeyRight, KeymapEventPress) == ActionNone);
     keymap_set_connected(keymap, false);
@@ -902,7 +865,7 @@ static void test_right_held_elsewhere_takes_no_usb(void) {
     };
 
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
-        OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+        OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = allocs[i](option_choice);
         keymap_handle(keymap, KeymapKeyRight, KeymapEventPress);
         keymap_handle(keymap, KeymapKeyRight, KeymapEventLong);
@@ -913,7 +876,7 @@ static void test_right_held_elsewhere_takes_no_usb(void) {
 }
 
 static void test_wait_goes_on_after_usb_is_taken(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     keymap_handle(keymap, KeymapKeyRight, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyRight, KeymapEventLong);
@@ -925,7 +888,7 @@ static void test_wait_goes_on_after_usb_is_taken(void) {
 }
 
 static void test_voice_cut_acts_only_on_held_back(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice_cut(option_choice);
 
     for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
@@ -945,7 +908,7 @@ static void test_voice_cut_acts_only_on_held_back(void) {
 }
 
 static void test_voice_cut_ends_on_its_buttons_release(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice_layout(option_choice);
     keymap_handle(keymap, KeymapKeyDown, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyDown, KeymapEventLong);
@@ -970,7 +933,7 @@ static void test_voice_cut_ends_on_its_buttons_release(void) {
 }
 
 static void test_release_ok_after_cut_stops_nothing(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice_cut(option_choice);
     assert(keymap_handle(keymap, KeymapKeyOk, KeymapEventRelease) == ActionNone);
     assert(keymap_mode(keymap) == ModeNoLink);
@@ -979,7 +942,7 @@ static void test_release_ok_after_cut_stops_nothing(void) {
 }
 
 static void test_release_ok_after_link_returned_stops_nothing(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice_cut(option_choice);
     keymap_set_connected(keymap, true);
     assert(keymap_handle(keymap, KeymapKeyOk, KeymapEventRelease) == ActionNone);
@@ -989,7 +952,7 @@ static void test_release_ok_after_link_returned_stops_nothing(void) {
 }
 
 static void test_hold_ok_after_cut_starts_voice_again(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice_cut(option_choice);
     keymap_handle(keymap, KeymapKeyOk, KeymapEventRelease);
     keymap_set_connected(keymap, true);
@@ -1001,7 +964,7 @@ static void test_hold_ok_after_cut_starts_voice_again(void) {
 }
 
 static void test_buttons_act_after_link_returns(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventShort);
@@ -1013,7 +976,7 @@ static void test_buttons_act_after_link_returns(void) {
 }
 
 static void test_cut_answers_voice_stop_once(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice(option_choice);
     assert(keymap_set_connected(keymap, false) == ActionVoiceStop);
     assert(keymap_set_connected(keymap, false) == ActionNone);
@@ -1022,7 +985,7 @@ static void test_cut_answers_voice_stop_once(void) {
 }
 
 static void test_link_changes_without_voice_answer_none(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     assert(keymap_set_connected(keymap, false) == ActionNone);
     assert(keymap_set_connected(keymap, true) == ActionNone);
@@ -1033,7 +996,7 @@ static void test_link_changes_without_voice_answer_none(void) {
 }
 
 static void test_link_up_during_voice_answers_none(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice(option_choice);
     assert(keymap_set_connected(keymap, true) == ActionNone);
     keymap_free(keymap);
@@ -1041,7 +1004,7 @@ static void test_link_up_during_voice_answers_none(void) {
 }
 
 static void test_link_up_after_cut_answers_none(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice_cut(option_choice);
     assert(keymap_set_connected(keymap, true) == ActionNone);
     keymap_free(keymap);
@@ -1049,7 +1012,7 @@ static void test_link_up_after_cut_answers_none(void) {
 }
 
 static void test_wait_ends_no_link_with_give_up(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     assert(keymap_time_out(keymap) == ActionGiveUp);
     assert(keymap_mode(keymap) == ModeStopped);
@@ -1058,7 +1021,7 @@ static void test_wait_ends_no_link_with_give_up(void) {
 }
 
 static void test_wait_ends_voice_cut_with_give_up(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice_cut(option_choice);
     assert(keymap_time_out(keymap) == ActionGiveUp);
     assert(keymap_mode(keymap) == ModeStopped);
@@ -1067,14 +1030,14 @@ static void test_wait_ends_voice_cut_with_give_up(void) {
 }
 
 static void test_wait_end_with_a_link_does_nothing(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_connected(option_choice);
     assert(keymap_time_out(keymap) == ActionNone);
     assert(keymap_mode(keymap) == ModeMain);
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_voice(option_choice);
     assert(keymap_time_out(keymap) == ActionNone);
     assert(keymap_mode(keymap) == ModeVoice);
@@ -1083,7 +1046,7 @@ static void test_wait_end_with_a_link_does_nothing(void) {
 }
 
 static void test_wait_end_on_stopped_does_nothing(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_stopped(option_choice);
     assert(keymap_time_out(keymap) == ActionNone);
     assert(keymap_mode(keymap) == ModeStopped);
@@ -1092,7 +1055,7 @@ static void test_wait_end_on_stopped_does_nothing(void) {
 }
 
 static void test_stopped_back_press_exits(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_stopped(option_choice);
     assert(keymap_handle(keymap, KeymapKeyBack, KeymapEventPress) == ActionExit);
     keymap_free(keymap);
@@ -1100,7 +1063,7 @@ static void test_stopped_back_press_exits(void) {
 }
 
 static void test_stopped_back_hold_exits(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_stopped(option_choice);
     assert(keymap_handle(keymap, KeymapKeyBack, KeymapEventLong) == ActionExit);
     keymap_free(keymap);
@@ -1110,7 +1073,7 @@ static void test_stopped_back_hold_exits(void) {
 static void test_stopped_any_other_press_starts_over(void) {
     for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
         if(key != KeymapKeyBack) {
-            OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+            OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
             Keymap* keymap = keymap_test_alloc_stopped(option_choice);
             assert(keymap_handle(keymap, key, KeymapEventPress) == ActionStartOver);
             assert(keymap_mode(keymap) == ModeNoLink);
@@ -1121,7 +1084,7 @@ static void test_stopped_any_other_press_starts_over(void) {
 }
 
 static void test_stopped_ignores_every_other_event(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_stopped(option_choice);
 
     for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
@@ -1140,7 +1103,7 @@ static void test_stopped_ignores_every_other_event(void) {
 }
 
 static void test_stopped_ignores_link_reports(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_stopped(option_choice);
     assert(keymap_set_connected(keymap, true) == ActionNone);
     assert(keymap_mode(keymap) == ModeStopped);
@@ -1151,7 +1114,7 @@ static void test_stopped_ignores_link_reports(void) {
 }
 
 static void test_ok_released_after_stopping_stays_stopped(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice_cut(option_choice);
     keymap_time_out(keymap);
     assert(keymap_handle(keymap, KeymapKeyOk, KeymapEventRelease) == ActionNone);
@@ -1161,7 +1124,7 @@ static void test_ok_released_after_stopping_stays_stopped(void) {
 }
 
 static void test_ok_held_on_stopped_starts_no_voice(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_stopped(option_choice);
     keymap_handle(keymap, KeymapKeyOk, KeymapEventPress);
     assert(keymap_handle(keymap, KeymapKeyOk, KeymapEventLong) == ActionNone);
@@ -1171,7 +1134,7 @@ static void test_ok_held_on_stopped_starts_no_voice(void) {
 }
 
 static void test_starting_over_waits_again(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_stopped(option_choice);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     assert(keymap_wait_ms(keymap) == 60000);
@@ -1182,31 +1145,31 @@ static void test_starting_over_waits_again(void) {
 }
 
 static void test_wait_runs_only_while_offering_with_no_link(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     assert(keymap_wait_ms(keymap) == 60000);
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_connected(option_choice);
     assert(keymap_wait_ms(keymap) == 0);
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_voice(option_choice);
     assert(keymap_wait_ms(keymap) == 0);
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_voice_cut(option_choice);
     assert(keymap_wait_ms(keymap) == 60000);
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_stopped(option_choice);
     assert(keymap_wait_ms(keymap) == 0);
     keymap_free(keymap);
@@ -1214,7 +1177,7 @@ static void test_wait_runs_only_while_offering_with_no_link(void) {
 }
 
 static void test_press_during_wait_changes_nothing(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     assert(keymap_handle(keymap, KeymapKeyUp, KeymapEventPress) == ActionNone);
     assert(keymap_wait_ms(keymap) == 60000);
@@ -1224,7 +1187,7 @@ static void test_press_during_wait_changes_nothing(void) {
 }
 
 static void test_opening_starts_the_wait(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     assert(keymap_wait(keymap) == KeymapWaitStart);
     keymap_free(keymap);
@@ -1232,7 +1195,7 @@ static void test_opening_starts_the_wait(void) {
 }
 
 static void test_drop_starts_the_wait(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_connected(option_choice);
     assert(keymap_wait(keymap) == KeymapWaitStop);
     keymap_set_connected(keymap, false);
@@ -1240,7 +1203,7 @@ static void test_drop_starts_the_wait(void) {
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_voice(option_choice);
     assert(keymap_wait(keymap) == KeymapWaitKeep);
     keymap_set_connected(keymap, false);
@@ -1250,7 +1213,7 @@ static void test_drop_starts_the_wait(void) {
 }
 
 static void test_starting_over_starts_the_wait(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_stopped(option_choice);
     assert(keymap_wait(keymap) == KeymapWaitStop);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
@@ -1260,7 +1223,7 @@ static void test_starting_over_starts_the_wait(void) {
 }
 
 static void test_each_switch_starts_the_wait_afresh(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     keymap_handle(keymap, KeymapKeyRight, KeymapEventPress);
     assert(keymap_wait(keymap) == KeymapWaitKeep);
@@ -1277,7 +1240,7 @@ static void test_each_switch_starts_the_wait_afresh(void) {
 }
 
 static void test_link_up_stops_the_wait(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     assert(keymap_wait(keymap) == KeymapWaitStart);
     keymap_set_connected(keymap, true);
@@ -1285,7 +1248,7 @@ static void test_link_up_stops_the_wait(void) {
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_voice_cut(option_choice);
     assert(keymap_wait(keymap) == KeymapWaitStart);
     keymap_set_connected(keymap, true);
@@ -1295,7 +1258,7 @@ static void test_link_up_stops_the_wait(void) {
 }
 
 static void test_wait_end_stops_the_wait(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     assert(keymap_wait(keymap) == KeymapWaitStart);
     keymap_time_out(keymap);
@@ -1305,7 +1268,7 @@ static void test_wait_end_stops_the_wait(void) {
 }
 
 static void test_presses_with_no_link_keep_the_wait(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     assert(keymap_wait(keymap) == KeymapWaitStart);
 
@@ -1323,7 +1286,7 @@ static void test_presses_with_no_link_keep_the_wait(void) {
 }
 
 static void test_ok_released_after_cut_keeps_the_wait(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_voice_cut(option_choice);
     assert(keymap_wait(keymap) == KeymapWaitStart);
     keymap_handle(keymap, KeymapKeyOk, KeymapEventRelease);
@@ -1334,7 +1297,7 @@ static void test_ok_released_after_cut_keeps_the_wait(void) {
 }
 
 static void test_repeated_link_down_keeps_the_wait(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     assert(keymap_wait(keymap) == KeymapWaitStart);
     keymap_set_connected(keymap, false);
@@ -1342,7 +1305,7 @@ static void test_repeated_link_down_keeps_the_wait(void) {
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_voice_cut(option_choice);
     assert(keymap_wait(keymap) == KeymapWaitStart);
     keymap_set_connected(keymap, false);
@@ -1352,7 +1315,7 @@ static void test_repeated_link_down_keeps_the_wait(void) {
 }
 
 static void test_events_with_a_link_keep_the_wait(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_connected(option_choice);
     assert(keymap_wait(keymap) == KeymapWaitStop);
     keymap_time_out(keymap);
@@ -1369,7 +1332,7 @@ static void test_events_with_a_link_keep_the_wait(void) {
 }
 
 static void test_events_once_stopped_keep_the_wait(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_stopped(option_choice);
     assert(keymap_wait(keymap) == KeymapWaitStop);
     keymap_set_connected(keymap, true);
@@ -1395,7 +1358,7 @@ static void test_started_over_on_a_cable_sends_nothing(void) {
     };
 
     for(size_t i = 0; i < sizeof(gestures) / sizeof(gestures[0]); i++) {
-        OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+        OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = keymap_test_alloc_on_usb(option_choice);
         keymap_time_out(keymap);
         assert(keymap_handle(keymap, gestures[i].key, KeymapEventPress) == ActionStartOver);
@@ -1408,7 +1371,7 @@ static void test_started_over_on_a_cable_sends_nothing(void) {
 }
 
 static void test_tap_through_link_return_does_nothing(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_set_connected(keymap, true);
@@ -1418,7 +1381,7 @@ static void test_tap_through_link_return_does_nothing(void) {
 }
 
 static void test_back_held_through_drop_exits(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_connected(option_choice);
     keymap_handle(keymap, KeymapKeyBack, KeymapEventPress);
     keymap_set_connected(keymap, false);
@@ -1428,7 +1391,7 @@ static void test_back_held_through_drop_exits(void) {
 }
 
 static void test_tap_on_back_closes_the_options(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_options(option_choice);
     assert(keymap_test_tap(keymap, KeymapKeyBack) == ActionNone);
     assert(keymap_mode(keymap) == ModeMain);
@@ -1436,7 +1399,7 @@ static void test_tap_on_back_closes_the_options(void) {
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_options_no_link(option_choice);
     assert(keymap_test_tap(keymap, KeymapKeyBack) == ActionNone);
     assert(keymap_mode(keymap) == ModeNoLink);
@@ -1453,7 +1416,7 @@ static void test_tap_on_back_opens_nothing_elsewhere(void) {
     };
 
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
-        OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+        OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = allocs[i](option_choice);
         Mode mode = keymap_mode(keymap);
         Overlay overlay = keymap_overlay(keymap);
@@ -1467,7 +1430,7 @@ static void test_tap_on_back_opens_nothing_elsewhere(void) {
 }
 
 static void test_back_tap_begun_elsewhere_opens_nothing(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc(option_choice);
     keymap_handle(keymap, KeymapKeyBack, KeymapEventPress);
     keymap_set_connected(keymap, true);
@@ -1477,7 +1440,7 @@ static void test_back_tap_begun_elsewhere_opens_nothing(void) {
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_voice(option_choice);
     keymap_handle(keymap, KeymapKeyBack, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyOk, KeymapEventRelease);
@@ -1489,7 +1452,7 @@ static void test_back_tap_begun_elsewhere_opens_nothing(void) {
 }
 
 static void test_press_never_crosses_an_overlay(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_connected(option_choice);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_test_tap(keymap, KeymapKeyBack);
@@ -1498,7 +1461,7 @@ static void test_press_never_crosses_an_overlay(void) {
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_notice_connected(option_choice);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_test_tap(keymap, KeymapKeyOk);
@@ -1516,7 +1479,7 @@ static void test_options_act_only_on_held_back(void) {
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
         for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
             for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
-                OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+                OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
                 Keymap* keymap = allocs[i](option_choice);
                 Mode mode = keymap_mode(keymap);
                 Overlay overlay = keymap_overlay(keymap);
@@ -1546,10 +1509,12 @@ static void test_side_tap_on_the_options_switches_the_option_under_the_cursor(vo
 
     const KeymapKey keys[] = {KeymapKeyRight, KeymapKeyLeft, KeymapKeyLeft, KeymapKeyRight};
 
+    const OptionList* option_list = option_list_fake_short();
+
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
-        for(size_t row = 0; row < keymap_test_option_list.row_count; row++) {
-            Option option = keymap_test_option_list.rows[row].option;
-            OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+        for(size_t row = 0; row < option_list->row_count; row++) {
+            Option option = option_list->rows[row].option;
+            OptionChoice* option_choice = option_choice_alloc(option_list);
             Keymap* keymap = allocs[i](option_choice);
             Mode mode = keymap_mode(keymap);
             Overlay overlay = keymap_overlay(keymap);
@@ -1585,7 +1550,7 @@ static void assert_side_tap_on_the_layout_row_answers(KeymapKey key, Action acti
     };
 
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
-        OptionChoice* option_choice = option_choice_alloc(&keymap_test_layout_option_list);
+        OptionChoice* option_choice = option_choice_alloc(option_list_fake_layout());
         Keymap* keymap = allocs[i](option_choice);
         Mode mode = keymap_mode(keymap);
         Overlay overlay = keymap_overlay(keymap);
@@ -1617,7 +1582,7 @@ static void test_up_or_down_tap_on_the_options_moves_the_cursor(void) {
     const KeymapKey keys[] = {KeymapKeyDown, KeymapKeyDown, KeymapKeyUp, KeymapKeyUp};
 
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
-        OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+        OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = allocs[i](option_choice);
         Mode mode = keymap_mode(keymap);
         Overlay overlay = keymap_overlay(keymap);
@@ -1638,7 +1603,7 @@ static void test_up_or_down_tap_on_the_options_moves_the_cursor(void) {
 }
 
 static void test_the_rows_shown_outlast_the_options(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_long_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_long());
     Keymap* keymap = keymap_test_alloc_options(option_choice);
     keymap_test_tap(keymap, KeymapKeyDown);
     keymap_test_tap(keymap, KeymapKeyDown);
@@ -1678,7 +1643,7 @@ static void test_nothing_else_switches_an_option(void) {
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
         for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
             for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
-                OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+                OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
                 Keymap* keymap = allocs[i](option_choice);
                 bool on_the_options = keymap_overlay(keymap) == OverlayOptions;
                 bool side = key == KeymapKeyLeft || key == KeymapKeyRight;
@@ -1700,7 +1665,7 @@ static void test_nothing_else_switches_an_option(void) {
             }
         }
 
-        OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+        OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = allocs[i](option_choice);
         keymap_set_connected(keymap, false);
         keymap_set_connected(keymap, true);
@@ -1729,7 +1694,7 @@ static void test_nothing_else_moves_the_cursor(void) {
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
         for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
             for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
-                OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+                OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
                 Keymap* keymap = allocs[i](option_choice);
                 bool on_the_options = keymap_overlay(keymap) == OverlayOptions;
                 bool vertical = key == KeymapKeyUp || key == KeymapKeyDown;
@@ -1748,7 +1713,7 @@ static void test_nothing_else_moves_the_cursor(void) {
             }
         }
 
-        OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+        OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = allocs[i](option_choice);
         keymap_set_connected(keymap, false);
         assert(option_choice_cursor(option_choice) == 0);
@@ -1762,7 +1727,8 @@ static void test_nothing_else_moves_the_cursor(void) {
 }
 
 static void test_every_option_outlasts_the_options(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    const OptionList* option_list = option_list_fake_short();
+    OptionChoice* option_choice = option_choice_alloc(option_list);
     Keymap* keymap = keymap_test_alloc_options(option_choice);
     keymap_test_tap(keymap, KeymapKeyRight);
     keymap_test_tap(keymap, KeymapKeyDown);
@@ -1781,8 +1747,8 @@ static void test_every_option_outlasts_the_options(void) {
     assert(keymap_mode(keymap) == ModeMain);
     assert(keymap_overlay(keymap) == OverlayOptions);
 
-    for(size_t row = 0; row < keymap_test_option_list.row_count; row++) {
-        assert(!option_choice_value(option_choice, keymap_test_option_list.rows[row].option));
+    for(size_t row = 0; row < option_list->row_count; row++) {
+        assert(!option_choice_value(option_choice, option_list->rows[row].option));
     }
 
     keymap_free(keymap);
@@ -1790,7 +1756,7 @@ static void test_every_option_outlasts_the_options(void) {
 }
 
 static void test_cursor_outlasts_the_options(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_options(option_choice);
     keymap_test_tap(keymap, KeymapKeyDown);
     keymap_test_tap(keymap, KeymapKeyBack);
@@ -1817,7 +1783,7 @@ static void test_cursor_outlasts_the_options(void) {
 }
 
 static void test_link_moves_the_mode_under_the_options(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_options(option_choice);
     assert(keymap_set_connected(keymap, false) == ActionNone);
     assert(keymap_mode(keymap) == ModeNoLink);
@@ -1836,7 +1802,7 @@ static void test_link_moves_the_mode_under_the_options(void) {
 }
 
 static void test_tap_through_a_drop_on_the_options_does_nothing(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_options(option_choice);
     keymap_handle(keymap, KeymapKeyRight, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyDown, KeymapEventPress);
@@ -1855,7 +1821,7 @@ static void test_tap_through_a_drop_on_the_options_does_nothing(void) {
 }
 
 static void test_wait_ends_the_options_with_give_up(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_options(option_choice);
     assert(keymap_wait_ms(keymap) == 0);
     assert(keymap_time_out(keymap) == ActionNone);
@@ -1871,7 +1837,7 @@ static void test_wait_ends_the_options_with_give_up(void) {
 }
 
 static void test_options_keep_the_wait_but_for_the_link(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_connected(option_choice);
     keymap_handle(keymap, KeymapKeyBack, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyBack, KeymapEventShort);
@@ -1893,7 +1859,7 @@ static void test_options_keep_the_wait_but_for_the_link(void) {
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_options(option_choice);
     keymap_handle(keymap, KeymapKeyBack, KeymapEventPress);
     keymap_handle(keymap, KeymapKeyBack, KeymapEventShort);
@@ -1908,7 +1874,7 @@ static void test_fresh_keymap_shows_the_legend(void) {
     Keymap* (*const allocs[])(OptionChoice*) = {keymap_test_alloc, keymap_test_alloc_on_usb};
 
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
-        OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+        OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = allocs[i](option_choice);
         assert(keymap_legend(keymap));
         keymap_set_connected(keymap, true);
@@ -1924,7 +1890,7 @@ static void test_press_on_the_main_screen_ends_the_legend(void) {
 
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
         for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
-            OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+            OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
             Keymap* keymap = allocs[i](option_choice);
             keymap_set_connected(keymap, true);
             keymap_handle(keymap, key, KeymapEventPress);
@@ -1945,7 +1911,7 @@ static void test_nothing_else_ends_the_legend(void) {
     for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
         for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
             for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
-                OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+                OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
                 Keymap* keymap = allocs[i](option_choice);
                 keymap_handle(keymap, key, KeymapEventPress);
                 keymap_handle(keymap, key, event);
@@ -1955,7 +1921,7 @@ static void test_nothing_else_ends_the_legend(void) {
             }
         }
 
-        OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+        OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = allocs[i](option_choice);
         keymap_set_connected(keymap, false);
         keymap_time_out(keymap);
@@ -1965,7 +1931,7 @@ static void test_nothing_else_ends_the_legend(void) {
     }
 
     for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
-        OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+        OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = keymap_test_alloc(option_choice);
         keymap_handle(keymap, key, KeymapEventPress);
         keymap_set_connected(keymap, true);
@@ -1981,7 +1947,7 @@ static void test_nothing_else_ends_the_legend(void) {
 }
 
 static void test_legend_stays_away(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_connected(option_choice);
     keymap_test_tap(keymap, KeymapKeyUp);
     keymap_handle(keymap, KeymapKeyOk, KeymapEventPress);
@@ -2007,7 +1973,7 @@ static void test_legend_stays_away(void) {
 }
 
 static void test_fresh_keymap_with_a_notice_opens_on_it(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_notice(option_choice);
     assert(keymap_mode(keymap) == ModeNoLink);
     assert(keymap_overlay(keymap) == OverlayNotice);
@@ -2015,7 +1981,7 @@ static void test_fresh_keymap_with_a_notice_opens_on_it(void) {
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc(option_choice);
     assert(keymap_mode(keymap) == ModeNoLink);
     assert(keymap_overlay(keymap) == OverlayNone);
@@ -2025,7 +1991,7 @@ static void test_fresh_keymap_with_a_notice_opens_on_it(void) {
 }
 
 static void test_tap_ok_ends_the_notice(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_notice_connected(option_choice);
     keymap_handle(keymap, KeymapKeyOk, KeymapEventPress);
     assert(keymap_handle(keymap, KeymapKeyOk, KeymapEventShort) == ActionNone);
@@ -2045,7 +2011,7 @@ static void test_tap_ok_ends_the_notice(void) {
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_notice(option_choice);
     keymap_handle(keymap, KeymapKeyOk, KeymapEventPress);
     assert(keymap_handle(keymap, KeymapKeyOk, KeymapEventShort) == ActionNone);
@@ -2074,7 +2040,7 @@ static void test_notice_acts_only_on_held_back(void) {
                     continue;
                 }
 
-                OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+                OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
                 Keymap* keymap = allocs[i](option_choice);
                 Mode mode = keymap_mode(keymap);
                 Overlay overlay = keymap_overlay(keymap);
@@ -2096,7 +2062,7 @@ static void test_notice_acts_only_on_held_back(void) {
         }
     }
 
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_notice(option_choice);
     keymap_handle(keymap, KeymapKeyOk, KeymapEventPress);
     keymap_set_connected(keymap, true);
@@ -2113,7 +2079,7 @@ static void test_notice_acts_only_on_held_back(void) {
 }
 
 static void test_link_moves_the_mode_under_the_notice(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_notice(option_choice);
     assert(keymap_set_connected(keymap, true) == ActionNone);
     assert(keymap_mode(keymap) == ModeMain);
@@ -2136,7 +2102,7 @@ static void test_link_moves_the_mode_under_the_notice(void) {
 }
 
 static void test_wait_ends_the_notice_with_give_up(void) {
-    OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
+    OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
     Keymap* keymap = keymap_test_alloc_notice(option_choice);
     assert(keymap_time_out(keymap) == ActionGiveUp);
     assert(keymap_mode(keymap) == ModeStopped);
@@ -2144,7 +2110,7 @@ static void test_wait_ends_the_notice_with_give_up(void) {
     keymap_free(keymap);
     option_choice_free(option_choice);
 
-    option_choice = option_choice_alloc(&keymap_test_option_list);
+    option_choice = option_choice_alloc(option_list_fake_short());
     keymap = keymap_test_alloc_notice_connected(option_choice);
     assert(keymap_time_out(keymap) == ActionNone);
     assert(keymap_mode(keymap) == ModeMain);

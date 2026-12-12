@@ -35,7 +35,8 @@ is built with every `.c` under `src/core/` and every `*_fake.c` under `test/`:
 - code that chooses among layout files gets a `LayoutFolder` from `layout_folder_fake_alloc` in `test/layout_folder_fake.h`,
   which lists the names it is given, hands the layout and the rejection given each,
   stops at a file read during a listing and at a listing left open,
-  and reads back each file read with `layout_folder_fake_read_count` and `layout_folder_fake_read_name`.
+  and reads back each file read with `layout_folder_fake_read_count` and `layout_folder_fake_read_name`;
+- code that opens the options' choice gets an `OptionList` from `option_list_fake_short`, `option_list_fake_long` or `option_list_fake_layout` in `test/option_list_fake.h`.
 
 A `.c` file under `test/` builds into no package, and lint checks it.
 
