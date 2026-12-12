@@ -7,7 +7,6 @@
 #include "action.h"
 #include "keymap_key.h"
 #include "layout.h"
-#include "layout_notice.h"
 #include "link.h"
 #include "mode.h"
 #include "option_choice.h"
@@ -30,8 +29,7 @@ typedef enum {
 
 typedef struct Keymap Keymap;
 
-Keymap*
-    keymap_alloc(const Layout* layout, const LayoutNotice* notice, OptionChoice* option_choice);
+Keymap* keymap_alloc(const Layout* layout, bool notice, OptionChoice* option_choice);
 
 void keymap_free(Keymap* keymap);
 
@@ -50,8 +48,6 @@ KeymapWait keymap_wait(const Keymap* keymap);
 uint32_t keymap_wait_ms(const Keymap* keymap);
 
 const Layout* keymap_layout(const Keymap* keymap);
-
-const LayoutNotice* keymap_notice(const Keymap* keymap);
 
 Mode keymap_mode(const Keymap* keymap);
 

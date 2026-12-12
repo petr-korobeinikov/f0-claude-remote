@@ -42,7 +42,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/layout_rejection.h` | Names why the core rejects a layout file or a block of one |
 | `src/core/layout_folder_name.h` | Names the size of a layout file's name |
 | `src/core/layout_folder.h` | Names what the core needs of the folder of layout files |
-| `src/core/layout_notice.h` | Names what the launch tells of a layout file |
+| `src/core/layout_notice.h`, `src/core/layout_notice.c` | Names what the launch tells of a layout file, if any |
 | `src/core/layout_choice.h`, `src/core/layout_choice.c` | Chooses which of the folder's layouts of the buttons the app uses |
 | `src/core/keymap.h`, `src/core/keymap.c` | Maps a button event, a link change or the wait's end to an action, given the mode with what stands over it, by its layout |
 | `src/core/feedback.h`, `src/core/feedback.c` | Says how an action confirms itself |
@@ -104,7 +104,7 @@ and the platform supplies it, as `transport_hid.c` does.
 6. `transport_hid.c`: turns each key into its code, for the link in use.
 7. `transport_bluetooth.c` or `transport_usb.c`: puts the code into the link's report.
 
-Before step 5, `app.c` writes the layout, the notice, the mode, what stands over it, the button whose hold started voice,
+Before step 5, `app.c` writes the layout, the mode, what stands over it, the button whose hold started voice,
 the link, the other link and the legend `keymap.c` holds,
 and the list of options, each option, the cursor and the first row shown `option_choice.c` holds,
 into the `ViewState` `screen.c` shows and sets it whole,
@@ -139,7 +139,8 @@ the folder `layout_folder_card.c` reads, the built-in layout and the notice it w
 then `option_choice.c` the list `option_list_builtin.c` gives for the file `layout_choice_in_use` names,
 then `options_file.c` each option `option_choice.c` opens with,
 and `option_choice.c` the one `options_file.c` answers: read from the SD card, or the one handed where it reads none,
-then `keymap.c` the layout `layout_choice.c` answers, that notice and the choice.
+then `keymap.c` the layout `layout_choice.c` answers, whether that notice names a file, as `layout_notice.c` says, and the choice,
+and writes the notice into the first `ViewState`, which every later one keeps.
 
 The queues exist because every function of an event loop must be called from the thread that made it
 (documented: [`event_loop.h`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/furi/core/event_loop.h#L15)).

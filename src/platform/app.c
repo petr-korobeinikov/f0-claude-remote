@@ -10,6 +10,7 @@
 #include "../core/feedback.h"
 #include "../core/layout_builtin.h"
 #include "../core/layout_choice.h"
+#include "../core/layout_notice.h"
 #include "../core/option_choice.h"
 #include "../core/option_list_builtin.h"
 #include "backlight.h"
@@ -63,7 +64,6 @@ static void app_follow_wait(App* app) {
 
 static void app_follow_keymap(App* app, ViewState* state) {
     state->layout = keymap_layout(app->keymap);
-    state->notice = keymap_notice(app->keymap);
     state->mode = keymap_mode(app->keymap);
     state->overlay = keymap_overlay(app->keymap);
     state->voice_key = keymap_voice_key(app->keymap);
@@ -220,12 +220,14 @@ App* app_alloc(void) {
             options_file_read_option(app->options_file, option, fallback));
     }
 
-    app->keymap = keymap_alloc(layout, &app->layout_notice, app->option_choice);
+    app->keymap =
+        keymap_alloc(layout, layout_notice_names_file(&app->layout_notice), app->option_choice);
     app->notification = furi_record_open(RECORD_NOTIFICATION);
     app->backlight = backlight_alloc(display_light(
         keymap_mode(app->keymap), option_choice_value(app->option_choice, OptionBacklight)));
 
-    ViewState state = {.flash = NULL, .sent = NULL, .no_next_layout = false};
+    ViewState state = {
+        .notice = &app->layout_notice, .flash = NULL, .sent = NULL, .no_next_layout = false};
     app_follow_keymap(app, &state);
     app_follow_option_choice(app, &state);
     app->screen = screen_alloc(app->event_loop, app->input_queue, &state);

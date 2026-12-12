@@ -52,10 +52,6 @@ static const Layout keymap_test_voice_layout = {
         },
 };
 
-static const LayoutNotice keymap_test_no_notice = {.file = ""};
-
-static const LayoutNotice keymap_test_notice = {.file = "05-broken"};
-
 static const OptionList keymap_test_option_list = {
     .options =
         (const OptionListEntry[OptionMAX]){
@@ -95,7 +91,7 @@ static const OptionList keymap_test_layout_option_list = {
 };
 
 static Keymap* keymap_test_alloc(OptionChoice* option_choice) {
-    return keymap_alloc(&keymap_test_layout, &keymap_test_no_notice, option_choice);
+    return keymap_alloc(&keymap_test_layout, false, option_choice);
 }
 
 static Keymap* keymap_test_alloc_connected(OptionChoice* option_choice) {
@@ -157,16 +153,14 @@ static Action keymap_test_hold(Keymap* keymap, KeymapKey key) {
 }
 
 static Keymap* keymap_test_alloc_other_layout(OptionChoice* option_choice) {
-    Keymap* keymap =
-        keymap_alloc(&keymap_test_other_layout, &keymap_test_no_notice, option_choice);
+    Keymap* keymap = keymap_alloc(&keymap_test_other_layout, false, option_choice);
     keymap_set_connected(keymap, true);
 
     return keymap;
 }
 
 static Keymap* keymap_test_alloc_voice_layout(OptionChoice* option_choice) {
-    Keymap* keymap =
-        keymap_alloc(&keymap_test_voice_layout, &keymap_test_no_notice, option_choice);
+    Keymap* keymap = keymap_alloc(&keymap_test_voice_layout, false, option_choice);
     keymap_set_connected(keymap, true);
 
     return keymap;
@@ -187,7 +181,7 @@ static Keymap* keymap_test_alloc_options_no_link(OptionChoice* option_choice) {
 }
 
 static Keymap* keymap_test_alloc_notice(OptionChoice* option_choice) {
-    return keymap_alloc(&keymap_test_layout, &keymap_test_notice, option_choice);
+    return keymap_alloc(&keymap_test_layout, true, option_choice);
 }
 
 static Keymap* keymap_test_alloc_notice_connected(OptionChoice* option_choice) {
@@ -441,8 +435,7 @@ static void test_keys_last_until_the_next_event(void) {
 
 static void test_nothing_else_answers_keys(void) {
     OptionChoice* option_choice = option_choice_alloc(&keymap_test_option_list);
-    Keymap* keymap =
-        keymap_alloc(&keymap_test_other_layout, &keymap_test_no_notice, option_choice);
+    Keymap* keymap = keymap_alloc(&keymap_test_other_layout, false, option_choice);
     assert_no_keys(keymap);
     keymap_handle(keymap, KeymapKeyUp, KeymapEventPress);
     keymap_set_connected(keymap, true);
@@ -2019,7 +2012,6 @@ static void test_fresh_keymap_with_a_notice_opens_on_it(void) {
     assert(keymap_mode(keymap) == ModeNoLink);
     assert(keymap_overlay(keymap) == OverlayNotice);
     assert(keymap_wait(keymap) == KeymapWaitStart);
-    assert(keymap_notice(keymap) == &keymap_test_notice);
     keymap_free(keymap);
     option_choice_free(option_choice);
 

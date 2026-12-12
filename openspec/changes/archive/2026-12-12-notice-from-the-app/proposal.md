@@ -49,5 +49,5 @@ None.
 ## Impact
 
 Changed: `src/core/keymap.h`, `keymap.c`, `layout_notice.h`, `layout_choice.c`; `src/platform/app.c`;
-`test/keymap_test.c`; `docs/internals/architecture.md:45`, `:107`, `:142`.
+`test/keymap_test.c`, `test/actions_test.c:15`, which `ufbt lint` flags since `db6dcf0`; `docs/internals/architecture.md:45`, `:107`, `:142`.
 Added: `src/core/layout_notice.c`, `test/layout_notice_test.c`.

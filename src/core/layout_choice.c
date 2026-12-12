@@ -61,7 +61,7 @@ static void layout_choice_note(
         return;
     }
 
-    if(notice->file[0] != '\0' && strcmp(notice->file, layout_choice->nearest) < 0) {
+    if(layout_notice_names_file(notice) && strcmp(notice->file, layout_choice->nearest) < 0) {
         return;
     }
 

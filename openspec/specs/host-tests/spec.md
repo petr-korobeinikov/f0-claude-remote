@@ -565,3 +565,18 @@ and the UI SHALL write each link's mark once.
 - **THEN** the first prints the field of `view_state.h`, one line of `view.c`, which hands the no-link board that link's mark,
   and one line of `app.c`, which gives the screen's state the other link, at the opening as after an event;
   the second prints two lines of `view.c`, a link's mark each
+
+### Requirement: The core says whether a notice names a file
+Whether `layout-notice`'s notice names a file SHALL be decided in `src/core/`, beside the notice:
+it names one unless its name is empty.
+A suite of its own SHALL pin it,
+and the core SHALL read the empty name nowhere else.
+
+#### Scenario: A name or none
+- **WHEN** the core is asked of a notice with a name, and of one with an empty name
+- **THEN** it answers that the first names a file, and the second none
+
+#### Scenario: Said once
+- **WHEN** `git grep -n -F 'notice->file[0]' -- src` runs
+- **THEN** it prints a line of `layout_notice.c`, which says whether a notice names a file,
+  and one of `layout_choice.c`, which empties the name at the choice's opening

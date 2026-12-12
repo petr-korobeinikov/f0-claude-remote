@@ -12,8 +12,7 @@ static const KeySequence actions_test_three_keys =
 
 static const KeySequence actions_test_no_key = {0};
 
-static void
-    assert_event(const Transport* transport, size_t index, TransportKey key, bool down) {
+static void assert_event(const Transport* transport, size_t index, TransportKey key, bool down) {
     TransportFakeEvent event = transport_fake_event(transport, index);
     assert(event.key == key);
     assert(event.down == down);

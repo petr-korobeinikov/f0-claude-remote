@@ -11,3 +11,5 @@ typedef struct {
     bool loaded;
     LayoutRejection rejection;
 } LayoutNotice;
+
+bool layout_notice_names_file(const LayoutNotice* notice);

@@ -5,7 +5,6 @@
 
 struct Keymap {
     const Layout* layout;
-    const LayoutNotice* notice;
 
     OptionChoice* option_choice;
 
@@ -206,14 +205,12 @@ static Action keymap_handle_mode(Keymap* keymap, KeymapKey key, KeymapEvent even
     return leaving ? ActionExit : ActionNone;
 }
 
-Keymap*
-    keymap_alloc(const Layout* layout, const LayoutNotice* notice, OptionChoice* option_choice) {
+Keymap* keymap_alloc(const Layout* layout, bool notice, OptionChoice* option_choice) {
     Keymap* keymap = malloc(sizeof(Keymap));
     keymap->layout = layout;
-    keymap->notice = notice;
     keymap->option_choice = option_choice;
     keymap->mode = ModeNoLink;
-    keymap->overlay = notice->file[0] != '\0' ? OverlayNotice : OverlayNone;
+    keymap->overlay = notice ? OverlayNotice : OverlayNone;
     keymap->voice_key = keymap_no_voice_key;
     keymap->link = LinkBluetooth;
     keymap->legend = true;
@@ -322,10 +319,6 @@ uint32_t keymap_wait_ms(const Keymap* keymap) {
 
 const Layout* keymap_layout(const Keymap* keymap) {
     return keymap->layout;
-}
-
-const LayoutNotice* keymap_notice(const Keymap* keymap) {
-    return keymap->notice;
 }
 
 Mode keymap_mode(const Keymap* keymap) {
