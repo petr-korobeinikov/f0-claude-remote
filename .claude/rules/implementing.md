@@ -1,21 +1,21 @@
 # Implementing
 
 - **A change reaches `develop` as one commit with all of it:**
-  code, tests, ticked tasks and, when planned,
+  code, tests, checked tasks and, when planned,
   the specs it changes and its archived plan;
   no fix-up, sync or archive commit follows it.
   Its subject is the one the proposal names,
   rewritten with any edit that changes what the change does;
   a change with no plan gets its subject at the commit.
-- **A simple change that leaves every spec true
+- **A simple change that adds, changes or removes no requirement
   needs no plan and is made on `develop`;**
   a planned change is implemented on the branch it was planned on.
-- **A change on `feature/<id>` is applied in a fresh session**
+  A value of the look is no requirement:
+  an icon's new picture or a shift of two pixels takes no spec.
+- **A planned change is applied in a fresh session**
   ([Apply](https://github.com/Fission-AI/OpenSpec/blob/v2.3.0/docs-lab/start/quickstart.md#step-4-apply)):
   its reviewed plan is the branch's first commit,
   and the apply skill resumes at the first unchecked task.
-  A change on `develop` is applied in the session that planned it,
-  since its plan waits uncommitted.
 - **On `feature/<id>`, commits follow the work,**
   each green and in the order a reviewer reads them, none squashed on the way.
   `git flow feature finish <id> --squash-message "<the proposal's subject>"`
@@ -26,10 +26,9 @@
   then `openspec-archive-change`**
   ([Skills](https://github.com/Fission-AI/OpenSpec/blob/v2.3.0/docs-lab/reference/skills.md#openspec-verify-change)),
   its offer to sync the specs taken,
-  inside the change's one commit, or its last commit before the finish.
+  in the branch's last commit before the finish.
   Where `.claude/skills/` lacks `openspec-verify-change`,
   the operator runs `copier update`.
-  `openspec archive -y` serves only the trial archive.
 - **A stop** — a decision the plan did not make,
   or a change wider than its specs —
   is raised with the operator,
