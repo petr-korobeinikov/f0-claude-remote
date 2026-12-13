@@ -11,7 +11,7 @@
 
   | Tool | Documentation |
   | --- | --- |
-  | OpenSpec | <https://github.com/Fission-AI/OpenSpec/tree/v2.3.0/docs> |
+  | OpenSpec | <https://github.com/Fission-AI/OpenSpec/tree/v2.3.0/docs-lab> |
   | git-flow-next | <https://github.com/gittower/git-flow-next/tree/v2.1.0/docs> |
   | prek | <https://github.com/j178/prek/tree/v0.5.12/docs> |
   | ufbt | <https://github.com/flipperdevices/flipperzero-ufbt/blob/v0.2.6/README.md> |
@@ -27,10 +27,8 @@
   The SDK's documentation is not tied to `FLIPPER_SDK_VERSION`:
   the deployed SDK's headers, under `.ufbt/current/sdk_headers`,
   settle a difference.
-  OpenSpec's docs name a workflow by its id, such as `propose` or `apply`;
-  here it runs as the `openspec-*` skill
-  [Supported Tools](https://github.com/Fission-AI/OpenSpec/blob/v2.3.0/docs/supported-tools.md#generated-skill-names)
-  maps it to.
+  OpenSpec's `docs/` is legacy and out of date in places:
+  only `docs-lab/`, the source of openspec.dev/docs, is its documentation.
 
 - **The toolchain is pinned in `mise.toml` with every version in full,
   and `mise.lock` is written only by mise:**

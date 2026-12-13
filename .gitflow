@@ -1,4 +1,5 @@
 # https://github.com/gittower/git-flow-next/blob/v2.1.0/docs/gitflow-config.5.md#shared-configuration-gitflow
+
 [gitflow]
 	version = 1.0
 	initialized = true

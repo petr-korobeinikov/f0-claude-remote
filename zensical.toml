@@ -1,4 +1,5 @@
 # https://zensical.org/docs/setup/basics/
+
 [project]
 site_name = "F0 Claude Remote"
 site_description = "Your voice runs Claude Code. Your Flipper Zero runs the shortcuts."
@@ -58,6 +59,13 @@ features = [
   "search.highlight",
 ]
 
+# https://zensical.org/docs/setup/colors/#automatic-light-dark-mode
+# First, so a first visit follows the system's scheme.
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
@@ -68,7 +76,7 @@ toggle.name = "Switch to dark mode"
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
 toggle.icon = "lucide/moon"
-toggle.name = "Switch to light mode"
+toggle.name = "Switch to system preference"
 
 [project.plugins.llmstxt]
 markdown_description = "Your voice runs Claude Code. Your Flipper Zero runs the shortcuts."
