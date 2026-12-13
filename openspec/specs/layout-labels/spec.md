@@ -11,7 +11,7 @@ a mark from a closed list, a text, both or neither.
 A block's `mark` SHALL read `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Enter`, `Command` or `Voice`, in either case of its letters,
 and its `text` SHALL be one byte or more, each printable ASCII, 0x20 to 0x7E, kept as written.
 Its cell SHALL carry as its label the mark, the text, both or neither, as the block gives them.
-The core SHALL drop the cell of a block with any other `mark` or `text`,
+A block with any other `mark` or `text` SHALL leave its tap or hold unassigned,
 as `layout-actions`' `A broken block costs its own cell` says.
 
 #### Scenario: Labels
@@ -24,4 +24,4 @@ as `layout-actions`' `A broken block costs its own cell` says.
 
 #### Scenario: A bad label
 - **WHEN** a block's `mark` reads `Slash` or `PgUp`, or its `text` is empty or holds a Cyrillic letter or a tab
-- **THEN** its cell is dropped
+- **THEN** its tap or hold is unassigned

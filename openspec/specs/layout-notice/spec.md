@@ -57,7 +57,7 @@ and 60 s after the opening or a drop `D_stopped` SHALL take the notice's place u
 
 ### Requirement: The notice says where
 Under `Layout not loaded` the notice SHALL read, centered in the small font, the file's name,
-then `, line ` with the number of the line `layout-rejection` answers, where it answers one, then a colon.
+then `, line ` with the number of the line `layout-rejection` gives, where it gives one, then a colon.
 A name wider than the notice's line less what follows it SHALL be cut to that width, as `status-row` cuts a layout's,
 and what follows it SHALL stay whole.
 
@@ -67,7 +67,7 @@ and what follows it SHALL stay whole.
 
 ### Requirement: The notice says why
 Under that line the notice SHALL read, centered in the small font,
-the words of the reason `layout-rejection` answers, each within the notice's line:
+the words of the reason `layout-rejection` gives, each within the notice's line:
 
 | Reason | Words |
 |---|---|

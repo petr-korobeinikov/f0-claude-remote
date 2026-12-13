@@ -12,7 +12,7 @@ with the block's line and its reason's words.
 Where `layout-choice` names a file that gave its layout of the buttons,
 the app SHALL open on `layout-notice`'s notice, with three things changed:
 `Block not loaded`, centered, stands in the place of `Layout not loaded`;
-`The notice says where`'s line gives the line of the block's reason, as `layout-block-rejection` answers it;
+`The notice says where`'s line gives the line of the block's reason, as `layout-block-rejection` gives it;
 and the line under it reads that reason's words.
 What `layout-notice` says of OK's tap, of Back and of a change of link, it SHALL say of this notice too.
 

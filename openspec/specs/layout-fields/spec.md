@@ -12,7 +12,7 @@ A layout file SHALL be text of one field a line:
 the field's name, a colon and a space, then its value, every byte up to the line's end, LF or CRLF.
 The last line SHALL need no end.
 An empty line, a line that opens with `#` and a line with no colon SHALL be passed over.
-The app SHALL hand the core every field in the file's order, skipping none,
+Every field SHALL be read in the file's order, none skipped,
 and a field with nothing after its space as one whose value is empty.
 
 #### Scenario: Comments and line ends
@@ -22,7 +22,7 @@ and a field with nothing after its space as one whose value is empty.
 
 #### Scenario: No field skipped
 - **WHEN** the folder's only file is that scenario's `05-broken`
-- **THEN** the frame equals `D_Main`: the file is rejected whole, not read with Up's tap lost
+- **THEN** the frame equals `D_Main`: the file is not loaded at all, rather than loaded with Up's tap lost
 
 #### Scenario: A field with no value
 - **WHEN** the folder's only file is `10-first` with `text: ` as the last line of Left's hold's block, the space its last byte
@@ -31,7 +31,7 @@ and a field with nothing after its space as one whose value is empty.
   the dots `main-screen`'s `The other halves` shows on Left's hold
 
 ### Requirement: A field's line counts every line before it
-The app SHALL answer the core a field's line as its number in the file, from 1,
+The line the notice gives for a field SHALL be its number in the file, from 1,
 every line before it counted, a comment, an empty line and a line with no colon among them,
 whether LF or CRLF ends each.
 

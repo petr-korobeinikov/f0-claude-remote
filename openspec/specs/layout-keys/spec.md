@@ -13,14 +13,14 @@ each a name Claude Code's `keybindings.json` takes, its short one alone, in eith
 `up`, `down`, `left`, `right`, `enter`, `esc`, `tab`, `space`, `backspace`, `delete`, `home`, `end`, `pageup`, `pagedown`,
 or `ctrl+` and a letter.
 Its cell SHALL hold those keys in their order, however many they are.
-The core SHALL drop the cell of an action that names a key any other way.
+An action that names a key any other way SHALL leave its tap or hold unassigned, with no label.
 
 #### Scenario: A chord
 - **WHEN** the block for Right's hold reads `action: ctrl+x ctrl+p ctrl+g`, and the one for Up's tap `action: esc`
 - **THEN** Right's hold gives Ctrl+X, Ctrl+P, then Ctrl+G, and Up's tap Esc alone
 
 #### Scenario: Every key by its name
-- **WHEN** a block is read for each key the core names, but the eight letters of `A file sends no reserved letter`
+- **WHEN** a block is read for each of those names, `ctrl+` with every letter but the eight of `A file sends no reserved letter`
 - **THEN** each of the 32 gives its own key: the four arrows, Enter, Esc,
   Tab, Space, Backspace, Delete, Home, End, PageUp, PageDown and 18 Ctrl letters
 
@@ -31,13 +31,13 @@ The core SHALL drop the cell of an action that names a key any other way.
 #### Scenario: Another name
 - **WHEN** an action reads `escape`, `return`, `control+x`, `shift+tab`, `ctrl+1`, `ctrl+xy`, `ctrl+tab`, `pgup`,
   or `up` and `down` with two spaces between
-- **THEN** its cell is dropped
+- **THEN** its tap or hold is unassigned
 
 ### Requirement: A file sends no reserved letter
-The core SHALL drop the cell of an action that names
-`ctrl+c`, `ctrl+d`, `ctrl+h`, `ctrl+i` or `ctrl+m`, which Claude Code keeps,
-or `ctrl+a`, `ctrl+b` or `ctrl+z`, which a terminal takes.
+An action that names `ctrl+c`, `ctrl+d`, `ctrl+h`, `ctrl+i` or `ctrl+m`, which Claude Code keeps,
+or `ctrl+a`, `ctrl+b` or `ctrl+z`, which a terminal takes,
+SHALL leave its tap or hold unassigned, with no label.
 
 #### Scenario: A reserved letter
 - **WHEN** an action names one of those eight letters, alone, after `ctrl+x`, or as `CTRL+C`
-- **THEN** its cell is dropped
+- **THEN** its tap or hold is unassigned

@@ -272,18 +272,6 @@ and a legend of `HOLD` alone, white on black, ending the status row where `D_Mai
 - **WHEN** the developer looks at `D_disconnected` on the device
 - **THEN** Right's hold shows white on black, reading `Switch to` and the USB mark
 
-### Requirement: A button's label comes from the layout
-The label the main screen shows for a tap and for a hold of each button but Back SHALL be data:
-a mark, a text or both, which the layout of the buttons holds in the cell beside the action and its keys.
-The built-in layout's suite SHALL pin every cell's label.
-
-#### Scenario: The built-in labels
-- **WHEN** the built-in layout's suite reads the label of every cell
-- **THEN** the taps of Up, Down, Left and Right give their arrow's mark and OK's gives Enter's, each with no text,
-  the holds of Up, Down and Left give a command's mark with `effort high`, `effort max` and `clear`,
-  Right's gives `Esc` with no mark, OK's gives voice's mark with no text,
-  and Back gives no mark and no text
-
 ### Requirement: Holding Back ends the app
 Holding Back for the device's long press SHALL end the app, from the options as from the main screen,
 and a tap SHALL end nothing,
