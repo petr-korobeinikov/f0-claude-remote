@@ -49,14 +49,14 @@ as commands and menu paths that work as written.
 
 #### Scenario: Following the pages
 - **WHEN** a reader starts from a powered-off device and follows `docs/development/debugging.md` in order
-- **THEN** CLion stops on a breakpoint in `app.c`
+- **THEN** CLion stops on a breakpoint set in the app's sources
 
 ### Requirement: CLion debugs the app on the device
 CLion SHALL connect to the running device through the probe,
 stop when an app loads, then honor breakpoints set in our sources.
 
 #### Scenario: Breakpoint before the app starts
-- **WHEN** `Debug` connects, a breakpoint sits in `app.c`, `Launch` runs and the load stop is resumed
+- **WHEN** `Debug` connects, a breakpoint sits in the app's sources on a line its start reaches, `Launch` runs and the load stop is resumed
 - **THEN** CLion stops on that line and shows its local variables
 
 #### Scenario: Stepping over a firmware call

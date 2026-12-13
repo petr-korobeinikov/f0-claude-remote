@@ -18,9 +18,8 @@ and the files a press passes through, with the queues between threads.
 
 #### Scenario: Path
 - **WHEN** the press's path is read
-- **THEN** it runs `screen.c`, `app.c`, `keymap_input.c`, `keymap.c`, `actions.c`, `transport_hid.c`,
-  then `transport_bluetooth.c` or `transport_usb.c`,
-  and names the input and link queues
+- **THEN** it names the files a press passes through in the order it takes them, from the screen to the transport of the link in use,
+  each as `git ls-files src` lists it, and names the input and link queues
 
 ### Requirement: Bluetooth explains the app's own profile
 `docs/internals/bluetooth.md` SHALL explain the app's own HID profile:

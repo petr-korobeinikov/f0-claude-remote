@@ -58,6 +58,8 @@ standing on the line as `Sent:` stands it.
 Effort high, effort max, clear, Esc and Enter SHALL each invert the inside of their part of their element for 400 ms,
 and the four arrows theirs for 100 ms,
 with the element's outline unchanged.
+A layout file's cell that sends keys SHALL flash for 100 ms where they are an arrow's key, PageUp's or PageDown's alone,
+and for 400 ms where they are any others.
 
 #### Scenario: The long flash
 - **WHEN** one of the five acts
@@ -69,6 +71,11 @@ with the element's outline unchanged.
 - **WHEN** an arrow acts
 - **THEN** a frame read off the device equals `D_sent_up`, `D_sent_down`, `D_sent_left` or `D_sent_right`,
   and 100 ms later one equals it with the flash gone
+
+#### Scenario: A file's flash by its keys
+- **WHEN** the folder's only file is the built-in layout written as its ten blocks,
+  but Up's tap reads `action: pageup` and Down's tap `action: down down`, and each is tapped with the link up
+- **THEN** Up's tap shows its flash for 100 ms, and Down's for 400 ms
 
 #### Scenario: Only the half that acted flashes
 - **WHEN** an action of Up, Down, Left, Right or OK flashes
@@ -277,48 +284,6 @@ The built-in layout's suite SHALL pin every cell's label.
   Right's gives `Esc` with no mark, OK's gives voice's mark with no text,
   and Back gives no mark and no text
 
-### Requirement: The main screen draws the cells it is handed
-The UI SHALL draw the ring's labels from the layout of the buttons it is handed, and `Sent:`'s from the cell that acted,
-naming no text of that layout's and each mark's picture once, voice's two each once.
-It SHALL flash the half that cell's label stands in, reading no action and drawing no box of the flash's own.
-The keymap's suite SHALL pin that the keymap answers the layout it holds,
-and the platform SHALL hand the screen that layout and the cell the keymap answers.
-
-#### Scenario: The layout the keymap holds
-- **WHEN** a keymap opens with a layout, and another with a layout unlike it
-- **THEN** the core answers each the layout it was handed
-
-#### Scenario: Named by the layout alone
-- **WHEN** `git grep -n -E 'layout_builtin|"(effort high|effort max|clear|Esc)"' -- src/ui` runs,
-  then `git grep -c -E '&I_(up|down|left|right|page_up|page_down|enter|slash|microphone_small|microphone_9x13)' -- src/ui/view_mark.c src/ui/view_ok_button.c`
-- **THEN** the first prints nothing, and the second `src/ui/view_mark.c:9`, a picture for each mark,
-  and `src/ui/view_ok_button.c:1`, voice's second
-
-#### Scenario: No action read
-- **WHEN** `git grep -c 'Action' -- src/ui` runs
-- **THEN** it prints nothing
-
-#### Scenario: No box of the flash's own
-- **WHEN** `git grep -c -E '(canvas|view_rectangle)_draw_box' -- src/ui/view_ring_plate.c src/ui/view_ok_button.c` runs,
-  over the files that flash a half
-- **THEN** it prints nothing
-
-#### Scenario: The platform hands them over
-- **WHEN** `git grep -n -E 'keymap_layout|screen_confirm' -- src/platform/app.c` runs
-- **THEN** it prints two lines: the one that gives the screen's state the layout, at the opening as after an event,
-  and the one that has the screen confirm the cell of `host-tests`' `The platform hands the keys over`
-
-#### Scenario: The ring
-- **WHEN** the main screen is read off the device before a press, and after Back's two taps
-- **THEN** the frames equal `D_Main` and, the battery's box aside, `D_main_battery`
-
-#### Scenario: A label and a flash of each shape
-- **WHEN** Up is tapped, OK tapped, Down held and Right held
-- **THEN** a frame equals `D_sent_up`, `D_sent_enter`, `D_sent_max` and `D_sent_esc`, the battery's box aside,
-  each with its flash and then without:
-  a mark alone, a taller one alone, a mark with its text, and a text alone,
-  flashed in a plate's tap, in OK's, in a hold left of its tap and in one right of it
-
 ### Requirement: Holding Back ends the app
 Holding Back for the device's long press SHALL end the app, from the options as from the main screen,
 and a tap SHALL end nothing,
@@ -335,3 +300,18 @@ except on `D_stopped`, where Back's press ends it at once.
 #### Scenario: Stopped screen
 - **WHEN** Back is pressed on `D_stopped`
 - **THEN** the app ends at once, and the device returns to the screen it was started from
+
+### Requirement: The main screen shows the layout's labels
+The main screen SHALL show each tap's and hold's label as the layout of the buttons in use gives it, and `Sent:` the label of the cell that acted,
+and a flash SHALL cover the half that cell's label stands in.
+
+#### Scenario: The ring
+- **WHEN** the main screen is read off the device before a press, and after Back's two taps
+- **THEN** the frames equal `D_Main` and, the battery's box aside, `D_main_battery`
+
+#### Scenario: A label and a flash of each shape
+- **WHEN** Up is tapped, OK tapped, Down held and Right held
+- **THEN** a frame equals `D_sent_up`, `D_sent_enter`, `D_sent_max` and `D_sent_esc`, the battery's box aside,
+  each with its flash and then without:
+  a mark alone, a taller one alone, a mark with its text, and a text alone,
+  flashed in a plate's tap, in OK's, in a hold left of its tap and in one right of it

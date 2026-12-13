@@ -51,8 +51,7 @@ Under any layout of the buttons, however long a label's text, the screen SHALL a
   and the main screen is back within a second of the second tap
 
 ### Requirement: An unassigned half shows dots
-Under any layout of the buttons and Unassigned `Dots`, an unassigned half of Up, Down, Left or Right,
-as `host-tests`' `The core says whether a tap or a hold is assigned` tells one,
+Under any layout of the buttons and Unassigned `Dots`, an unassigned half of Up, Down, Left or Right
 SHALL show, in place of a label and of a hold's black, dots in `D_layout_fill_dots`'s lattice:
 as many rows, and dots in each, as the half's cells less the lattice's inset all round hold, centered, the spare pixel after them.
 Every other half SHALL stand as with none unassigned.

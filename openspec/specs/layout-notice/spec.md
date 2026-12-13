@@ -84,3 +84,10 @@ the words of the reason `layout-rejection` answers, each within the notice's lin
   `A rejected file`'s `openspec.txt`; and `read.txt` with Up's tap named again after its last block
 - **THEN** the upper lines read `07-large:`, `read.txt, line 1:`, `read.txt, line 2:`, `read.txt:`,
   `openspec.txt, line 6:` and `read.txt, line 48:`, each over its reason's words, in the table's order
+
+### Requirement: A tap from before the link moved leaves the notice
+A tap of OK whose press came before the link came up or dropped SHALL leave the notice standing.
+
+#### Scenario: A press from before the link moved
+- **WHEN** OK goes down on `A rejected file`'s notice with no link, the link comes up, and OK is released, then tapped again
+- **THEN** the notice stands after the release, and the tap after it ends it

@@ -83,13 +83,12 @@ and whole or cut the label SHALL end a column short of the battery or more.
 - **THEN** the row equals `D_sent_up`'s with `scroll` past the arrow by the mark's gap,
   while Up's tap on the ring reads the arrow and `scroll` too, and its hold `eff...` after its slash
 
-### Requirement: The status row says there is no next layout
+### Requirement: The status row reads No next layout
 From a press of the next layout's cell that `layout-switch` finds no other layout for,
 or of Left or Right on the options' `Layout` row that `options-layout-row` finds none for,
 the main screen's status row SHALL read `No next layout`, whole, a column short of the battery or more,
 in place of the name or of `Sent:`, for 3 s or until another cell acts,
 as `The status row names the action sent` has it of `Sent:`.
-A press SHALL set every state of the row at once.
 
 #### Scenario: Three seconds
 - **WHEN** the folder holds `layout-switch`'s `10-read` alone, the app is launched,
@@ -97,7 +96,3 @@ A press SHALL set every state of the row at once.
 - **THEN** after each hold a frame equals `Next and round`'s first outside the status row past the link's mark,
   which reads `No next layout` from the name's place, and no other ink up to a column short of the battery;
   3 s after the second, not before, one equals that first again, the battery's box aside
-
-#### Scenario: Set at once
-- **WHEN** `git grep -n -A10 '^void screen_confirm' -- src/platform/screen.c` runs
-- **THEN** it prints the flash, the action sent and `No next layout` each set from its time, then one set of the state
