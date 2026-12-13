@@ -3,7 +3,7 @@
 ## Purpose
 
 Says where on the SD card the app looks for files that hold a layout of the buttons,
-when it reads them, and what it opens with when the core takes one and when it takes none.
+when it reads them, and what it opens with when one loads and when none does.
 
 ## Requirements
 
@@ -11,7 +11,7 @@ when it reads them, and what it opens with when the core takes one and when it t
 At its opening the app SHALL read every file of `apps_data/f0_claude_remote/layout/`
 on the SD card, whatever their names, as `layout-choice` says, and SHALL open with the layout of the buttons chosen.
 After it, it SHALL read them at a press of the next layout's cell or of the options' `Layout` row alone.
-A file rejected at the opening SHALL bring the notice `layout-notice` gives it and change nothing else,
+A file not loaded at the opening SHALL bring the notice `layout-notice` gives it and change nothing else,
 and the app SHALL neither make that folder nor write to it.
 
 #### Scenario: On the card
@@ -32,7 +32,7 @@ and the app SHALL neither make that folder nor write to it.
   which read, centered, `20-broken, line 6:`, and under it `unexpected field`
 
 ### Requirement: With no layout file the app opens as before
-With no such folder, no file in it, or none that the core takes,
+With no such folder, no file in it, or none in it that loads,
 the app SHALL open with the built-in layout.
 
 #### Scenario: As before

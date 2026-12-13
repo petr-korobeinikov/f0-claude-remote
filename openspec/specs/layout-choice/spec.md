@@ -3,120 +3,94 @@
 ## Purpose
 
 Says which file of the app's folder of layouts of the buttons it opens with and moves to:
-the first by name that the core does not reject, and the next after it,
-chosen with three names in memory and no folder left open.
+the first by name that loads, and the next after it;
+and which file its notice names.
 
 ## Requirements
 
-### Requirement: The first file by name not rejected is chosen
-The core SHALL read once every file of the folder it does not pass over,
-from the last to the first in the order of their names' bytes, a kept file last, as `layout-kept-file` says,
-and SHALL answer the layout of the buttons of the first by name it does not reject: the last layout it reads,
-unless the kept file gives one.
-Where it rejects every file, or the folder lists none, it SHALL answer the layout it was handed to fall back on.
-
-#### Scenario: The first by name
-- **WHEN** the folder lists `20-b`, `10-a` and `30-c`, in this order, each holding a layout
-- **THEN** the core answers `10-a`'s, having read `30-c`, `20-b`, then `10-a`, once each
-
-#### Scenario: The order of names
-- **WHEN** the folder holds `b` and `B`, then `B` and `9-b`, then `9-b` and `10-a`, each holding a layout
-- **THEN** the core answers `B`'s, `9-b`'s and `10-a`'s:
-  a capital stands before a small letter, a digit before a letter, and `1` before `9`
-
-#### Scenario: A rejected file
-- **WHEN** `10-a` is rejected, and `20-b` and `30-c` each hold a layout
-- **THEN** the core answers `20-b`'s, having read `30-c`, `20-b`, then `10-a`, once each
-
-#### Scenario: No file
-- **WHEN** the folder lists no name, or holds three files of which each is rejected
-- **THEN** the core answers the layout it was handed,
-  having read no file, or each of the three once, from the last name to the first
-
-### Requirement: The choice holds three names and no open folder
-The core SHALL keep in memory of its own the name of the file whose layout of the buttons it answered last
-and the two names it compares, three names of 255 bytes at most,
-however many files the folder holds, and SHALL pass over a longer name, writing nothing past that memory.
-It SHALL end each listing of the folder before it reads a file, and leave none open.
-
-#### Scenario: A name too long
-- **WHEN** the folder lists a name of 256 bytes and one of 255, each holding a layout
-- **THEN** the core answers the second's, never reads the first, and the sanitizers report nothing
-
-#### Scenario: Listings ended
-- **WHEN** the choice's suite runs its twenty-four tests on its own folder,
-  which stops at a file read during a listing and at a listing left open
-- **THEN** that folder stops none
-
 ### Requirement: The first file with a mistake is named
-With the layout of the buttons it answers, the core SHALL name, in the notice it is handed,
-the first file, in the order of names, the folder answered a reason for:
-one it rejected, by `layout-rejection`, or one that gave its layout, by `layout-block-rejection`.
-It SHALL name that file byte for byte, with the reason and the line as the folder answered them
-and with whether it gave its layout,
-and SHALL name none where the folder answered no reason, whatever that notice named before.
+The notice at a launch SHALL tell of one file, the first in the order of names with a mistake, whether or not it is the file opened:
+one not loaded, by `layout-rejection`, as `layout-notice` shows it,
+or one whose layout loaded but for a block, by `layout-block-rejection`, as `layout-block-notice` shows it.
+No notice SHALL show where no file has a mistake.
 
 #### Scenario: A rejected file named
-- **WHEN** `10-a` holds a layout, `20-b` is rejected for its version, at line 2, and `30-c` for a field, at line 6,
-  and again when the folder's one file is rejected, its name 255 bytes long
-- **THEN** the core names `20-b`, with the version and line 2, then all 255 bytes,
-  each as a file that gave no layout, and the sanitizers report nothing
+- **WHEN** `10-a` holds a layout, `20-b` does not load for its version, at line 2, and `30-c` for a field, at line 6,
+  and the app is launched; and again when the folder's one file does not load, its name 255 bytes long
+- **THEN** the notice reads `Layout not loaded` over `20-b, line 2:` and the version's words;
+  then over that one file's name, cut as `layout-notice`'s `The notice says where` cuts it
 
 #### Scenario: None named
-- **WHEN** the folder lists no name, and again when `10-a` and `20-b` each hold a layout,
-  the core handed each time a notice that names a file already
-- **THEN** it names no file
+- **WHEN** the folder holds no file, and again when `10-a` and `20-b` each hold a layout, and the app is launched
+- **THEN** no notice shows either time
 
 #### Scenario: A block named
-- **WHEN** `10-a` holds a layout, the folder answering for it a key, at line 12, and `20-b` is rejected;
-  again when `05-x`, rejected for a field, at line 6, stands before them;
-  and again when `05-x` holds a layout instead
-- **THEN** the core names `10-a`, with the key and line 12, as a file that gave its layout;
-  then `05-x`, with the field and line 6, as one that gave none;
-  then `10-a` as at first, while it answers `05-x`'s
+- **WHEN** `10-a` holds a layout but for one block, not loaded for a key, at line 12, and `20-b` does not load;
+  again when `05-x`, not loaded for a field, at line 6, stands before them;
+  and again when `05-x` holds a layout instead; and the app is launched each time
+- **THEN** the notice reads `Block not loaded` over `10-a, line 12:` and the key's words;
+  then `Layout not loaded` over `05-x, line 6:` and the field's words;
+  then as at first, under the name of `05-x`'s layout
 
 ### Requirement: A name that opens with a dot is passed over
-The core SHALL neither read nor name a file whose name opens with a dot,
+The app SHALL pass over a file whose name opens with a dot, neither opening its layout nor naming it in a notice,
 as the Mac leaves such files beside the ones it copies to the card.
 
 #### Scenario: A hidden file
-- **WHEN** the folder lists `.DS_Store` and `._10-a`, each rejected, and `10-a`, which holds a layout,
-  and again when it lists `.DS_Store` alone
-- **THEN** the core answers `10-a`'s, having read it alone, then the layout it was handed, having read none,
-  and names no file either time
+- **WHEN** the folder holds `.DS_Store` and `._10-a`, neither a layout file, and `10-a`, which holds a layout,
+  and again `.DS_Store` alone, and the app is launched
+- **THEN** it opens with `10-a`'s, then with the built-in layout, and no notice shows either time
 
-### Requirement: The next file by name not rejected is chosen
-Asked of the action that asks for the next layout,
-the core SHALL try the files past the one whose layout it answered last,
-in the order of their names' bytes, then those before it, from the first name,
-and SHALL answer the layout of the first it does not reject, reading none after it and that file itself never.
-Where it rejects each, or the folder lists no other, it SHALL answer none and keep its place.
-Asked of any other action but the layout before's, it SHALL answer none and read no file.
+### Requirement: The launch opens the first file by name that loads
+At its launch the app SHALL open with the layout of the buttons of the first file of the folder that loads,
+in the order of the names' bytes, whatever order the files came to the card in,
+unless the kept file opens, as `layout-kept-file` says.
+Where no file loads, or the folder holds none, it SHALL open as `layout-folder`'s `With no layout file the app opens as before` has it.
+
+#### Scenario: The first by name
+- **WHEN** `20-b`, `10-a` and `30-c`, each holding a layout, are copied to the folder in this order, and the app is launched
+- **THEN** it opens with `10-a`'s
+
+#### Scenario: The order of names
+- **WHEN** the folder holds `a` and `B`, then `B` and `9-b`, then `9-b` and `10-a`, each holding a layout,
+  and the app is launched on each pair
+- **THEN** it opens with `B`'s, `9-b`'s and `10-a`'s:
+  a capital stands before a small letter, a digit before a letter, and `1` before `9`
+
+#### Scenario: A rejected file
+- **WHEN** `10-a` does not load, `20-b` and `30-c` each hold a layout, and the app is launched
+- **THEN** it opens with `20-b`'s
+
+#### Scenario: No file
+- **WHEN** the folder holds no file, and again three files none of which loads, and the app is launched
+- **THEN** it opens with the built-in layout each time
+
+### Requirement: The next layout is the next file by name that loads
+A move to the next layout SHALL open the layout of the buttons of the first file that loads past the file in use,
+in the order of the names' bytes, then among those before it, from the first name, as the folder holds them at that move.
+Where none of them loads, or the folder holds no other file, there SHALL be no next layout.
 
 #### Scenario: The next by name
-- **WHEN** the folder lists `20-b`, `10-a` and `30-c`, each holding a layout,
-  and the core, opened with `10-a`'s, is asked three times
-- **THEN** it answers `20-b`'s, `30-c`'s, then `10-a`'s, reading at each asking the file it answers alone
+- **WHEN** the folder holds `20-b`, `10-a` and `30-c`, each holding a layout,
+  the app is launched, and three moves to the next layout are made
+- **THEN** `20-b`'s opens, `30-c`'s, then `10-a`'s
 
 #### Scenario: A rejected file passed over
-- **WHEN** the core is on `10-a`'s, `20-b` is rejected, and `30-c`'s layout comes with a key's reason
-- **THEN** it answers `30-c`'s, having read `20-b`, then `30-c`, once each
+- **WHEN** `10-a`'s layout is in use, `20-b` does not load, `30-c` holds a layout but for one block not loaded,
+  and a move to the next layout is made
+- **THEN** `30-c`'s opens
 
 #### Scenario: No other layout
-- **WHEN** `10-a` lies alone, and again with `20-b` and `30-c` beside it, each rejected,
-  and the core, on `10-a`'s, is asked twice
-- **THEN** it answers none each time, having read no file, then those two once at each asking and `10-a` at neither
+- **WHEN** `10-a` lies alone, and again with `20-b` and `30-c` beside it, neither of which loads,
+  `10-a`'s layout is in use, and two moves to the next layout are made
+- **THEN** `10-a`'s stays in use each time
 
 #### Scenario: The file in use renamed
-- **WHEN** the core is on `20-b`'s, that file is renamed `05-b`, `10-a` and `30-c` each hold a layout,
-  and it is asked three times
-- **THEN** it answers `30-c`'s, `05-b`'s, then `10-a`'s
+- **WHEN** `20-b`'s layout is in use, that file is renamed `05-b`, `10-a` and `30-c` each hold a layout,
+  and three moves to the next layout are made
+- **THEN** `30-c`'s opens, `05-b`'s, then `10-a`'s
 
-#### Scenario: From the fallback
-- **WHEN** the core has answered the layout handed to fall back on, `10-a` and `20-b` each rejected,
-  and is asked, then again once `20-b` holds a layout
-- **THEN** it answers none, having read each once, then `20-b`'s
-
-#### Scenario: Any other action
-- **WHEN** it is asked of every other action but the one that asks for the layout before, the one that sends keys among them
-- **THEN** it answers none, having read no file
+#### Scenario: Next from the kept file
+- **WHEN** the folder holds `10-a`, `20-b` and `30-c`, each holding a layout, `options.txt` reads `Layout: 20-b`,
+  the app is launched, and two moves to the next layout are made
+- **THEN** `30-c`'s opens, then `10-a`'s

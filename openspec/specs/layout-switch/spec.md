@@ -9,11 +9,11 @@ which press asks for it, what it opens, and what stays where no next one is ther
 
 ### Requirement: The next layout's cell opens the next file
 On the main screen, a tap or a hold whose cell asks for the next layout
-SHALL open the layout of the buttons `layout-choice` answers for it:
+SHALL open the next layout of the buttons, as `layout-choice` says:
 every tap and hold SHALL then act and be labeled as that file's cells give,
 and the status row SHALL name it at once, in place of whatever it read.
 The press SHALL send no key, buzz or flash nothing, earn no XP, and `Sent:` SHALL not name it.
-A file rejected on the way, and a block not loaded, SHALL bring no notice.
+A file not loaded on the way, and a block not loaded, SHALL bring no notice.
 
 #### Scenario: Next and round
 - **WHEN** the folder holds `10-read` and `30-spec`, each the built-in layout written as its ten blocks,
@@ -33,7 +33,7 @@ A file rejected on the way, and a block not loaded, SHALL bring no notice.
 ### Requirement: The layout in use stands while the next is tried
 The layout of the buttons in use SHALL stand whole, on the screen and under the buttons,
 while a file is read for the next, whatever that file holds.
-Where `layout-choice` answers none, it SHALL stay in use,
+Where `layout-choice` gives no next layout, it SHALL stay in use,
 and the status row SHALL say so, as `status-row`'s `The status row reads No next layout` has it.
 
 #### Scenario: No other layout

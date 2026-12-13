@@ -64,7 +64,7 @@ static void test_the_first_by_name(void) {
 }
 
 static void test_the_order_of_names(void) {
-    assert_chooses_second("b", "B");
+    assert_chooses_second("a", "B");
     assert_chooses_second("B", "9-b");
     assert_chooses_second("9-b", "10-a");
 }
