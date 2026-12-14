@@ -4,14 +4,21 @@ send the prompt, stop a turn, pick from a menu,
 clear the conversation or change the effort,
 whatever the computer's keyboard layout.
 
+Text files on the SD card give the buttons other keys and labels.
+A button or the options switch between them,
+and a file that does not load is named at launch with its line and why.
+
 To the computer the Flipper is a keyboard, paired once,
 that reconnects by itself within a second of a drop.
 With no Bluetooth link, holding Right makes it a USB keyboard over the cable.
-Each action buzzes and flashes;
-a tap on Back opens the options, where the buzz turns off.
+Each action buzzes and flashes, and the status row names what it sent.
+A tap on Back opens the options:
+the layout, the look of an unassigned half, the buzz and the backlight.
 A dictation earns the dolphin 1 XP and a /clear 10.
 
 ## Buttons
+
+In the built-in layout:
 
 - **OK, tap:** Enter, which sends the prompt or picks a menu's option
 - **OK, hold:** Ctrl+Q, held until the release, which dictates into the prompt
@@ -26,5 +33,6 @@ A dictation earns the dolphin 1 XP and a /clear 10.
 
 Dictation, effort and /clear take one block in Claude Code's keybindings.json.
 The documentation covers
-[pairing](https://petr-korobeinikov.github.io/f0-claude-remote/guide/pairing/)
-and [the keybindings](https://petr-korobeinikov.github.io/f0-claude-remote/guide/claude-code-setup/).
+[pairing](https://petr-korobeinikov.github.io/f0-claude-remote/guide/pairing/),
+[the keybindings](https://petr-korobeinikov.github.io/f0-claude-remote/guide/claude-code-setup/)
+and [the layouts](https://petr-korobeinikov.github.io/f0-claude-remote/guide/layouts/).
