@@ -25,15 +25,20 @@ and push `main`, `develop` and the tag to `origin` atomically.
 - **WHEN** `mise run release 0.2` runs after `v0.1`
 - **THEN** `application.fam` holds one `fap_version` line, reading `0.2`
 
+#### Scenario: Next major release
+- **WHEN** `mise run release 1.0` runs after `v0.4`
+- **THEN** `application.fam` holds one `fap_version` line, reading `1.0`, and `v1.0` is the latest tag
+
 ### Requirement: A wrong or failed release changes nothing
 The task SHALL exit non-zero, branches, tags and worktree untouched,
-on a name not `MAJOR.MINOR` or not the latest tag's `MINOR` plus one (`0.1` with no tag),
+on a name not `MAJOR.MINOR`, or neither the latest tag's `MINOR` plus one
+nor its `MAJOR` plus one with `MINOR` at `0` (`0.1` with no tag),
 a branch not `develop`, an unclean worktree or no `.png` in `asset/screenshot/`, each refused in a `release:` line,
 and when a step before the release commit fails.
 After that commit it SHALL undo nothing: git-flow-next resumes the finish, and the push is rerun.
 
 #### Scenario: Nothing changed
-- **WHEN** it runs as `0.1.1`, as `0.3` after `v0.1`, on `main`, with a file edited,
+- **WHEN** it runs as `0.1.1`, as `0.3` after `v0.1`, as `0.6`, `1.1` or `2.0` after `v0.4`, on `main`, with a file edited,
   over a commit with no `.png` in `asset/screenshot/`, or over one that breaks the build
 - **THEN** each run exits non-zero, and HEAD, `git show-ref --heads --tags` and `git status --short` print as before
 
