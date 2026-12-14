@@ -1,165 +1,159 @@
 {
-  "version": 2,
   "skills": {
     "act": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/act/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "733959647c61e4680eba516125d053e22e23fe28766999eded485c88a5ba1742",
-      "installMode": "copy"
+      "skillPath": "skills/act/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "actionlint": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/actionlint/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "0dc4106acb2a04066e6b9e03bd2676c285d88eedb6ede74915d3247a46ebd9cc",
-      "installMode": "copy"
+      "skillPath": "skills/actionlint/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "dependency-audit": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/dependency-audit/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "8d08368c5f5e2023255a6b0562d8ef03d13a66a72c8b4b4acdbd4325fc532d85",
-      "installMode": "copy"
+      "skillPath": "skills/dependency-audit/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "dockerfile": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/dockerfile/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "2aebf98c3c5bdcad8ed6fae35ac7fe2b9202969173b9ada057dea1756ffa855a",
-      "installMode": "copy"
+      "skillPath": "skills/dockerfile/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "fd": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/fd/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "fbae285f0a0879efe83542de87b744f9dcf9bc1202948b8bc57cddd54a34ef64",
-      "installMode": "copy"
+      "skillPath": "skills/fd/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "git-flow-next": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/git-flow-next/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "0d68249d576a8ff9edfda7814e5759d9e9146c8948bbdbaf1c1d8cc646ac9100",
-      "installMode": "copy"
+      "skillPath": "skills/git-flow-next/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "hugo-seo": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/hugo-seo/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "85a39f22dbfee90ec1cd2d1ca40e348d2c5bdde63acca236e74b493f184f1b9b",
-      "installMode": "copy"
+      "skillPath": "skills/hugo-seo/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "jo": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/jo/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "5f76a312a76fd40e4617f353ff6dc6c0c4a2f18d8d8792c9449ff2fc21d0448e",
-      "installMode": "copy"
+      "skillPath": "skills/jo/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
+    },
+    "kanzo": {
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
+      "computedHash": "512407e61a51f6a53e3c4321189e24fdb52937bb0b9a4bf3f79d160f5b603e3f",
+      "skillPath": "skills/kanzo/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "mise": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/mise/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "71df71293c88252a277c2313e57c09d5efe08cda786dfe34574bcfec80272f94",
-      "installMode": "copy"
+      "skillPath": "skills/mise/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "mktemp-d": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/mktemp-d/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "38918205f552a15213530545a62511a3953f62f9fbdf9ba69ebb92b6db11d94f",
-      "installMode": "copy"
+      "skillPath": "skills/mktemp-d/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "npx-skills": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/npx-skills/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "b5fc494456261f52ff080274aa1341ce72bd6b79ac7b10f1449159748b76d7c6",
-      "installMode": "copy"
+      "skillPath": "skills/npx-skills/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "roast": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/roast/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "c1d2673cffb49ebfa9082bc5d3261cc1363d67dd2c79ee8058cbb4491e30b8fe",
-      "installMode": "copy"
+      "skillPath": "skills/roast/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "sembr": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/sembr/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "0a32ab72bfd5ee246a2bf8a904a05e42186266eaf1233b45ce9185a054af9965",
-      "installMode": "copy"
+      "skillPath": "skills/sembr/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "shell-snippet-fmt": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/shell-snippet-fmt/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "7f3e4b027020a155548ae2f3a1a7ec9175837918ceeb2e8bd8d4f9bb629c5c14",
-      "installMode": "copy"
+      "skillPath": "skills/shell-snippet-fmt/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
+    },
+    "showcase-project": {
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
+      "computedHash": "f72379c96706a0f675b843e6f8560144704137df9ca1f013cbf041498ed99d0d",
+      "skillPath": "skills/showcase-project/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "skill-new": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/skill-new/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "a20d81d4184dbd8d6303701dcd4365868134e4770710135ac6c11d3c6a7b0af1",
-      "installMode": "copy"
+      "skillPath": "skills/skill-new/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "ssh-audit": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/ssh-audit/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "15b03662329792218dc797a72e0864736a9db7be8cba335c04b84f0aaf7134b4",
-      "installMode": "copy"
+      "skillPath": "skills/ssh-audit/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "tee": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/tee/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "14a04aa04548b8bc59c9e3b2f377e276ff354cdbf6bb54c9a008cb135db8187f",
-      "installMode": "copy"
+      "skillPath": "skills/tee/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "vcs-commit-msg": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/vcs-commit-msg/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "340743a9e80d09ae7de10b0b3e26abf59b93e4f6cec05e730545c780cd7eb845",
-      "installMode": "copy"
+      "skillPath": "skills/vcs-commit-msg/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "vcs-identity-check": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/vcs-identity-check/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "125f2487384fcf0559e2ef197020b46eb139187c4235e1fa8a6cdf1f4d125020",
-      "installMode": "copy"
+      "skillPath": "skills/vcs-identity-check/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     },
     "which": {
-      "source": "petr-korobeinikov/skills",
-      "commit": "6b4cddf580c3d3101212104bdc3a354c638e33b8",
-      "sourceType": "github",
-      "skillPath": "skills/which/SKILL.md",
+      "commit": "aaa3df5b43f2f6f3dfb6a4f054fb0afb571bc7c0",
       "computedHash": "dd7b0cba3b187a5a82c98fbdecebb7a557c789d894a389e36830bd155f54d437",
-      "installMode": "copy"
+      "skillPath": "skills/which/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

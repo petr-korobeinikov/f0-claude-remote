@@ -1,5 +1,7 @@
 # https://mise.jdx.dev/configuration.html
 
+min_version = "2026.12.8"
+
 [settings]
 disable_backends = ["ubi", "asdf"]
 lockfile = true
@@ -17,11 +19,12 @@ node = "26.13.1"
 "aqua:koalaman/shellcheck" = "0.11.0"
 "aqua:nektos/act" = "0.2.98"
 "npm:@fission-ai/openspec" = "2.3.0"
+"npm:skills" = "1.11.0"
 "pypi:ufbt" = { version = "0.2.6", python = "3.15.2" }
 "pypi:zensical" = { version = "0.1.6", python = "3.15.2" }
 
 [env]
-OPENSPEC_TELEMETRY = "0"
+DO_NOT_TRACK = "1"               # OpenSpec and skills send no telemetry
 # Also skips git-cliff's update check on crates.io, which its docs leave out.
 GIT_CLIFF_OFFLINE = "true"
 PYTHONPATH = false               # would shadow a tool's own packages

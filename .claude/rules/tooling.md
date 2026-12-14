@@ -14,6 +14,7 @@
   | OpenSpec | <https://github.com/Fission-AI/OpenSpec/tree/v2.3.0/docs-lab> |
   | git-flow-next | <https://github.com/gittower/git-flow-next/tree/v2.1.0/docs> |
   | prek | <https://github.com/j178/prek/tree/v0.5.12/docs> |
+  | skills | <https://github.com/vercel-labs/skills/tree/v1.11.0/docs> |
   | ufbt | <https://github.com/flipperdevices/flipperzero-ufbt/blob/v0.2.6/README.md> |
   | Flipper SDK | <https://developer.flipper.net/flipperzero/doxygen/> |
   | mise | <https://mise.jdx.dev/> |
