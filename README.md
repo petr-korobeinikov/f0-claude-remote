@@ -34,8 +34,16 @@ The Flipper's buttons do the rest, so voice and one hand run the whole session.
 
 <table>
 <tr>
-<td><img src="asset/screenshot/main-usb.png" alt="The main screen on USB" width="256"></td>
+<td><img src="asset/screenshot/main-openspec.png" alt="The OpenSpec layout" width="256"></td>
+<td><img src="asset/screenshot/main-read.png" alt="The Read layout" width="256"></td>
+</tr>
+<tr>
 <td><img src="asset/screenshot/voice-bt.png" alt="Listening" width="256"></td>
+<td><img src="asset/screenshot/options-bt.png" alt="The options" width="256"></td>
+</tr>
+<tr>
+<td><img src="asset/screenshot/main-usb.png" alt="The main screen on USB" width="256"></td>
+<td><img src="asset/screenshot/notice.png" alt="A layout file not loaded" width="256"></td>
 </tr>
 <tr>
 <td><img src="asset/screenshot/no-link-bt.png" alt="No link on Bluetooth" width="256"></td>
@@ -44,9 +52,6 @@ The Flipper's buttons do the rest, so voice and one hand run the whole session.
 <tr>
 <td><img src="asset/screenshot/voice-cut-bt.png" alt="Voice stopped" width="256"></td>
 <td><img src="asset/screenshot/stopped-bt.png" alt="Reconnect stopped" width="256"></td>
-</tr>
-<tr>
-<td><img src="asset/screenshot/options-bt.png" alt="The options" width="256"></td>
 </tr>
 </table>
 
