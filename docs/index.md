@@ -26,6 +26,11 @@ so voice and one hand run the whole session, by feel.
 
 ## Features
 
+- **Layouts** —
+  a text file on the SD card gives each button a tap and a hold;
+  a button or the options switch between them,
+  and a file that does not load is named at launch with its line and why,
+  as [Button layouts](guide/layouts.md) tells.
 - **Dictation** —
   hold OK and speak into the prompt;
   nothing is sent until you tap OK.
@@ -35,8 +40,11 @@ so voice and one hand run the whole session, by feel.
   hold a button for `/clear` or the effort level,
   whatever the Mac's keyboard layout, and the draft stays.
 - **Feedback** —
-  each action buzzes and flashes;
-  a tap on Back opens the options, where the buzz turns off.
+  each action buzzes and flashes,
+  and the status row names what it sent.
+- **Options** —
+  a tap on Back opens them:
+  the layout, the look of an unassigned half, the buzz and the backlight.
 - **The dolphin** —
   a dictation earns it 1 XP and a `/clear` 10.
 - **Bluetooth** —
