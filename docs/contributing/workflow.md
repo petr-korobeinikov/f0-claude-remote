@@ -6,26 +6,19 @@ description: How a change is planned, implemented and landed with OpenSpec, git-
 
 Development is spec-driven, on [OpenSpec](https://github.com/Fission-AI/OpenSpec),
 through Claude Code's `openspec` and `openspec-*` skills.
-[`.claude/rules/`](https://github.com/petr-korobeinikov/f0-claude-remote/tree/develop/.claude/rules)
-holds the process; in short:
+The process is OpenSpec's own, as its
+[Quickstart](https://github.com/Fission-AI/OpenSpec/blob/v2.3.0/docs-lab/start/quickstart.md) gives it,
+and the rules the project adds to it are in
+[`.claude/rules/`](https://github.com/petr-korobeinikov/f0-claude-remote/tree/develop/.claude/rules):
 
-A Claude Code session carries one change from its plan to its commit,
-and commits everything it wrote before `/clear`.
+| Question | Rule |
+|---|---|
+| Which change is planned, on which branch and when | [`planning.md`](https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/.claude/rules/planning.md) |
+| How a change is built and lands on `develop` | [`implementing.md`](https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/.claude/rules/implementing.md) |
+| What is reviewed, and what a session leaves behind | [`collaborating.md`](https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/.claude/rules/collaborating.md) |
 
-**Planning.**
-A change is planned on the branch its code will take:
-`develop` for a simple change, `feature/<id>` for any other.
-The plan is reviewed before any code is written;
-on `feature/<id>` it becomes the branch's first commit.
-Several can be planned at once, one agent per plan;
-changes that depend on each other are better not planned ahead.
-
-**Implementation.**
-A change reaches `develop` as one commit with all of it:
-code, tests and, for a planned change, its specs and archived plan.
-A simple change is made right on `develop`;
-any other runs on its own branch,
-where commits follow the work until the finish squashes them:
+A planned change's branch is started and finished with git-flow,
+a reported bug's with `bugfix` in place of `feature`:
 
 ```shell
 git flow feature start <id>
@@ -38,10 +31,18 @@ To restore the agent skills in a fresh clone,
 at the commits `skills-lock.json` pins:
 
 ```shell
-mise exec -- skills install --agent claude-code --frozen-lockfile
+mise run skills:install
 ```
 
-`mise exec -- skills update` moves them and the lock to the latest.
+It also removes a skill the lock has stopped naming
+and leaves alone one the lock has never named.
+
+`copier update` brings the template's skills and their new commits.
+A skill of the project's own joins the same lock:
+
+```shell
+mise exec -- skills add <owner>/<repo> --skill <name> --symlink --agent claude-code
+```
 
 ## Commits
 

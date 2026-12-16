@@ -1,5 +1,9 @@
 # Planning
 
+- **A planned change follows OpenSpec's own process, with its skills as they are**
+  ([Quickstart](https://github.com/Fission-AI/OpenSpec/blob/v2.3.0/docs-lab/start/quickstart.md)):
+  these rules hold only what the project adds to it,
+  and a step they do not mention is taken as the quickstart gives it.
 - **A change that is not simple, or that adds, changes or removes a requirement,
   is planned before its code is written,
   on the branch its code will take, started before the proposal:**
@@ -9,9 +13,9 @@
   started with `git flow feature start <id>`.
   A simple change that touches no requirement, a bug's fix included,
   is not planned and is made on `develop`.
-  Planning starts from a clean tree,
-  and each artifact follows `openspec instructions <artifact> --change <id>`;
-  a problem with no plan yet starts with the `openspec-explore` skill.
+  A value of the look is no requirement:
+  an icon's new picture or a shift of two pixels takes no spec.
+  Planning starts from a clean tree.
   A fact the docs and the code cannot settle is probed before the review,
   with the operator's yes when the probe runs or writes anything.
 - **Before writing,
@@ -25,21 +29,12 @@
   | Needs very deep study and understanding | `fable` | `max` |
 
   The operator switches or not, and the session goes on with whatever is set.
-- **The operator reviews the plan before any code is written**
-  ([Review and correct the plan](https://github.com/Fission-AI/OpenSpec/blob/v2.3.0/docs-lab/start/quickstart.md#step-3-review-and-correct-the-plan)):
+- **Every plan passes `openspec validate <id> --strict` before the operator reviews it**
+  and keeps `wc -w` within the budgets the `rules` give, a tenth over at most;
   once reviewed, it becomes the branch's first commit.
-- **Every plan passes `openspec validate <id> --strict` before that review**
-  and keeps `wc -w` within the budgets the `rules` give, a tenth over at most.
-- **The plan is live**
-  ([`openspec-update-change`](https://github.com/Fission-AI/OpenSpec/blob/v2.3.0/docs-lab/reference/skills.md#openspec-update-change)):
-  an artifact the work shows wrong is edited in place,
-  after `openspec instructions <artifact> --change <id>`,
-  and lands with that work;
-  a changed intent is a new change.
 - **A change is planned when its turn comes, never ahead:**
   the roadmap lives where the project keeps one —
   a tracker, the documentation, a wiki —
-  and its next item is taken, planned and implemented
-  ([The loop at a glance](https://github.com/Fission-AI/OpenSpec/blob/v2.3.0/docs-lab/start/quickstart.md#the-loop-at-a-glance)).
+  and its next item is taken, planned and implemented.
   An item further down gets the `openspec-explore` skill at most, never a plan,
   and one that builds on another waits until that one is archived.
