@@ -31,14 +31,16 @@ and Python's bytecode lands there too.
 Project tasks are files in `.mise/tasks/`:
 
 - `setup` sets up git-flow, wires the [hooks](../contributing/hooks-and-ci.md#hooks),
-  and deploys the pinned SDK and builds once,
-  under a sandbox that denies writes outside the project and temp.
+  deploys the pinned SDK and builds once
+  under a sandbox that denies writes outside the project and temp,
+  and installs the agent skills.
+  It is safe to run again.
   It runs on macOS only.
 - `skills:install` merges the template's agent skills into `skills-lock.json`,
   installs what it pins and drops what it has stopped naming; see [Workflow](../contributing/workflow.md).
 - `workflow:check` runs the jobs of `.github/workflows/ci.yml` through `act`,
   contained, against colima's Docker socket unless `DOCKER_HOST` says otherwise.
-- `docs:build` builds the site from `docs/` into `.site/`,
+- `docs:build` builds the site from `docs/` into `.cache/site/`,
   failing on a link to a missing page.
 - `docs:serve` serves it at `http://127.0.0.1:8000/f0-claude-remote/`,
   reloading the open page on each saved edit.

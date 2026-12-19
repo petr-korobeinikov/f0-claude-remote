@@ -5,7 +5,7 @@ site_name = "F0 Claude Remote"
 site_description = "Your voice runs Claude Code. Your Flipper Zero runs the shortcuts."
 site_url = "https://petr-korobeinikov.github.io/f0-claude-remote/"
 # fbt gathers `*.c*` and `ufbt lint` rejects folders such as `quick-start`; both skip dot-folders.
-site_dir = ".site"
+site_dir = ".cache/site"
 repo_url = "https://github.com/petr-korobeinikov/f0-claude-remote"
 copyright = """
 <a href="https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/LICENSE">GPL-3.0-only</a>.
