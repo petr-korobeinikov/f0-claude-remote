@@ -3,16 +3,18 @@
 #include <gui/elements.h>
 
 /* elements_string_fit_width measures the whole string once for each byte it drops, so it gets
- * no more bytes than the width has pixels, a count no font's glyphs fit in; below the width of
- * its `...` its subtraction wraps, so the cut is empty there. */
+ * one byte more than the width has pixels, a count no font's glyphs fit in; below the width of
+ * its `...` its subtraction wraps, so a string too wide there is cut to nothing. */
 void view_fit_str(Canvas* canvas, size_t width, const char* str, FuriString* fit) {
-    furi_string_reset(fit);
+    furi_string_set_strn(fit, str, width + 1);
 
-    if(width < canvas_string_width(canvas, "...")) {
+    if(width < canvas_string_width(canvas, "...") &&
+       canvas_string_width(canvas, furi_string_get_cstr(fit)) > width) {
+        furi_string_reset(fit);
+
         return;
     }
 
-    furi_string_set_strn(fit, str, width);
     elements_string_fit_width(canvas, fit, width);
 }
 
