@@ -33,9 +33,38 @@
   never the files or lines it touches:
   a wide mechanical edit, settled and checked by a script, is relatively simple.
   The operator switches or not, and the session goes on with whatever is set.
+- **A change is the smallest part that is useful once released.**
+  Before the proposal, the session names each part of the roadmap's item
+  that could be released alone, and plans only the first;
+  an item's scope is a wish, not a size.
+- **A change touches one capability and runs to 12 tasks.**
+  Over either, the session proposes a split before it writes the specs.
+- **What a review adds is a change of its own,**
+  unless the plan is wrong without it.
+  What the design does not draw yet is always one.
+- **A scenario stays only if it can fail while every other one passes.**
+  It never repeats another requirement or another spec.
 - **Every plan passes `openspec validate <id> --strict` before the operator reviews it**
   and keeps `wc -w` within the budgets the `rules` give, a tenth over at most;
   once reviewed, it becomes the branch's first commit.
+- **Every plan is cross-checked by a fresh agent as soon as it is written,
+  by `openspec-propose` or any other skill,
+  without asking and before the operator reviews it.**
+  The agent gets the change's id and no summary of the plan,
+  and edits nothing.
+  It reads the proposal, every spec, the design and the tasks in full
+  and looks for:
+  - a contradiction between them,
+    or with `openspec/specs/`, `docs/` or the code;
+  - a requirement with no task, or a task with no requirement or decision behind it;
+  - a missing scenario, an unmade decision, an assumption nobody checked;
+  - a broken rule of `openspec/config.yaml`.
+
+  The session checks each finding against its source, fixes the confirmed ones
+  and validates the plan again;
+  a finding that needs a decision goes to the operator.
+  The plan reaches the operator with what was fixed and what was rejected,
+  a line each.
 - **A change is planned when its turn comes, never ahead:**
   the roadmap lives where the project keeps one —
   a tracker, the documentation, a wiki —
