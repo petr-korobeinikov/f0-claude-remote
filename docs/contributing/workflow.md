@@ -22,7 +22,8 @@ a reported bug's with `bugfix` in place of `feature`:
 
 ```shell
 git flow feature start <id>
-git flow feature finish <id> --squash-message "<the subject its proposal names>"
+git flow feature finish <id> \
+    --squash-message "<proposal's subject>"
 ```
 
 Browse specs and changes with `mise exec -- openspec view`.
@@ -46,7 +47,10 @@ so a template skill the project updates itself goes back to the template's commi
 A skill of the project's own joins `skills-lock.json` and keeps its commit:
 
 ```shell
-mise exec -- skills add <owner>/<repo> --skill <name> --symlink --agent claude-code
+mise exec -- skills add <owner>/<repo> \
+    --skill <name> \
+    --symlink \
+    --agent claude-code
 ```
 
 ## Commits

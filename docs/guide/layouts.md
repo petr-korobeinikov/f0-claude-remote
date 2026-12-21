@@ -199,8 +199,10 @@ apply takes `g`, as `ctrl+a` is reserved:
 {
   "context": "Chat",
   "bindings": {
-    "ctrl+x ctrl+p ctrl+p": "command:openspec-propose",
-    "ctrl+x ctrl+p ctrl+g": "command:openspec-apply-change"
+    "ctrl+x ctrl+p ctrl+p":
+      "command:openspec-propose",
+    "ctrl+x ctrl+p ctrl+g":
+      "command:openspec-apply-change"
   }
 }
 ```

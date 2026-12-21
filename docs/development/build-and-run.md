@@ -26,11 +26,12 @@ Its log reads `Launching app: /ext/apps/Bluetooth/f0_claude_remote.fap`,
 and the app opens across the whole display as `Claude Remote`, listed under Apps → Bluetooth.
 Holding Back exits it.
 
-Run ufbt through mise, from the repository root:
+Run ufbt through mise, from the repository root;
+with no command it builds the app:
 
 ```shell
-mise exec -- ufbt        # build
-mise exec -- ufbt lint   # check the sources against Flipper's format
+mise exec -- ufbt
+mise exec -- ufbt lint
 ```
 
 Lint checks `src/` and `test/` against the SDK's `.clang-format`, which the repository carries.

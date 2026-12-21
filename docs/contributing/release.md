@@ -70,7 +70,9 @@ A GitHub Release's notes are its own section alone:
 
 ```shell
 git checkout v0.2
-mise exec -- git-cliff --current --strip all
+mise exec -- git-cliff \
+    --current \
+    --strip all
 ```
 
 The `flipper-apps-catalog` job needs the owner's setup, once:

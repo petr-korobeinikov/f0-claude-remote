@@ -25,8 +25,10 @@ a subject of at most 72 characters,
 in Conventional Commits,
 and nothing after it.
 
+To run every pre-commit hook over the whole tree:
+
 ```shell
-mise exec -- prek run --all-files   # every pre-commit hook over the whole tree
+mise exec -- prek run --all-files
 ```
 
 `mise run setup` wires both git hooks in a fresh clone;
