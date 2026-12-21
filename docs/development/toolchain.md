@@ -25,8 +25,8 @@ refuses `pip` outside a venv, forbids uv's Python downloads and disables ccache,
 so the caller's shell cannot redirect the tools.
 
 SDK, toolchain and build output stay in `.ufbt/` and `dist/`.
-`UFBT_HOME` in `mise.toml` holds ufbt to `.ufbt/` however it starts from the root,
-and Python's bytecode lands there too.
+`UFBT_HOME` in `mise.toml` holds ufbt to `.ufbt/` however it starts from the root.
+Python's bytecode goes to `.cache/`.
 
 Project tasks are files in `.mise/tasks/`:
 

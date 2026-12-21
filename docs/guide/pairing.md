@@ -11,11 +11,10 @@ It advertises whatever the device's Bluetooth setting.
 
 ## Once per computer
 
-With the device on its desktop:
-
-1. Run `mise run launch`.
-   Not over the device's open Apps browser:
-   the pairing dialog waits behind it, and closing the app hangs until the browser ends.
+1. On the device, open Apps → Bluetooth → `Claude Remote`.
+   `mise run launch` opens it too, with the device on its desktop.
+   Run over the open Apps browser, it leaves the pairing dialog waiting behind the browser,
+   and closing the app hangs until the browser ends.
 2. If the device shows [`Reconnect stopped`](../domain.md#stopped-screen), press any button but Back:
    the computer can reach the device only for a minute after that press or the launch.
 3. In the Mac's Bluetooth settings, click Connect on `Claude Remote` under Nearby Devices,

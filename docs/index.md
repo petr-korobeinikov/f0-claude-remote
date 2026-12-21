@@ -22,7 +22,7 @@ but a session still asks for the keyboard:
 to send the prompt, stop a turn, pick from a menu,
 clear the conversation or change the effort.
 This app puts all of that on the Flipper's buttons,
-so voice and one hand run the whole session, by feel.
+so voice and one hand run the whole session.
 
 ## Features
 

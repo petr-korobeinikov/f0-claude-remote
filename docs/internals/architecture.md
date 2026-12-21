@@ -89,8 +89,8 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/platform/screen.h`, `src/platform/screen.c` | Keeps what the display shows |
 | `src/platform/transport_hid.h`, `src/platform/transport_hid.c` | Routes the core's keys to the link in use |
 | `src/platform/transport_link.h` | Names what `transport_hid.c` needs of a link |
-| `src/platform/transport_bluetooth.h`, `src/platform/transport_bluetooth.c` | Is the Mac's Bluetooth keyboard for its own life |
-| `src/platform/transport_usb.h`, `src/platform/transport_usb.c` | Is the Mac's USB keyboard for its own life |
+| `src/platform/transport_bluetooth.h`, `src/platform/transport_bluetooth.c` | Is the computer's Bluetooth keyboard for its own life |
+| `src/platform/transport_usb.h`, `src/platform/transport_usb.c` | Is the computer's USB keyboard for its own life |
 
 ## A press's path
 
