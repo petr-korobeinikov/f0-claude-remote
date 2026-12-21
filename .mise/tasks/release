@@ -28,7 +28,7 @@ require_next_name() {
   esac
 }
 
-# An untracked source would be built into the release, since application.fam globs *.c*.
+# An untracked source would be built into the release, since application.fam globs src/.
 require_clean_develop() {
   branch=$(git symbolic-ref --short -q HEAD || true)
   [ "$branch" = develop ] || refuse "run it on develop, not ${branch:-a detached HEAD}"
