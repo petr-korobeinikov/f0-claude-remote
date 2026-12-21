@@ -2,8 +2,8 @@
 
 #include <stddef.h>
 
-/* docs/guide/claude-code-setup.md binds the Ctrl+X chords on the Mac to `command:` lines, as typed
- * text would come out garbled under a non-Latin keyboard layout, and its Enter would send the
+/* docs/guide/claude-code-setup.md binds the Ctrl+X chords on the computer to `command:` lines, as
+ * typed text would come out garbled under a non-Latin keyboard layout, and its Enter would send the
  * draft. Effort max's chord must not end in Ctrl+Q, which starts a recording even as a chord's
  * second key. */
 const Layout layout_builtin = {

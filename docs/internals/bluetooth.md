@@ -22,7 +22,7 @@ the first of them its AD type
 (firmware 1.5.1's sources: [`gap.c`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/targets/f7/ble_glue/gap.c#L358)),
 which leaves 16 characters.
 `Claude` with the device's name ran to 21, so the name is `Claude Remote` alone
-(seen: [ble-transport, task 3.1](https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/openspec/changes/archive/2026-11-04-ble-transport/tasks.md)).
+(seen: [ble-transport, task 3.1](https://github.com/petr-korobeinikov/f0-claude-remote/blob/v0.4/openspec/changes/archive/2026-11-04-ble-transport/tasks.md)).
 
 The address is the device's own with `mac_xor` applied
 (documented: [`hid_profile.h`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/lib/ble_profile/extra_profiles/hid_profile.h#L15);
@@ -35,7 +35,7 @@ nor BadUSB's `0x0002`
 The bond goes to `/ext/apps_data/f0_claude_remote/.bt_hid.keys`
 (documented: [`bt.h`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/applications/services/bt/bt_service/bt.h#L74)),
 and the stock Remote's key file keeps its MD5
-(seen: [ble-transport, task 4.2](https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/openspec/changes/archive/2026-11-04-ble-transport/tasks.md)).
+(seen: [ble-transport, task 4.2](https://github.com/petr-korobeinikov/f0-claude-remote/blob/v0.4/openspec/changes/archive/2026-11-04-ble-transport/tasks.md)).
 
 The app advertises whatever the device's Bluetooth setting, as the stock Remote does
 (firmware 1.5.1's sources: [`hid.c`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/applications/system/hid_app/hid.c#L221)),
@@ -60,7 +60,7 @@ which shows one dialog at a time
 (firmware 1.5.1's sources: [`dialogs.c`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/applications/services/dialogs/dialogs.c#L49-L51)),
 so `Verify code` waits behind it.
 Launched over the browser, the app showed no dialog, the Mac's request failed after 30 s, and closing hung
-(seen: [ble-transport, task 4.1](https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/openspec/changes/archive/2026-11-04-ble-transport/tasks.md)).
+(seen: [ble-transport, task 4.1](https://github.com/petr-korobeinikov/f0-claude-remote/blob/v0.4/openspec/changes/archive/2026-11-04-ble-transport/tasks.md)).
 Launch from the desktop.
 
 ## After a drop
@@ -69,7 +69,7 @@ The firmware advertises again after a disconnect
 (firmware 1.5.1's sources: [`gap.c`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/targets/f7/ble_glue/gap.c#L143)),
 so the app holds no reconnect code.
 Disconnected from its settings, the Mac reconnected by itself in 866 ms
-(seen: [ble-transport, task 4.3](https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/openspec/changes/archive/2026-11-04-ble-transport/tasks.md)).
+(seen: [ble-transport, task 4.3](https://github.com/petr-korobeinikov/f0-claude-remote/blob/v0.4/openspec/changes/archive/2026-11-04-ble-transport/tasks.md)).
 
 The app stops advertising 60 s after its opening, a drop or the press that starts over,
 and that press starts it again
@@ -77,7 +77,7 @@ and that press starts it again
 The 60 s are the firmware's own fast phase, every 80–100 ms, before every 1–2.5 s
 (firmware 1.5.1's sources: [`gap.c`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/targets/f7/ble_glue/gap.c#L430-L435)),
 where a connect took 28 s and once timed out at 31 s
-(seen: [ble-transport, task 4.5](https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/openspec/changes/archive/2026-11-04-ble-transport/tasks.md)).
+(seen: [ble-transport, task 4.5](https://github.com/petr-korobeinikov/f0-claude-remote/blob/v0.4/openspec/changes/archive/2026-11-04-ble-transport/tasks.md)).
 Stopping cuts a connection in progress
 (firmware 1.5.1's sources: [`gap.c`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/targets/f7/ble_glue/gap.c#L481-L483)),
 waits until the radio is idle
@@ -102,4 +102,4 @@ disconnect, 200 ms for the second core to write its storage, the default key pat
 documented: [`bt.h`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/applications/services/bt/bt_service/bt.h#L46)).
 With the setting on, the desktop then shows the Bluetooth mark,
 and the device's own key file keeps its MD5
-(seen: [ble-transport, task 4.7](https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/openspec/changes/archive/2026-11-04-ble-transport/tasks.md)).
+(seen: [ble-transport, task 4.7](https://github.com/petr-korobeinikov/f0-claude-remote/blob/v0.4/openspec/changes/archive/2026-11-04-ble-transport/tasks.md)).

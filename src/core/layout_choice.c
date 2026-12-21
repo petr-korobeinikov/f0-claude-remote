@@ -26,7 +26,7 @@ static int layout_choice_descending(const char* name, const char* other) {
 /* A pass per name keeps three names in memory however many files there are, and the folder is
  * closed before a read, since an open one holds its next opener (storage_external_api.c:351).
  * An empty tried stands before every name in either order.
- * A name opening with a dot is the Mac's: it keeps a file's metadata in a `._` file beside it
+ * A name opening with a dot is macOS's: it keeps a file's metadata in a `._` file beside it
  * (ditto(1), --rsrc). */
 static bool layout_choice_nearest_past(LayoutChoice* layout_choice, LayoutChoiceOrder order) {
     bool found = false;

@@ -21,7 +21,7 @@ struct Keymap {
 };
 
 /* The firmware's fast advertising lasts 60 s (gap.c:430-435), and stopping sooner than the 30 s
- * Bluetooth gives pairing, plus the walk to the Mac's settings, cuts the link just paired. */
+ * Bluetooth gives pairing, plus the walk to the computer's settings, cuts the link just paired. */
 static const uint32_t keymap_link_wait_ms = 60000;
 
 static const LayoutCell keymap_no_cell = {.action = ActionNone};
@@ -121,7 +121,7 @@ static bool keymap_ends_notice(KeymapKey key, KeymapEvent event) {
 }
 
 static Action
-    keymap_handle_overlay(Keymap* keymap, KeymapKey key, KeymapEvent event, bool leaving) {
+    keymap_handle_overlay(Keymap* keymap, KeymapKey key, KeymapEvent event, bool exiting) {
     switch(keymap->overlay) {
     case OverlayNone:
         break;
@@ -139,10 +139,10 @@ static Action
         break;
     }
 
-    return leaving ? ActionExit : ActionNone;
+    return exiting ? ActionExit : ActionNone;
 }
 
-static Action keymap_handle_mode(Keymap* keymap, KeymapKey key, KeymapEvent event, bool leaving) {
+static Action keymap_handle_mode(Keymap* keymap, KeymapKey key, KeymapEvent event, bool exiting) {
     bool voice_key_released = key == keymap->voice_key && event == KeymapEventRelease;
     const LayoutCell* cell = keymap_layout_cell(keymap, key, event);
 
@@ -202,7 +202,7 @@ static Action keymap_handle_mode(Keymap* keymap, KeymapKey key, KeymapEvent even
         return ActionStartOver;
     }
 
-    return leaving ? ActionExit : ActionNone;
+    return exiting ? ActionExit : ActionNone;
 }
 
 Keymap* keymap_alloc(const Layout* layout, bool notice, OptionChoice* option_choice) {
@@ -229,7 +229,7 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
     keymap_forget_answer(keymap);
 
     bool gesture = event == KeymapEventShort || event == KeymapEventLong;
-    bool leaving = key == KeymapKeyBack && event == KeymapEventLong;
+    bool exiting = key == KeymapKeyBack && event == KeymapEventLong;
 
     if(event == KeymapEventPress) {
         keymap->pressed[key] = true;
@@ -239,17 +239,17 @@ Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
 
     /* The long press fires 300 ms after the press and the tap comes with the release, so a gesture
      * begun on another screen would act here on a press meant for that one: starting over, then
-     * Enter or voice on the main screen. Back's hold only leaves, which every screen but voice
+     * Enter or voice on the main screen. Back's hold only exits, which every screen but voice
      * allows. */
-    if(gesture && !keymap->pressed[key] && !leaving) {
+    if(gesture && !keymap->pressed[key] && !exiting) {
         return ActionNone;
     }
 
     if(keymap->overlay != OverlayNone) {
-        return keymap_handle_overlay(keymap, key, event, leaving);
+        return keymap_handle_overlay(keymap, key, event, exiting);
     }
 
-    return keymap_handle_mode(keymap, key, event, leaving);
+    return keymap_handle_mode(keymap, key, event, exiting);
 }
 
 /* ModeStopped stays: stopping waits for the radio to go idle (furi_hal_bt.c:261-267), and stopping
