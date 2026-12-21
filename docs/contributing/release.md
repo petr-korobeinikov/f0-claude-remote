@@ -95,5 +95,6 @@ and leaves out merges, the release commit and `chore(openspec)` commits.
 
 `.catalog/changelog.md` gains each release's section on top, from `.catalog/cliff.toml`,
 and keeps the sections below as their releases wrote them; it is never edited by hand either.
-A section lists one line per `feat` or `fix` commit since the previous tag, ungrouped,
+A section lists one line per `feat` or `fix` commit since the previous tag that changes `src/`, ungrouped,
 and leaves out those scoped `release`, as the release machinery ships nothing in the app.
+With no such commit it reads `Internal changes only`.

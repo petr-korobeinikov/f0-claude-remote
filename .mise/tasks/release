@@ -74,6 +74,7 @@ write_changelogs() {
     --config .catalog/cliff.toml \
     --unreleased \
     --tag "v$name" \
+    --include-path 'src/**' \
     --prepend .catalog/changelog.md
 }
 
