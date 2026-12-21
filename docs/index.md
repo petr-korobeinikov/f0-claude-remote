@@ -48,7 +48,8 @@ so voice and one hand run the whole session, by feel.
   a tap on Back opens them:
   the layout, the look of an unassigned half, the buzz and the backlight.
 - **The dolphin** —
-  a dictation earns it 1 XP and a `/clear` 10.
+  a dictation earns it 1 XP and a `/clear` 10,
+  within the 20 XP a day the firmware gives all the Flipper Apps Catalog's apps together.
 - **Bluetooth** —
   to the computer it is a keyboard, paired once,
   that reconnects by itself within a second of a drop.

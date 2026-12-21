@@ -16,7 +16,8 @@ When dictation starts, the screen shows that it is listening.
 The device buzzes each time, unless the options turn that off.
 A tap on Back opens the options:
 the layout, the look of an unassigned half, the buzz and the backlight.
-A dictation earns the dolphin 1 XP and a /clear 10.
+A dictation earns the dolphin 1 XP and a /clear 10,
+within the 20 XP a day the firmware gives all the Flipper Apps Catalog's apps together.
 
 ## Buttons
 

@@ -27,7 +27,7 @@ The Flipper's buttons do the rest, so voice and one hand run the whole session.
 - **Commands:** hold a button for `/clear` or the effort level.
 - **Feedback:** when a button sends keys, it flashes on the screen and the status row names them; when dictation starts, the screen shows `Listening`. The device buzzes each time, unless the options turn that off.
 - **Options:** a tap on Back opens them: the layout, the look of an unassigned half, the buzz and the backlight.
-- **The dolphin:** a dictation earns it 1 XP, a `/clear` 10.
+- **The dolphin:** a dictation earns it 1 XP, a `/clear` 10, within the 20 XP a day the firmware gives all the Flipper Apps Catalog's apps together.
 - **Bluetooth:** a keyboard to the computer, paired once, reconnecting by itself.
 - **USB:** with no Bluetooth link, hold Right and the cable takes over.
 - **Debugging:** breakpoints on the device from CLion, with no plugin.
