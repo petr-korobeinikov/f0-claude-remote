@@ -28,6 +28,13 @@
       "source": "petr-korobeinikov/skills",
       "sourceType": "github"
     },
+    "shell-snippet-fmt": {
+      "commit": "0885ee06de99a7ee952aad622287f2ac3f443242",
+      "computedHash": "7f3e4b027020a155548ae2f3a1a7ec9175837918ceeb2e8bd8d4f9bb629c5c14",
+      "skillPath": "skills/shell/shell-snippet-fmt/SKILL.md",
+      "source": "petr-korobeinikov/skills",
+      "sourceType": "github"
+    },
     "vcs-identity-check": {
       "commit": "a1d053a8d2f2d578649bfa17ee0e5e1a9a6cb086",
       "computedHash": "125f2487384fcf0559e2ef197020b46eb139187c4235e1fa8a6cdf1f4d125020",
