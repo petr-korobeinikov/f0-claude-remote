@@ -4,7 +4,7 @@ description: F0 Claude Remote is a Flipper Zero app that acts as a Bluetooth rem
 
 # F0 Claude Remote
 
-*Your voice runs Claude Code. Your Flipper Zero runs the shortcuts.*
+*Run a Claude Code session by voice and the Flipper's buttons.*
 
 ![The app's main screen on the device](assets/screenshot/main.png)
 

@@ -4,7 +4,7 @@
 
 # F0 Claude Remote
 
-*Your voice runs Claude Code. Your Flipper Zero runs the shortcuts.*
+*Run a Claude Code session by voice and the Flipper's buttons.*
 
 A Flipper Zero app that acts as a Bluetooth remote for Claude Code.
 

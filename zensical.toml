@@ -2,7 +2,7 @@
 
 [project]
 site_name = "F0 Claude Remote"
-site_description = "Your voice runs Claude Code. Your Flipper Zero runs the shortcuts."
+site_description = "Run a Claude Code session by voice and the Flipper's buttons."
 site_url = "https://petr-korobeinikov.github.io/f0-claude-remote/"
 site_dir = ".cache/site"
 extra_css = ["assets/stylesheet/snippet.css"]
@@ -81,7 +81,7 @@ toggle.icon = "lucide/moon"
 toggle.name = "Switch to system preference"
 
 [project.plugins.llmstxt]
-markdown_description = "Your voice runs Claude Code. Your Flipper Zero runs the shortcuts."
+markdown_description = "Run a Claude Code session by voice and the Flipper's buttons."
 full_output = "llms-full.txt"
 
 [project.plugins.llmstxt.sections]
