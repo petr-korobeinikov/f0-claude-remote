@@ -1,41 +1,48 @@
-A Bluetooth remote for Claude Code.
-Dictate with one button and run the session with the rest:
-send the prompt, stop a turn, pick from a menu,
-clear the conversation or change the effort,
-whatever the computer's keyboard layout.
+Claude Code takes dictation, but a session still asks for the keyboard:
+to send the prompt, stop a turn, pick from a menu,
+clear the conversation or change the effort.
+This app puts all of that on the Flipper's buttons.
 
-Text files on the SD card give the buttons other keys and labels.
-A button or the options switch between them,
-and a notice at launch names the first file with a mistake, and the mistake.
+To the computer the Flipper is a keyboard, so its keys go to the window in focus.
+It is paired over Bluetooth once and reconnects by itself after a drop.
+With no Bluetooth link, hold Right to go on over the USB cable.
 
-To the computer the Flipper is a keyboard, paired once,
-that reconnects by itself within a second of a drop.
-With no Bluetooth link, holding Right makes it a USB keyboard over the cable.
-When a button sends keys, it flashes on the screen and the status row names them.
-When dictation starts, the screen shows that it is listening.
-The device buzzes each time, unless the options turn that off.
-A tap on Back opens the options:
-the layout, the look of an unassigned half, the buzz and the backlight.
-A dictation earns the dolphin 1 XP and a /clear 10,
-within the 20 XP a day the firmware gives all the Flipper Apps Catalog's apps together.
+## Setup
+
+[Pair the Flipper](https://petr-korobeinikov.github.io/f0-claude-remote/guide/pairing/) with the computer.
+Then add
+[one block](https://petr-korobeinikov.github.io/f0-claude-remote/guide/claude-code-setup/)
+to Claude Code's keybindings.json for dictation, effort and /clear.
+Dictation also needs /voice hold, run once in Claude Code.
+The other buttons need no setup.
 
 ## Buttons
 
-In the built-in layout:
-
-- **OK, tap:** Enter, which sends the prompt or picks a menu's option
-- **OK, hold:** Ctrl+Q, held until the release, which dictates into the prompt
+- **OK, tap:** sends the prompt or picks a menu's option
+- **OK, hold:** dictates into the prompt until released
 - **Up and Down, tap:** the arrows, for message history and menus
 - **Left and Right, tap:** the arrows, for the effort slider and a dialog's tabs
-- **Right, hold:** Esc, which stops the turn
-- **Up, hold:** Ctrl+X, Ctrl+F, which sets effort to high
-- **Down, hold:** Ctrl+X, Ctrl+X, which sets effort to max
-- **Left, hold:** Ctrl+X, Ctrl+L, which runs /clear
-- **Back, tap:** nothing; it opens the options
-- **Back, hold:** nothing; it exits the app
+- **Right, hold:** stops the turn
+- **Up, hold:** sets effort to high
+- **Down, hold:** sets effort to max
+- **Left, hold:** runs /clear
+- **Back, tap:** opens the options
+- **Back, hold:** exits the app
 
-Dictation, effort and /clear take one block in Claude Code's keybindings.json.
-The documentation covers
-[pairing](https://petr-korobeinikov.github.io/f0-claude-remote/guide/pairing/),
-[the keybindings](https://petr-korobeinikov.github.io/f0-claude-remote/guide/claude-code-setup/)
-and [the layouts](https://petr-korobeinikov.github.io/f0-claude-remote/guide/layouts/).
+When a button sends keys, the device buzzes and the screen names what was sent.
+The buzz can be turned off in the options.
+
+A dictation earns the dolphin 1 XP and a /clear 10,
+within the 20 XP a day the firmware gives all the Flipper Apps Catalog's apps together.
+
+## Layouts
+
+A text file on the SD card gives the buttons other keys and labels,
+so they can run other commands of Claude Code.
+With several files, a button or the options switch between them.
+At launch the app names the first file with a mistake, and the mistake.
+
+There are
+[three files to start from](https://petr-korobeinikov.github.io/f0-claude-remote/guide/layouts/#examples),
+and [a Claude Code skill](https://petr-korobeinikov.github.io/f0-claude-remote/guide/layout-skill/)
+that composes a file by questions.
