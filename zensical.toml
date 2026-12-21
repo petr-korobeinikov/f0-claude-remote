@@ -24,6 +24,7 @@ nav = [
     { "Claude Code setup" = "guide/claude-code-setup.md" },
     { "Using the app" = "guide/using-the-remote.md" },
     { "Button layouts" = "guide/layouts.md" },
+    { "Layout skill" = "guide/layout-skill.md" },
     { "Troubleshooting" = "guide/troubleshooting.md" },
   ] },
   { "Domain" = "domain.md" },
@@ -93,6 +94,7 @@ Guide = [
   "guide/claude-code-setup.md",
   "guide/using-the-remote.md",
   "guide/layouts.md",
+  "guide/layout-skill.md",
   "guide/troubleshooting.md",
 ]
 Development = [

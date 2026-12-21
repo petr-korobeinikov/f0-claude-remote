@@ -9,6 +9,7 @@ other [actions](../domain.md#action) on a [tap](../domain.md#tap) and a [hold](.
 Back stays as it is: a tap opens the options, a hold exits the app.
 With no layout file the app uses the [built-in layout](../domain.md#built-in-layout), `Built-in`,
 as [Using the app](using-the-remote.md#buttons) gives it.
+The [layout skill](layout-skill.md) composes a file by questions.
 
 ## Where the files go
 
@@ -21,6 +22,8 @@ and with the first file by name that loads otherwise.
 Names are ordered by their bytes:
 `10-` before `20-`, and before `9-` too, a digit before a letter, a capital before a small letter.
 The files are read at launch and at each press of `next layout` or of the options' `Layout` row.
+So a file you add while the app runs can be moved to at once.
+An edit to the layout in use shows after you move to another layout and back, or exit the app and open it again.
 Make the folder yourself: the app only reads it.
 
 ## The file
@@ -161,7 +164,7 @@ and the tap or hold of a block not loaded looks as one no block names.
 A line `command:<name>` in `keybindings.json` runs `/<name>`.
 A file's lines join the `Chat` binding block from [Claude Code setup](claude-code-setup.md),
 on chords Claude Code does not bind itself:
-it takes Ctrl+X with Ctrl+A, Ctrl+B, Ctrl+E, Ctrl+K and Ctrl+S
+it takes Ctrl+X with Ctrl+A, Ctrl+B, Ctrl+E, Ctrl+K, Ctrl+R and Ctrl+S
 ([unbind default shortcuts](https://code.claude.com/docs/en/keybindings#unbind-default-shortcuts)).
 A chord names its area, then the verb: Ctrl+X, Ctrl+P for OpenSpec, then the command's letter.
 Ctrl+O is left out, as a terminal multiplexer may take it as its prefix.
