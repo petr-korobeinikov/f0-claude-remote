@@ -21,11 +21,11 @@ The Flipper's buttons do the rest, so voice and one hand run the whole session.
 
 ## Features
 
-- **Layouts:** a text file on the SD card gives each button a tap and a hold; a button or the options switch between them, and a file that does not load is named at launch with its line and why ([Button layouts](https://petr-korobeinikov.github.io/f0-claude-remote/guide/layouts/)).
+- **Layouts:** a text file on the SD card gives each button a tap and a hold; a button or the options switch between them, and a notice at launch names the first file with a mistake, and the mistake ([Button layouts](https://petr-korobeinikov.github.io/f0-claude-remote/guide/layouts/)).
 - **Dictation:** hold OK and speak; nothing is sent until you tap OK.
 - **Prompt:** Enter, the arrows, and Esc to stop a turn.
 - **Commands:** hold a button for `/clear` or the effort level.
-- **Feedback:** every action buzzes and flashes, and the status row names what it sent.
+- **Feedback:** when a button sends keys, it flashes on the screen and the status row names them; when dictation starts, the screen shows `Listening`. The device buzzes each time, unless the options turn that off.
 - **Options:** a tap on Back opens them: the layout, the look of an unassigned half, the buzz and the backlight.
 - **The dolphin:** a dictation earns it 1 XP, a `/clear` 10.
 - **Bluetooth:** a keyboard to the computer, paired once, reconnecting by itself.

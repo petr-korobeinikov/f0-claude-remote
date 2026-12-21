@@ -1,5 +1,5 @@
 ---
-description: Why USB is a hold on No link, why the console goes, and how the app switches, returns and leaves.
+description: Why USB is a hold on No link, why the console goes, and how the app switches, returns and exits.
 ---
 
 # USB
@@ -34,9 +34,9 @@ only from a press made on that same screen.
 `usb_hid` has one interface
 (firmware 1.5.1's sources: [`furi_hal_usb_hid.c`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/targets/f7/furi_hal/furi_hal_usb_hid.c#L156)),
 so the console goes while USB lasts,
-and `mise run launch` and frames over RPC wait for leaving it.
+and `mise run launch` and frames over RPC wait until the app gives USB back.
 On USB no `/dev/cu.usbmodemflip_*` exists and `mise run launch` fails,
-and leaving or returning brings both back
+and exiting or returning brings both back
 (seen: [usb-transport, tasks 6.1, 6.4 and 6.5](https://github.com/petr-korobeinikov/f0-claude-remote/blob/v0.4/openspec/changes/archive/2026-11-09-usb-transport/tasks.md)).
 
 ## The keyboard's name
@@ -53,17 +53,17 @@ and asks to allow the new accessory the first time
 (seen: [usb-transport, task 6.1](https://github.com/petr-korobeinikov/f0-claude-remote/blob/v0.4/openspec/changes/archive/2026-11-09-usb-transport/tasks.md);
 documented: [Apple](https://support.apple.com/en-us/102282)).
 
-## The switch, the return and leaving
+## The switch, the return and exiting
 
 | Step | Order |
 |---|---|
 | The switch | Free Bluetooth, empty the link queue, read the USB mode, unlock, switch, set the status callback |
 | The return | Clear the callback, restore the mode, empty the link queue, allocate Bluetooth |
-| Leaving, on USB | Clear the callback, restore the mode |
+| Exiting, on USB | Clear the callback, restore the mode |
 
 The mode's read, unlock, switch and restore are the stock order
 (firmware 1.5.1's sources: [`hid.c`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/applications/system/hid_app/hid.c#L177-L187)).
-Freeing Bluetooth is its [leaving](bluetooth.md#leaving).
+Freeing Bluetooth is its [exiting](bluetooth.md#exiting).
 
 The unlock is there for an open RPC session, which locks the switch
 (firmware 1.5.1's sources: [`rpc_cli.c`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/applications/services/rpc/rpc_cli.c#L49)):

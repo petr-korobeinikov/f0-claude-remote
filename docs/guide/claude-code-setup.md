@@ -1,10 +1,10 @@
 ---
-description: The one binding block Claude Code needs, and what else dictation needs on the Mac.
+description: The one binding block Claude Code needs, and what else dictation needs on the computer.
 ---
 
 # Claude Code setup
 
-Dictation, effort and `/clear` take one binding block in `keybindings.json`,
+[Dictation](../domain.md#dictation), [effort](../domain.md#effort) and `/clear` take one [binding block](../domain.md#binding-block) in `keybindings.json`,
 in Claude Code's config directory: `~/.claude`, or what `CLAUDE_CONFIG_DIR` names.
 It goes into the file's `bindings` array, or its lines into a `Chat` binding block already there,
 and the file reloads by itself:
@@ -21,10 +21,10 @@ and the file reloads by itself:
 }
 ```
 
-The device sends Ctrl chords rather than typed commands,
-since a Ctrl keystroke arrives the same under any keyboard layout.
+The device sends Ctrl [chords](../domain.md#chord) rather than typed commands,
+since a Ctrl keystroke arrives the same under any [keyboard layout](../domain.md#keyboard-layout).
 Enter, the arrows and Esc need nothing configured.
-Without the binding block, the chords leave the prompt and the conversation as they are.
+Without the binding block, Ctrl+Q and the chords leave the prompt and the conversation as they are.
 A layout file's own commands take lines of their own, as [Button layouts](layouts.md#keybindingsjson) gives them.
 
 Tried on Claude Code 2.1.311.
@@ -34,7 +34,7 @@ they run all the same.
 
 ## Dictation
 
-Ctrl+Q dictates from the Mac's own keyboard too,
+Ctrl+Q dictates from the computer's own keyboard too,
 since `voice:pushToTalk` takes one key.
 Dictation also needs `/voice hold`, once,
 and key repeat on, as macOS has it by default:

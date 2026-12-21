@@ -24,7 +24,7 @@ its log reading `Target: 7, API: 88.2`.
 a PIN lock drops its USB console, and the task fails.
 Its log reads `Launching app: /ext/apps/Bluetooth/f0_claude_remote.fap`,
 and the app opens across the whole display as `Claude Remote`, listed under Apps → Bluetooth.
-Holding Back leaves it.
+Holding Back exits it.
 
 Run ufbt through mise, from the repository root:
 

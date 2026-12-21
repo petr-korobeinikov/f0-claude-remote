@@ -6,12 +6,14 @@ whatever the computer's keyboard layout.
 
 Text files on the SD card give the buttons other keys and labels.
 A button or the options switch between them,
-and a file that does not load is named at launch with its line and why.
+and a notice at launch names the first file with a mistake, and the mistake.
 
 To the computer the Flipper is a keyboard, paired once,
 that reconnects by itself within a second of a drop.
 With no Bluetooth link, holding Right makes it a USB keyboard over the cable.
-Each action buzzes and flashes, and the status row names what it sent.
+When a button sends keys, it flashes on the screen and the status row names them.
+When dictation starts, the screen shows that it is listening.
+The device buzzes each time, unless the options turn that off.
 A tap on Back opens the options:
 the layout, the look of an unassigned half, the buzz and the backlight.
 A dictation earns the dolphin 1 XP and a /clear 10.
@@ -29,7 +31,7 @@ In the built-in layout:
 - **Down, hold:** Ctrl+X, Ctrl+X, which sets effort to max
 - **Left, hold:** Ctrl+X, Ctrl+L, which runs /clear
 - **Back, tap:** nothing; it opens the options
-- **Back, hold:** nothing; it leaves the app
+- **Back, hold:** nothing; it exits the app
 
 Dictation, effort and /clear take one block in Claude Code's keybindings.json.
 The documentation covers

@@ -4,53 +4,60 @@ description: How a text file on the SD card gives the buttons other keys and lab
 
 # Button layouts
 
-A layout of the buttons gives Up, Down, Left, Right and OK a tap and a hold each.
-Back stays as it is: the options on a tap, leaving on a hold.
-With no layout file the app uses the built-in layout, `Built-in`,
+A [layout file](../domain.md#layout-file) gives Up, Down, Left, Right and OK
+other [actions](../domain.md#action) on a [tap](../domain.md#tap) and a [hold](../domain.md#hold).
+Back stays as it is: a tap opens the options, a hold exits the app.
+With no layout file the app uses the [built-in layout](../domain.md#built-in-layout), `Built-in`,
 as [Using the app](using-the-remote.md#buttons) gives it.
 
 ## Where the files go
 
 Layout files lie in `apps_data/f0_claude_remote/layout/` on the SD card,
-under any names.
-A folder inside it, and a name that opens with a dot, as the Mac's `._` files do, are passed over.
+under any names in ASCII.
+A folder inside it, and a name that opens with a dot, as macOS's `._` files do, are passed over.
 
 The app opens with the file `next layout` or the options moved to last, if it loads,
 and with the first file by name that loads otherwise.
 Names are ordered by their bytes:
 `10-` before `20-`, and before `9-` too, a digit before a letter, a capital before a small letter.
 The files are read at launch and at each press of `next layout` or of the options' `Layout` row.
-The app never makes the folder and never writes to it.
+Make the folder yourself: the app only reads it.
 
 ## The file
 
-A file opens with its type, its version and its name, and then holds a block for each tap or hold it assigns.
+A file opens with its type, its version and its name, and then holds a [block](../domain.md#block) for each tap or hold it assigns.
 This is `30-read.txt`'s opening and first block:
 
 ```text
 --8<-- "docs/layouts/30-read.txt:1:9"
 ```
 
-- A line is a field: its name, a colon and a space, then its value to the line's end, LF or CRLF.
+- A line is a [field](../domain.md#field), written as its name, a colon and a space, then its value to the line's end, LF or CRLF.
+- The space after the colon is needed: without it the value loses its first letter, and `text:clear` shows as `lear`.
+- Any other space is part of the value: `action: up` with a space at its end is not taken, and `text` shows the space.
+- To give no `mark` or `text`, leave its line out: in a file with LF, `text:` with nothing after the colon takes the next line as its value, and the file does not load.
 - An empty line, a line that opens with `#` and a line with no colon are passed over.
-- A file is 4096 bytes at most.
 - The opening is `Filetype: Claude Remote Layout`, `Version: 1` and `Name:`, in this order.
 - `Name` is printable ASCII; the [status row](../domain.md#status-row) shows it, cut with `...` past 60 px.
 - A block is `button`, `gesture`, `action`, `mark` and `text`, in this order; `mark` and `text` may be left out.
-- Each button and gesture takes one block at most.
+- Give each button and gesture one block: with a second, the file does not load.
+- Keep the file within 4096 bytes: a larger one does not load.
 
 `button` reads `Up`, `Down`, `Left`, `Right` or `OK`, and `gesture` `tap` or `hold`.
 Field names and the opening's values are read as written;
 `button`, `gesture`, `action` and `mark` take either case.
+The specs [`layout-composing`](https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/openspec/specs/layout-composing/spec.md)
+and [`action-assigning`](https://github.com/petr-korobeinikov/f0-claude-remote/blob/develop/openspec/specs/action-assigning/spec.md) hold the whole form.
+
 A tap or a hold no block names does nothing,
-and its half of the ring shows the look the options' `Unassigned` picks, dots until changed.
+and its [half](../domain.md#half) of the [ring](../domain.md#ring) shows the look the options' `Unassigned` picks, dots until changed.
 
 ## Actions
 
 | `action` | Gives | On |
 |---|---|---|
 | Keys, as [Keys](#keys) names them | Sends them, in order | A tap or a hold |
-| `voice` | Dictates while held, as OK's hold does in the built-in layout | A hold only |
+| `voice` | Dictates until this same button is released, as OK's hold does in the built-in layout | A hold only |
 | `next layout` | Opens the next layout file | A tap or a hold |
 
 `next layout` opens the next file by name that loads, past the one in use, then round from the first.
@@ -104,7 +111,7 @@ the last three as [terminal conflicts](https://code.claude.com/docs/en/keybindin
 
 ## Labels
 
-`mark` is a picture, one of nine:
+`mark` names a [mark](../domain.md#mark), one of nine:
 
 | `mark` | Picture |
 |---|---|
@@ -140,10 +147,12 @@ A mistake costs either the whole file or one block:
 | `mark` none of the nine | `unknown mark` | The block |
 | `text` empty, or not printable ASCII | `text empty or not ASCII` | The block |
 
-A file with a mistake shows a notice at launch:
+At launch a [notice](../domain.md#notice) tells of one mistake, in the first file by name that has any,
+whichever layout the app opens with:
 `Layout not loaded` for a file, `Block not loaded` for a block,
-then the file's name and line, and the mistake's words.
-A tap of OK continues.
+then the file's name, the line if the mistake has one, and the mistake's words.
+Once it is fixed, the next launch tells of the next one, if any.
+A tap of OK goes on, and [Using the app](using-the-remote.md#screens) tells what else the screen does.
 The app opens with a layout that loads, or with `Built-in` where none does,
 and the tap or hold of a block not loaded looks as one no block names.
 

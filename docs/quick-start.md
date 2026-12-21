@@ -22,7 +22,7 @@ accept the request, and press OK in `Verify code` on the device.
 
 ## 3. Bind the keys
 
-Add this binding block to the `bindings` array of `~/.claude/keybindings.json`:
+Add this [binding block](domain.md#binding-block) to the `bindings` array of `~/.claude/keybindings.json`:
 
 ```json
 {
@@ -41,7 +41,7 @@ Then run `/voice hold` once in Claude Code.
 
 ## 4. Try it
 
-With a Claude Code session focused on the Mac:
+With a Claude Code session focused on the computer:
 
 1. Hold OK, and speak.
 2. Release OK.

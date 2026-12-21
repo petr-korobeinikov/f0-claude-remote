@@ -94,7 +94,7 @@ the report clears whatever the update answers,
 since a failed update only logs
 (firmware 1.5.1's sources: [`gatt.c`](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/targets/f7/ble_glue/furi_ble/gatt.c#L139-L144)).
 
-## Leaving
+## Exiting
 
 The app ends the link as the stock Remote does:
 disconnect, 200 ms for the second core to write its storage, the default key path, the default profile

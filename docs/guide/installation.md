@@ -24,8 +24,11 @@ The app then lives under Apps → Bluetooth on the device, as `Claude Remote`.
 
 To update, choose Update on the app under Installed.
 
-To remove, choose 🗑 on the app under Installed,
-then delete `apps_data/f0_claude_remote/` if it is left.
+To remove, first copy your layout files from `apps_data/f0_claude_remote/layout/` on the SD card,
+if you want to keep them.
+Then choose 🗑 on the app under Installed,
+and delete `apps_data/f0_claude_remote/` if it is left:
+it holds the pairing's keys, the options and the layout files.
 Then forget `Claude Remote` on the computer.
 
 ## From a Release
@@ -37,8 +40,10 @@ The app then lives under Apps → Bluetooth on the device, as `Claude Remote`.
 
 To update, upload the newer Release's file over the old one.
 
-To remove, delete `apps/Bluetooth/f0_claude_remote.fap`,
-and `apps_data/f0_claude_remote/`, which holds the pairing's keys and the options.
+To remove, first copy your layout files as above,
+if you want to keep them.
+Then delete `apps/Bluetooth/f0_claude_remote.fap`
+and `apps_data/f0_claude_remote/`.
 Then forget `Claude Remote` on the computer.
 
 ## From the source
@@ -58,5 +63,5 @@ and `mise run launch` builds the app, uploads it to `apps/Bluetooth/` and starts
 
 To update, `git pull` and run the last three again.
 
-To remove, delete the app and its keys as for a Release,
+To remove, delete the app and its folder as for a Release,
 and the clone, which holds the SDK and the build.
