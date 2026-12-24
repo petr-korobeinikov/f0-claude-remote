@@ -47,17 +47,16 @@ static const struct {
     ViewRectangle preview;
     ViewRectangle cursor;
     ViewPoint name;
-    /* The text sits 1 px above the outline's middle, where the g of Backlight clears its bottom. */
     ViewPoint word;
     ViewPoint layout_name;
     ViewPoint right_arrow;
 } view_options_row_items = {
-    .preview = {.x = 90, .y = 2, .width = 25, .height = 9},
-    .cursor = {.x = 1, .y = 0, .width = 125, .height = 13},
-    .name = {.x = 5, .y = 9},
-    .word = {.x = 102, .y = 9},
-    .layout_name = {.x = 81, .y = 9},
-    .right_arrow = {.x = 120, .y = 2},
+    .preview = {.x = 89, .y = 3, .width = 25, .height = 9},
+    .cursor = {.x = 1, .y = 0, .width = 125, .height = 15},
+    .name = {.x = 5, .y = 11},
+    .word = {.x = 101, .y = 11},
+    .layout_name = {.x = 80, .y = 11},
+    .right_arrow = {.x = 118, .y = 4},
 };
 
 static const int32_t view_options_row_height = 15;
@@ -68,7 +67,7 @@ static const struct {
     ViewRectangle area;
     int32_t dot_spacing;
 } view_options_track = {
-    .area = {.x = 127, .y = 16, .width = 1, .height = 43},
+    .area = {.x = 127, .y = 16, .width = 1, .height = 45},
     .dot_spacing = 2,
 };
 
@@ -160,8 +159,8 @@ static void view_options_draw_layout(
 }
 
 static const ViewOptionsKind view_options_kinds[OptionListRowKindMAX] = {
-    [OptionListRowKindOption] = {.draw = view_options_draw_option, .left_arrow = {.x = 80, .y = 2}},
-    [OptionListRowKindLayout] = {.draw = view_options_draw_layout, .left_arrow = {.x = 38, .y = 2}},
+    [OptionListRowKindOption] = {.draw = view_options_draw_option, .left_arrow = {.x = 80, .y = 4}},
+    [OptionListRowKindLayout] = {.draw = view_options_draw_layout, .left_arrow = {.x = 38, .y = 4}},
 };
 
 static void
