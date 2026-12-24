@@ -51,7 +51,7 @@ static const struct {
     ViewPoint layout_name;
     ViewPoint right_arrow;
 } view_options_row_items = {
-    .preview = {.x = 89, .y = 3, .width = 25, .height = 9},
+    .preview = {.x = 89, .y = 2, .width = 25, .height = 11},
     .cursor = {.x = 1, .y = 0, .width = 125, .height = 15},
     .name = {.x = 5, .y = 11},
     .word = {.x = 101, .y = 11},

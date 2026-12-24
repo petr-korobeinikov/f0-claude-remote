@@ -80,6 +80,7 @@ static const ViewRingPlate view_main_up_plate = {
             .widths = view_main_up_widths,
             .width_count = COUNT_OF(view_main_up_widths),
             .least = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 11},
+            .unassigned = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 11},
         },
 };
 
@@ -93,6 +94,7 @@ static const ViewRingPlate view_main_down_plate = {
             .widths = view_main_down_widths,
             .width_count = COUNT_OF(view_main_down_widths),
             .least = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 11},
+            .unassigned = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 11},
         },
 };
 
@@ -106,6 +108,7 @@ static const ViewRingPlate view_main_left_plate = {
             .widths = view_main_left_widths,
             .width_count = COUNT_OF(view_main_left_widths),
             .least = {[LayoutGestureTap] = 8, [LayoutGestureHold] = 9},
+            .unassigned = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 11},
         },
 };
 
@@ -119,6 +122,7 @@ static const ViewRingPlate view_main_right_plate = {
             .widths = view_main_right_widths,
             .width_count = COUNT_OF(view_main_right_widths),
             .least = {[LayoutGestureTap] = 8, [LayoutGestureHold] = 9},
+            .unassigned = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 9},
         },
 };
 

@@ -60,7 +60,9 @@ static void view_ok_button_draw_half(Canvas* canvas, LayoutGesture gesture, Colo
 static void
     view_ok_button_draw_unassigned(Canvas* canvas, LayoutGesture gesture, UnassignedLook look) {
     ViewUnassignedHalf half = view_unassigned_half(&view_ok_button.face);
-    half.cross = view_ok_button.middles[gesture];
+
+    const ViewPoint* middle = &view_ok_button.middles[gesture];
+    half.cross = (ViewRectangle){.x = middle->x, .y = middle->y, .width = 1, .height = 1};
 
     if(gesture == LayoutGestureHold) {
         half.sum_max = view_ok_button.diagonal - view_ok_button.dots_gap;

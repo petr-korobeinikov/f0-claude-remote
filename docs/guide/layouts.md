@@ -128,7 +128,7 @@ the last three as [terminal conflicts](https://code.claude.com/docs/en/keybindin
 OK shows the mark alone, and the text only after `Sent:` in the status row.
 A tap or a hold shows the mark, then the text, and the two share their half, each as wide as it needs.
 When both do not fit, the narrower stays whole and the wider is cut with `...`, or each is cut in half the plate.
-A half no block names narrows to its least.
+A half no block names leaves the other as much room as it needs.
 
 ## Mistakes
 

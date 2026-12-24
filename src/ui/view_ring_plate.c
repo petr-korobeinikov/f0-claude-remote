@@ -42,12 +42,14 @@ static PlateFitLabel view_ring_plate_fit_label(bool has_mark, bool has_text, siz
  * fewer than its pixels, changes no width the core answers (view_fit.c). */
 static void view_ring_plate_label_measure(
     Canvas* canvas,
-    const LayoutLabel* label,
+    const LayoutCell* cell,
     size_t most,
     PlateFitLabel* measured) {
+    const LayoutLabel* label = &cell->label;
     size_t width = view_label_width(canvas, label, most);
     *measured =
         view_ring_plate_fit_label(view_mark_icon(label->mark) != NULL, label->text != NULL, width);
+    measured->unassigned = !layout_cell_assigned(cell);
 }
 
 static void view_ring_plate_draw_label(
@@ -104,7 +106,7 @@ void view_ring_plate_draw(
     PlateFitLabel measured[LayoutGestureMAX];
 
     for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
-        view_ring_plate_label_measure(canvas, &cells[gesture].label, most, &measured[gesture]);
+        view_ring_plate_label_measure(canvas, &cells[gesture], most, &measured[gesture]);
     }
 
     size_t widths[LayoutGestureMAX];

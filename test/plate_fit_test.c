@@ -5,6 +5,10 @@ static const PlateFitRange up_widths[] = {
     {.least = 22, .most = 62},
 };
 
+static const PlateFitRange left_widths[] = {
+    {.least = 17, .most = 37},
+};
+
 static const PlateFitRange right_widths[] = {
     {.least = 17, .most = 17},
     {.least = 25, .most = 25},
@@ -19,12 +23,21 @@ static const PlateFitPlate up_plate = {
     .widths = up_widths,
     .width_count = sizeof(up_widths) / sizeof(up_widths[0]),
     .least = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 11},
+    .unassigned = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 11},
+};
+
+static const PlateFitPlate left_plate = {
+    .widths = left_widths,
+    .width_count = sizeof(left_widths) / sizeof(left_widths[0]),
+    .least = {[LayoutGestureTap] = 8, [LayoutGestureHold] = 9},
+    .unassigned = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 11},
 };
 
 static const PlateFitPlate right_plate = {
     .widths = right_widths,
     .width_count = sizeof(right_widths) / sizeof(right_widths[0]),
     .least = {[LayoutGestureTap] = 8, [LayoutGestureHold] = 9},
+    .unassigned = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 9},
 };
 
 static PlateFitLabel mark(size_t width) {
@@ -33,6 +46,10 @@ static PlateFitLabel mark(size_t width) {
 
 static PlateFitLabel text(size_t width) {
     return (PlateFitLabel){.before = 2, .width = width, .after = 3};
+}
+
+static PlateFitLabel unassigned(void) {
+    return (PlateFitLabel){.unassigned = true};
 }
 
 static void test_the_widest_is_the_last_width(void) {
@@ -101,6 +118,50 @@ static void test_the_narrower_label_past_every_width_stays_whole(void) {
     assert(widths[LayoutGestureHold] == 9);
 }
 
+static void test_an_unassigned_half_takes_its_own_width(void) {
+    PlateFitLabel labels[LayoutGestureMAX] = {
+        [LayoutGestureTap] = unassigned(),
+        [LayoutGestureHold] = text(14),
+    };
+    size_t widths[LayoutGestureMAX];
+    plate_fit(&left_plate, labels, widths);
+    assert(widths[LayoutGestureTap] == 11);
+    assert(widths[LayoutGestureHold] == 19);
+
+    labels[LayoutGestureHold] = text(21);
+    plate_fit(&left_plate, labels, widths);
+    assert(widths[LayoutGestureTap] == 11);
+    assert(widths[LayoutGestureHold] == 26);
+
+    labels[LayoutGestureTap] = mark(4);
+    labels[LayoutGestureHold] = unassigned();
+    plate_fit(&left_plate, labels, widths);
+    assert(widths[LayoutGestureTap] == 8);
+    assert(widths[LayoutGestureHold] == 11);
+}
+
+static void test_an_unassigned_half_gives_a_long_label_its_room(void) {
+    PlateFitLabel labels[LayoutGestureMAX] = {
+        [LayoutGestureTap] = unassigned(),
+        [LayoutGestureHold] = text(22),
+    };
+    size_t widths[LayoutGestureMAX];
+    plate_fit(&left_plate, labels, widths);
+    assert(widths[LayoutGestureTap] == 8);
+    assert(widths[LayoutGestureHold] == 27);
+}
+
+static void test_two_unassigned_halves_take_the_next_width(void) {
+    PlateFitLabel labels[LayoutGestureMAX] = {
+        [LayoutGestureTap] = unassigned(),
+        [LayoutGestureHold] = unassigned(),
+    };
+    size_t widths[LayoutGestureMAX];
+    plate_fit(&right_plate, labels, widths);
+    assert(widths[LayoutGestureTap] == 11);
+    assert(widths[LayoutGestureHold] == 14);
+}
+
 static void test_labels_too_wide_together_halve_the_plate(void) {
     PlateFitLabel labels[LayoutGestureMAX] = {
         [LayoutGestureTap] = text(30),
@@ -129,6 +190,9 @@ int main(void) {
     test_run(test_empty_labels_are_raised_to_the_least);
     test_run(test_labels_between_widths_take_the_next);
     test_run(test_the_narrower_label_past_every_width_stays_whole);
+    test_run(test_an_unassigned_half_takes_its_own_width);
+    test_run(test_an_unassigned_half_gives_a_long_label_its_room);
+    test_run(test_two_unassigned_halves_take_the_next_width);
     test_run(test_labels_too_wide_together_halve_the_plate);
     test_run(test_a_label_overflowing_its_margins_centers_on_its_half);
 
