@@ -43,7 +43,7 @@ static const struct {
     .plate = {.x = 78, .y = 46, .width = 45},
     .hold_mark = {.x = 81, .y = 48},
     .hold_text = {.x = 92, .y = 55},
-    .tap_mark = {.x = 113, .y = 48},
+    .tap_mark = {.x = 112, .y = 48},
     .hold_width = 33,
 };
 
