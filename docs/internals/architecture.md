@@ -73,7 +73,6 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/ui/view_mark.h`, `src/ui/view_mark.c` | Gives a label's mark its picture |
 | `src/ui/view_line.h`, `src/ui/view_line.c` | Places a picture or a text on a line of the small font |
 | `src/ui/view_fit.h`, `src/ui/view_fit.c` | Cuts a text to a width |
-| `src/ui/view_layout_name.h`, `src/ui/view_layout_name.c` | Gives the width a layout's name is cut to |
 | `src/ui/view_point.h`, `src/ui/view_point.c` | Draws a picture or a text at a position, or moves it |
 | `src/ui/view_rectangle.h`, `src/ui/view_rectangle.c` | Draws a rectangle, or places a shape by it |
 | `src/ui/view_segment.h`, `src/ui/view_segment.c` | Draws a line segment |
