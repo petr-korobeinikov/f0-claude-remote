@@ -125,6 +125,42 @@ static void layout_reader_reject_block(
     }
 }
 
+/* False for a cell not whole. A mistake does not end the reading: a field left unread would stand
+ * where the next block's button is read. */
+static bool layout_reader_read_cell(
+    LayoutReader* layout_reader,
+    LayoutSource* source,
+    LayoutGesture gesture,
+    LayoutCell* cell,
+    LayoutRejection* rejection) {
+    const char* value = NULL;
+    LayoutRejectionReason reason = LayoutRejectionReasonAction;
+
+    if(layout_source_read(source, "action", &value) == LayoutSourceReadValue) {
+        reason = layout_reader_take_action(layout_reader, value, gesture, cell);
+    }
+
+    bool whole = reason == LayoutRejectionReasonNone;
+
+    if(!whole) {
+        layout_reader_reject_block(source, reason, rejection);
+    }
+
+    if(layout_source_read(source, "mark", &value) == LayoutSourceReadValue &&
+       !layout_vocabulary_mark(value, &cell->label.mark)) {
+        layout_reader_reject_block(source, LayoutRejectionReasonMark, rejection);
+        whole = false;
+    }
+
+    if(layout_source_read(source, "text", &value) == LayoutSourceReadValue &&
+       !layout_reader_take_text(layout_reader, value, &cell->label.text)) {
+        layout_reader_reject_block(source, LayoutRejectionReasonText, rejection);
+        whole = false;
+    }
+
+    return whole;
+}
+
 /* False for a pair named before, whole or not, which rejects the file. It is told at its gesture,
  * where the pair is whole and the last read is the mistake's own. */
 static bool layout_reader_read_block(
@@ -154,41 +190,15 @@ static bool layout_reader_read_block(
     }
 
     LayoutCell cell = {.action = ActionNone};
-    LayoutRejectionReason action = LayoutRejectionReasonAction;
+    bool whole = layout_reader_read_cell(layout_reader, source, gesture, &cell, rejection);
 
-    if(layout_source_read(source, "action", &value) == LayoutSourceReadValue) {
-        action = layout_reader_take_action(layout_reader, value, gesture, &cell);
+    if(paired) {
+        layout_reader->named[button][gesture] = true;
+
+        if(whole) {
+            layout_reader_keep_cell(layout_reader, button, gesture, &cell);
+        }
     }
-
-    bool whole = action == LayoutRejectionReasonNone;
-
-    if(!whole) {
-        layout_reader_reject_block(source, action, rejection);
-    }
-
-    if(layout_source_read(source, "mark", &value) == LayoutSourceReadValue &&
-       !layout_vocabulary_mark(value, &cell.label.mark)) {
-        layout_reader_reject_block(source, LayoutRejectionReasonMark, rejection);
-        whole = false;
-    }
-
-    if(layout_source_read(source, "text", &value) == LayoutSourceReadValue &&
-       !layout_reader_take_text(layout_reader, value, &cell.label.text)) {
-        layout_reader_reject_block(source, LayoutRejectionReasonText, rejection);
-        whole = false;
-    }
-
-    if(!paired) {
-        return true;
-    }
-
-    layout_reader->named[button][gesture] = true;
-
-    if(!whole) {
-        return true;
-    }
-
-    layout_reader_keep_cell(layout_reader, button, gesture, &cell);
 
     return true;
 }
