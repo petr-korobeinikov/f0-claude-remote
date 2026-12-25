@@ -116,12 +116,19 @@ static Action keymap_tap_options(Keymap* keymap, Button button) {
     return option_choice_tap(keymap->option_choice, button);
 }
 
+static bool keymap_exits(Button button, KeymapEvent event) {
+    return button == ButtonBack && event == KeymapEventHold;
+}
+
+static Action keymap_exit_action(Button button, KeymapEvent event) {
+    return keymap_exits(button, event) ? ActionExit : ActionNone;
+}
+
 static bool keymap_ends_notice(Button button, KeymapEvent event) {
     return button == keymap_notice_button && event == KeymapEventTap;
 }
 
-static Action
-    keymap_handle_overlay(Keymap* keymap, Button button, KeymapEvent event, bool exiting) {
+static Action keymap_handle_overlay(Keymap* keymap, Button button, KeymapEvent event) {
     switch(keymap->overlay) {
     case OverlayNone:
         break;
@@ -139,35 +146,39 @@ static Action
         break;
     }
 
-    return exiting ? ActionExit : ActionNone;
+    return keymap_exit_action(button, event);
 }
 
-static Action keymap_handle_mode(Keymap* keymap, Button button, KeymapEvent event, bool exiting) {
-    bool voice_button_released = button == keymap->voice_button && event == KeymapEventRelease;
+static Action keymap_handle_main(Keymap* keymap, Button button, KeymapEvent event) {
+    if(event == KeymapEventPress) {
+        keymap->legend = false;
+    }
+
+    if(button == ButtonBack) {
+        if(event == KeymapEventTap) {
+            keymap_set_overlay(keymap, OverlayOptions);
+        }
+
+        return keymap_exit_action(button, event);
+    }
+
     const LayoutCell* cell = keymap_layout_cell(keymap, button, event);
+    if(cell->action == ActionVoiceStart) {
+        keymap->voice_button = button;
+        keymap_set_mode(keymap, ModeVoice);
+    }
+
+    keymap->action_cell = cell;
+
+    return cell->action;
+}
+
+static Action keymap_handle_mode(Keymap* keymap, Button button, KeymapEvent event) {
+    bool voice_button_released = button == keymap->voice_button && event == KeymapEventRelease;
 
     switch(keymap->mode) {
     case ModeMain:
-        if(event == KeymapEventPress) {
-            keymap->legend = false;
-        }
-
-        if(button == ButtonBack) {
-            if(event == KeymapEventTap) {
-                keymap_set_overlay(keymap, OverlayOptions);
-            }
-
-            break;
-        }
-
-        if(cell->action == ActionVoiceStart) {
-            keymap->voice_button = button;
-            keymap_set_mode(keymap, ModeVoice);
-        }
-
-        keymap->action_cell = cell;
-
-        return cell->action;
+        return keymap_handle_main(keymap, button, event);
     case ModeVoice:
         if(!voice_button_released) {
             return ActionNone;
@@ -202,7 +213,7 @@ static Action keymap_handle_mode(Keymap* keymap, Button button, KeymapEvent even
         return ActionStartOver;
     }
 
-    return exiting ? ActionExit : ActionNone;
+    return keymap_exit_action(button, event);
 }
 
 Keymap* keymap_alloc(const Layout* layout, bool notice, OptionChoice* option_choice) {
@@ -229,7 +240,6 @@ Action keymap_handle(Keymap* keymap, Button button, KeymapEvent event) {
     keymap_forget_answer(keymap);
 
     bool gesture = event == KeymapEventTap || event == KeymapEventHold;
-    bool exiting = button == ButtonBack && event == KeymapEventHold;
 
     if(event == KeymapEventPress) {
         keymap->pressed[button] = true;
@@ -241,15 +251,15 @@ Action keymap_handle(Keymap* keymap, Button button, KeymapEvent event) {
      * begun on another screen would act here on a press meant for that one: starting over, then
      * Enter or voice on the main screen. Back's hold only exits, which every screen but voice
      * allows. */
-    if(gesture && !keymap->pressed[button] && !exiting) {
+    if(gesture && !keymap->pressed[button] && !keymap_exits(button, event)) {
         return ActionNone;
     }
 
     if(keymap->overlay != OverlayNone) {
-        return keymap_handle_overlay(keymap, button, event, exiting);
+        return keymap_handle_overlay(keymap, button, event);
     }
 
-    return keymap_handle_mode(keymap, button, event, exiting);
+    return keymap_handle_mode(keymap, button, event);
 }
 
 /* ModeStopped stays: stopping waits for the radio to go idle (furi_hal_bt.c:261-267), and stopping
