@@ -88,6 +88,11 @@ static void options_file_write(const OptionsFile* options_file) {
 OptionsFile* options_file_alloc(void) {
     OptionsFile* options_file = malloc(sizeof(OptionsFile));
     options_file->storage = furi_record_open(RECORD_STORAGE);
+
+    for(Option option = 0; option < OptionMAX; option++) {
+        options_file->options[option] = 0;
+    }
+
     options_file->layout = furi_string_alloc();
 
     return options_file;
