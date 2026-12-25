@@ -127,10 +127,7 @@ static const ViewRingPlate view_main_right_plate = {
 };
 
 static void view_main_draw_legend(Canvas* canvas) {
-    ViewPlate hold = view_plate_narrowed(&view_main_legend.plate, view_main_legend.hold_width);
-
-    view_plate_draw_cleared_outline(canvas, &view_main_legend.plate);
-    view_plate_draw_fill(canvas, &hold);
+    view_plate_draw_split(canvas, &view_main_legend.plate, view_main_legend.hold_width);
     view_plate_draw_white_str(canvas, &view_main_legend.hold_text, "HOLD");
     view_point_draw_str(canvas, &view_main_legend.tap_text, "TAP");
 }
@@ -144,19 +141,13 @@ static void view_main_draw_ring(
     view_point_draw_icon(canvas, &view_main_recess, &I_recess);
     view_ring_plate_draw(canvas, &view_main_up_plate, layout, flash, look);
     view_ring_plate_draw(canvas, &view_main_down_plate, layout, flash, look);
-}
-
-static void view_main_draw_side_actions(
-    Canvas* canvas,
-    const Layout* layout,
-    const LayoutCell* flash,
-    UnassignedLook look) {
-    ViewPlate hold = view_plate_narrowed(&view_main_back.plate, view_main_back.hold_width);
-
     view_ring_plate_draw(canvas, &view_main_left_plate, layout, flash, look);
     view_ring_plate_draw(canvas, &view_main_right_plate, layout, flash, look);
-    view_plate_draw_cleared_outline(canvas, &view_main_back.plate);
-    view_plate_draw_fill(canvas, &hold);
+    view_ok_button_draw(canvas, layout, flash, look);
+}
+
+static void view_main_draw_back(Canvas* canvas) {
+    view_plate_draw_split(canvas, &view_main_back.plate, view_main_back.hold_width);
     view_plate_draw_white_icon(canvas, &view_main_back.hold_mark, &I_back);
     view_plate_draw_white_str(canvas, &view_main_back.hold_text, "exit");
     view_point_draw_icon(canvas, &view_main_back.tap_mark, &I_options);
@@ -180,6 +171,5 @@ void view_main_draw(Canvas* canvas, const ViewState* state) {
 
     UnassignedLook look = (UnassignedLook)state->options[OptionUnassigned];
     view_main_draw_ring(canvas, state->layout, state->flash, look);
-    view_ok_button_draw(canvas, state->layout, state->flash, look);
-    view_main_draw_side_actions(canvas, state->layout, state->flash, look);
+    view_main_draw_back(canvas);
 }

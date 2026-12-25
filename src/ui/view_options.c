@@ -34,7 +34,7 @@ static const struct {
     ViewPoint hold_text;
     ViewPoint tap_text;
     size_t hold_width;
-} view_options_legend = {
+} view_options_back = {
     .plate = {.x = 63, .y = 0, .width = 64},
     .hold_mark = {.x = 66, .y = 2},
     .hold_text = {.x = 77, .y = 9},
@@ -121,15 +121,11 @@ static const ViewOptionsRow view_options_rows[OptionMAX] = {
     [OptionUnassigned] = {.name = "Unassigned", .draw_value = view_options_draw_preview},
 };
 
-static void view_options_draw_plate(Canvas* canvas) {
-    ViewPlate hold =
-        view_plate_narrowed(&view_options_legend.plate, view_options_legend.hold_width);
-
-    view_plate_draw_cleared_outline(canvas, &view_options_legend.plate);
-    view_plate_draw_fill(canvas, &hold);
-    view_plate_draw_white_icon(canvas, &view_options_legend.hold_mark, &I_back);
-    view_plate_draw_white_str(canvas, &view_options_legend.hold_text, "EXIT");
-    view_point_draw_str(canvas, &view_options_legend.tap_text, "BACK");
+static void view_options_draw_back(Canvas* canvas) {
+    view_plate_draw_split(canvas, &view_options_back.plate, view_options_back.hold_width);
+    view_plate_draw_white_icon(canvas, &view_options_back.hold_mark, &I_back);
+    view_plate_draw_white_str(canvas, &view_options_back.hold_text, "EXIT");
+    view_point_draw_str(canvas, &view_options_back.tap_text, "BACK");
 }
 
 static void view_options_draw_option(
@@ -199,7 +195,7 @@ void view_options_draw(Canvas* canvas, const ViewState* state) {
     ViewPoint origin = {.x = 0, .y = view_options_track.area.y};
 
     canvas_set_font(canvas, FontSecondary);
-    view_options_draw_plate(canvas);
+    view_options_draw_back(canvas);
 
     for(size_t row = state->first_shown_row; row < option_list->row_count && row < shown_end;
         row++) {
