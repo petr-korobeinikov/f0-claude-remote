@@ -69,7 +69,7 @@ and the battery stands in its place as the device's status bar draws it, the lig
 
 ![The options](../assets/screenshot/options-bt.png)
 
-**[`Options`](../domain.md#options)** open with a tap on Back from the main screen, where a gear ends Back's plate.
+**[`Options`](../domain.md#options)** open with a tap on Back from the main screen, where two sliders end Back's plate.
 `Vibration` and `Backlight` are `On` until they are changed;
 while a layout file gives the buttons, `Layout` leads them, as [Button layouts](layouts.md#from-the-options) tells.
 A tap on Down moves the outline to the next row and Up to the one before, round the ends,
