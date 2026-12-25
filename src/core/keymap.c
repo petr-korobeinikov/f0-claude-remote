@@ -163,6 +163,7 @@ static Action keymap_handle_main(Keymap* keymap, Button button, KeymapEvent even
     }
 
     const LayoutCell* cell = keymap_layout_cell(keymap, button, event);
+
     if(cell->action == ActionVoiceStart) {
         keymap->voice_button = button;
         keymap_set_mode(keymap, ModeVoice);

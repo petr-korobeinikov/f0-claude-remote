@@ -114,7 +114,6 @@ static void app_perform(App* app, Action action) {
     /* The confirm goes before the hand-over: it ends a `Sent:` and a flash, which name the
      * cells of the layout before. */
     const Layout* layout = layout_choice_next(app->layout_choice, action);
-
     screen_confirm(
         app->screen,
         cell,
@@ -211,6 +210,7 @@ App* app_alloc(void) {
         options_file_read_layout(app->options_file),
         &layout_builtin,
         &app->layout_notice);
+
     app->option_choice =
         option_choice_alloc(option_list_builtin_for(layout_choice_in_use(app->layout_choice)));
 

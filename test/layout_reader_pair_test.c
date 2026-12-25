@@ -11,7 +11,7 @@ static const Layout*
         {"Version", "1"},
         {"Name", name},
     };
-    LayoutSource* source = layout_source_fake_alloc(fields, sizeof(fields) / sizeof(fields[0]));
+    LayoutSource* source = layout_source_fake_alloc(fields, test_count(fields));
     LayoutRejection rejection;
     const Layout* layout = layout_reader_pair_read(layout_reader_pair, source, &rejection);
     layout_source_fake_free(source);
@@ -27,7 +27,7 @@ static void assert_rejects(LayoutReaderPair* layout_reader_pair) {
         {"Name", "rejected"},
         {"color", "black"},
     };
-    LayoutSource* source = layout_source_fake_alloc(fields, sizeof(fields) / sizeof(fields[0]));
+    LayoutSource* source = layout_source_fake_alloc(fields, test_count(fields));
     LayoutRejection rejection;
     assert(layout_reader_pair_read(layout_reader_pair, source, &rejection) == NULL);
     assert(rejection.reason == LayoutRejectionReasonField);

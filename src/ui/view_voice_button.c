@@ -23,6 +23,7 @@ void view_voice_button_draw_hint(
 
     if(arrow == NULL) {
         view_line_draw_str(canvas, hint->ok_x, top, hint->ok_text);
+
         return;
     }
 

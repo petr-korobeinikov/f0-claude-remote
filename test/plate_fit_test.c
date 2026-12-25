@@ -21,21 +21,21 @@ static const PlateFitRange right_widths[] = {
 
 static const PlateFitPlate up_plate = {
     .widths = up_widths,
-    .width_count = sizeof(up_widths) / sizeof(up_widths[0]),
+    .width_count = test_count(up_widths),
     .least = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 11},
     .unassigned = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 11},
 };
 
 static const PlateFitPlate left_plate = {
     .widths = left_widths,
-    .width_count = sizeof(left_widths) / sizeof(left_widths[0]),
+    .width_count = test_count(left_widths),
     .least = {[LayoutGestureTap] = 8, [LayoutGestureHold] = 9},
     .unassigned = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 11},
 };
 
 static const PlateFitPlate right_plate = {
     .widths = right_widths,
-    .width_count = sizeof(right_widths) / sizeof(right_widths[0]),
+    .width_count = test_count(right_widths),
     .least = {[LayoutGestureTap] = 8, [LayoutGestureHold] = 9},
     .unassigned = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 9},
 };

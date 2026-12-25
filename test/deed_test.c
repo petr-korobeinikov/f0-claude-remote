@@ -1,15 +1,6 @@
+#include "action_list.h"
 #include "deed.h"
 #include "test.h"
-
-static const Action deed_test_rest[] = {
-    ActionNone,
-    ActionVoiceStop,
-    ActionExit,
-    ActionGiveUp,
-    ActionStartOver,
-    ActionNextLayout,
-    ActionPreviousLayout,
-};
 
 static void test_voice_start_earns_a_dictation(void) {
     assert(deed_earned(ActionVoiceStart, true) == DeedDictation);
@@ -25,9 +16,15 @@ static void test_a_sent_action_that_does_not_clear_earns_nothing(void) {
 }
 
 static void test_the_rest_earn_nothing(void) {
-    for(size_t i = 0; i < sizeof(deed_test_rest) / sizeof(deed_test_rest[0]); i++) {
-        assert(deed_earned(deed_test_rest[i], true) == DeedNone);
-        assert(deed_earned(deed_test_rest[i], false) == DeedNone);
+    for(size_t i = 0; i < test_count(action_list); i++) {
+        Action action = action_list[i];
+
+        if(action == ActionVoiceStart || action == ActionSend) {
+            continue;
+        }
+
+        assert(deed_earned(action, true) == DeedNone);
+        assert(deed_earned(action, false) == DeedNone);
     }
 }
 

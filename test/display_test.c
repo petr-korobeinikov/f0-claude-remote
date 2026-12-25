@@ -9,13 +9,13 @@ static const Mode display_test_offering[] = {
 };
 
 static void test_lit_while_the_link_is_held_or_offered(void) {
-    for(size_t i = 0; i < sizeof(display_test_offering) / sizeof(display_test_offering[0]); i++) {
+    for(size_t i = 0; i < test_count(display_test_offering); i++) {
         assert(display_light(display_test_offering[i], true) == DisplayLightOn);
     }
 }
 
 static void test_left_to_the_device_with_backlight_auto(void) {
-    for(size_t i = 0; i < sizeof(display_test_offering) / sizeof(display_test_offering[0]); i++) {
+    for(size_t i = 0; i < test_count(display_test_offering); i++) {
         assert(display_light(display_test_offering[i], false) == DisplayLightAuto);
     }
 }

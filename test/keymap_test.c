@@ -296,7 +296,11 @@ static void test_press_before_a_layout_set_never_acts(void) {
 }
 
 static void test_tap_and_hold_answer_their_own_cell(void) {
-    for(Button button = 0; button < ButtonBack; button++) {
+    for(Button button = 0; button < ButtonMAX; button++) {
+        if(button == ButtonBack) {
+            continue;
+        }
+
         OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = keymap_test_alloc_connected(option_choice);
         keymap_handle(keymap, button, KeymapEventPress);
@@ -462,7 +466,7 @@ static void test_release_ok_stops_voice_once(void) {
 static void test_voice_ends_on_its_buttons_release(void) {
     Button buttons[] = {ButtonUp, ButtonDown};
 
-    for(size_t i = 0; i < sizeof(buttons) / sizeof(buttons[0]); i++) {
+    for(size_t i = 0; i < test_count(buttons); i++) {
         OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = keymap_test_alloc_voice_layout(option_choice);
         keymap_handle(keymap, buttons[i], KeymapEventPress);
@@ -479,7 +483,7 @@ static void test_voice_ends_on_its_buttons_release(void) {
 static void test_voice_answers_its_button(void) {
     Button buttons[] = {ButtonUp, ButtonDown};
 
-    for(size_t i = 0; i < sizeof(buttons) / sizeof(buttons[0]); i++) {
+    for(size_t i = 0; i < test_count(buttons); i++) {
         OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = keymap_test_alloc_voice_layout(option_choice);
         keymap_handle(keymap, buttons[i], KeymapEventPress);
@@ -862,7 +866,7 @@ static void test_right_held_elsewhere_takes_no_usb(void) {
         keymap_test_alloc_voice_cut,
     };
 
-    for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
+    for(size_t i = 0; i < test_count(allocs); i++) {
         OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = allocs[i](option_choice);
         keymap_handle(keymap, ButtonRight, KeymapEventPress);
@@ -1355,7 +1359,7 @@ static void test_started_over_on_a_cable_sends_nothing(void) {
         {ButtonLeft, KeymapEventHold},
     };
 
-    for(size_t i = 0; i < sizeof(gestures) / sizeof(gestures[0]); i++) {
+    for(size_t i = 0; i < test_count(gestures); i++) {
         OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = keymap_test_alloc_on_usb(option_choice);
         keymap_time_out(keymap);
@@ -1413,7 +1417,7 @@ static void test_tap_on_back_opens_nothing_elsewhere(void) {
         keymap_test_alloc_voice_cut,
     };
 
-    for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
+    for(size_t i = 0; i < test_count(allocs); i++) {
         OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = allocs[i](option_choice);
         Mode mode = keymap_mode(keymap);
@@ -1474,7 +1478,7 @@ static void test_options_act_only_on_held_back(void) {
         keymap_test_alloc_options_no_link,
     };
 
-    for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
+    for(size_t i = 0; i < test_count(allocs); i++) {
         for(Button button = 0; button < ButtonMAX; button++) {
             for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
                 OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
@@ -1509,7 +1513,7 @@ static void test_side_tap_on_the_options_switches_the_option_under_the_cursor(vo
 
     const OptionList* option_list = option_list_fake_short();
 
-    for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
+    for(size_t i = 0; i < test_count(allocs); i++) {
         for(size_t row = 0; row < option_list->row_count; row++) {
             Option option = option_list->rows[row].option;
             OptionChoice* option_choice = option_choice_alloc(option_list);
@@ -1521,7 +1525,7 @@ static void test_side_tap_on_the_options_switches_the_option_under_the_cursor(vo
                 keymap_test_tap(keymap, ButtonDown);
             }
 
-            for(size_t k = 0; k < sizeof(buttons) / sizeof(buttons[0]); k++) {
+            for(size_t k = 0; k < test_count(buttons); k++) {
                 assert(keymap_test_tap(keymap, buttons[k]) == ActionNone);
 
                 for(Option other = 0; other < OptionMAX; other++) {
@@ -1547,7 +1551,7 @@ static void assert_side_tap_on_the_layout_row_answers(Button button, Action acti
         keymap_test_alloc_options_no_link,
     };
 
-    for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
+    for(size_t i = 0; i < test_count(allocs); i++) {
         OptionChoice* option_choice = option_choice_alloc(option_list_fake_layout());
         Keymap* keymap = allocs[i](option_choice);
         Mode mode = keymap_mode(keymap);
@@ -1579,14 +1583,14 @@ static void test_up_or_down_tap_on_the_options_moves_the_cursor(void) {
 
     const Button buttons[] = {ButtonDown, ButtonDown, ButtonUp, ButtonUp};
 
-    for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
+    for(size_t i = 0; i < test_count(allocs); i++) {
         OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = allocs[i](option_choice);
         Mode mode = keymap_mode(keymap);
         Overlay overlay = keymap_overlay(keymap);
         keymap_test_tap(keymap, ButtonRight);
 
-        for(size_t k = 0; k < sizeof(buttons) / sizeof(buttons[0]); k++) {
+        for(size_t k = 0; k < test_count(buttons); k++) {
             assert(keymap_test_tap(keymap, buttons[k]) == ActionNone);
             assert(option_choice_cursor(option_choice) == (k % 2 == 0 ? 1 : 0));
             assert(!option_choice_value(option_choice, OptionVibration));
@@ -1638,7 +1642,7 @@ static void test_nothing_else_switches_an_option(void) {
         keymap_test_alloc_options_no_link,
     };
 
-    for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
+    for(size_t i = 0; i < test_count(allocs); i++) {
         for(Button button = 0; button < ButtonMAX; button++) {
             for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
                 OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
@@ -1689,7 +1693,7 @@ static void test_nothing_else_moves_the_cursor(void) {
         keymap_test_alloc_options_no_link,
     };
 
-    for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
+    for(size_t i = 0; i < test_count(allocs); i++) {
         for(Button button = 0; button < ButtonMAX; button++) {
             for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
                 OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
@@ -1871,7 +1875,7 @@ static void test_options_keep_the_wait_but_for_the_link(void) {
 static void test_fresh_keymap_shows_the_legend(void) {
     Keymap* (*const allocs[])(OptionChoice*) = {keymap_test_alloc, keymap_test_alloc_on_usb};
 
-    for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
+    for(size_t i = 0; i < test_count(allocs); i++) {
         OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
         Keymap* keymap = allocs[i](option_choice);
         assert(keymap_legend(keymap));
@@ -1886,7 +1890,7 @@ static void test_fresh_keymap_shows_the_legend(void) {
 static void test_press_on_the_main_screen_ends_the_legend(void) {
     Keymap* (*const allocs[])(OptionChoice*) = {keymap_test_alloc, keymap_test_alloc_on_usb};
 
-    for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
+    for(size_t i = 0; i < test_count(allocs); i++) {
         for(Button button = 0; button < ButtonMAX; button++) {
             OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
             Keymap* keymap = allocs[i](option_choice);
@@ -1906,7 +1910,7 @@ static void test_nothing_else_ends_the_legend(void) {
         keymap_test_alloc_stopped,
     };
 
-    for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
+    for(size_t i = 0; i < test_count(allocs); i++) {
         for(Button button = 0; button < ButtonMAX; button++) {
             for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
                 OptionChoice* option_choice = option_choice_alloc(option_list_fake_short());
@@ -2031,7 +2035,7 @@ static void test_notice_acts_only_on_held_back(void) {
         keymap_test_alloc_notice_connected,
     };
 
-    for(size_t i = 0; i < sizeof(allocs) / sizeof(allocs[0]); i++) {
+    for(size_t i = 0; i < test_count(allocs); i++) {
         for(Button button = 0; button < ButtonMAX; button++) {
             for(KeymapEvent event = 0; event < KeymapEventMAX; event++) {
                 if(button == ButtonOk && event == KeymapEventTap) {

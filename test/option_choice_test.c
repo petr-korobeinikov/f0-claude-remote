@@ -80,12 +80,12 @@ static void assert_side_taps_step_the_option(Button button, const size_t* values
 
 static void test_right_tap_steps_round_the_option_values(void) {
     const size_t values[] = {1, 2, 0};
-    assert_side_taps_step_the_option(ButtonRight, values, sizeof(values) / sizeof(values[0]));
+    assert_side_taps_step_the_option(ButtonRight, values, test_count(values));
 }
 
 static void test_left_tap_steps_round_the_option_values_back(void) {
     const size_t values[] = {2, 1, 0};
-    assert_side_taps_step_the_option(ButtonLeft, values, sizeof(values) / sizeof(values[0]));
+    assert_side_taps_step_the_option(ButtonLeft, values, test_count(values));
 }
 
 static void test_side_tap_steps_the_option_its_row_names(void) {
@@ -121,7 +121,7 @@ static void test_up_or_down_tap_steps_round_the_rows(void) {
     };
     const size_t rows[] = {1, 2, 3, 0, 3, 2, 1, 0};
 
-    for(size_t k = 0; k < sizeof(buttons) / sizeof(buttons[0]); k++) {
+    for(size_t k = 0; k < test_count(buttons); k++) {
         assert(option_choice_tap(option_choice, buttons[k]) == ActionNone);
         assert(option_choice_cursor(option_choice) == rows[k]);
         assert(option_choice_value(option_choice, OptionVibration) == 0);
@@ -146,7 +146,7 @@ static void test_the_rows_shown_follow_the_cursor(void) {
     OptionChoice* option_choice = option_choice_alloc(option_list_fake_long());
     assert(option_choice_first_shown_row(option_choice) == 0);
 
-    for(size_t k = 0; k < sizeof(buttons) / sizeof(buttons[0]); k++) {
+    for(size_t k = 0; k < test_count(buttons); k++) {
         assert(option_choice_tap(option_choice, buttons[k]) == ActionNone);
         assert(option_choice_first_shown_row(option_choice) == long_list_first_shown_rows[k]);
     }
@@ -157,7 +157,7 @@ static void test_the_rows_shown_follow_the_cursor(void) {
 
     option_choice = option_choice_alloc(option_list_fake_short());
 
-    for(size_t k = 0; k < sizeof(short_list_buttons) / sizeof(short_list_buttons[0]); k++) {
+    for(size_t k = 0; k < test_count(short_list_buttons); k++) {
         assert(option_choice_tap(option_choice, short_list_buttons[k]) == ActionNone);
         assert(option_choice_first_shown_row(option_choice) == 0);
     }

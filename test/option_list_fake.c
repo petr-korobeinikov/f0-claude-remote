@@ -1,13 +1,14 @@
 #include "option_list_fake.h"
 
-#include <stdbool.h>
+#include "option_toggle.h"
+#include "unassigned_look.h"
 
 static const OptionList option_list_fake_short_list = {
     .options =
         (const OptionListEntry[OptionMAX]){
-            [OptionVibration] = {.value_count = 2, .opening_value = true},
-            [OptionBacklight] = {.value_count = 2, .opening_value = true},
-            [OptionUnassigned] = {.value_count = 2, .opening_value = true},
+            [OptionVibration] = {.value_count = 2, .opening_value = OptionToggleOn},
+            [OptionBacklight] = {.value_count = 2, .opening_value = OptionToggleOn},
+            [OptionUnassigned] = {.value_count = 2, .opening_value = UnassignedLookTread},
         },
     OPTION_LIST_ROWS({.option = OptionVibration}, {.option = OptionBacklight}),
     .shown_row_count = 3,
@@ -30,8 +31,8 @@ static const OptionList option_list_fake_long_list = {
 static const OptionList option_list_fake_layout_list = {
     .options =
         (const OptionListEntry[OptionMAX]){
-            [OptionVibration] = {.value_count = 2, .opening_value = true},
-            [OptionBacklight] = {.value_count = 2, .opening_value = true},
+            [OptionVibration] = {.value_count = 2, .opening_value = OptionToggleOn},
+            [OptionBacklight] = {.value_count = 2, .opening_value = OptionToggleOn},
         },
     OPTION_LIST_ROWS(
         {.kind = OptionListRowKindLayout},

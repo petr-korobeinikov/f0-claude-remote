@@ -4,8 +4,6 @@
 #include "layout_vocabulary.h"
 #include "test.h"
 
-#define LAYOUT_VOCABULARY_TEST_COUNT(values) (sizeof(values) / sizeof((values)[0]))
-
 /* Room for the longest chord a test hands, an array's length. */
 #define LAYOUT_VOCABULARY_TEST_ROOM 2
 
@@ -93,12 +91,11 @@ static bool layout_vocabulary_test_takes_keys(const char* value) {
 static size_t layout_vocabulary_test_names(TransportKey key) {
     size_t names = 0;
 
-    for(size_t i = 0; i < LAYOUT_VOCABULARY_TEST_COUNT(layout_vocabulary_test_keys); i++) {
+    for(size_t i = 0; i < test_count(layout_vocabulary_test_keys); i++) {
         names += layout_vocabulary_test_keys[i].key == key;
     }
 
-    for(size_t i = 0; i < LAYOUT_VOCABULARY_TEST_COUNT(layout_vocabulary_test_reserved_keys);
-        i++) {
+    for(size_t i = 0; i < test_count(layout_vocabulary_test_reserved_keys); i++) {
         names += layout_vocabulary_test_reserved_keys[i] == key;
     }
 
@@ -123,9 +120,9 @@ static void test_every_key_by_its_name(void) {
         assert(layout_vocabulary_test_names(key) == 1);
     }
 
-    assert(LAYOUT_VOCABULARY_TEST_COUNT(layout_vocabulary_test_keys) == 32);
+    assert(test_count(layout_vocabulary_test_keys) == 32);
 
-    for(size_t i = 0; i < LAYOUT_VOCABULARY_TEST_COUNT(layout_vocabulary_test_keys); i++) {
+    for(size_t i = 0; i < test_count(layout_vocabulary_test_keys); i++) {
         TransportKey keys[1] = {TransportKeyMAX};
         size_t count = 0;
         assert(layout_vocabulary_keys(layout_vocabulary_test_keys[i].name, keys, 1, &count));
@@ -155,7 +152,7 @@ static void test_another_name(void) {
         "pgup",
         "up  down"};
 
-    for(size_t i = 0; i < LAYOUT_VOCABULARY_TEST_COUNT(actions); i++) {
+    for(size_t i = 0; i < test_count(actions); i++) {
         assert(!layout_vocabulary_test_takes_keys(actions[i]));
     }
 }
@@ -163,7 +160,7 @@ static void test_another_name(void) {
 static void test_a_reserved_letter(void) {
     char action[32];
 
-    for(size_t i = 0; i < LAYOUT_VOCABULARY_TEST_COUNT(layout_vocabulary_test_reserved); i++) {
+    for(size_t i = 0; i < test_count(layout_vocabulary_test_reserved); i++) {
         assert(!layout_vocabulary_test_takes_keys(layout_vocabulary_test_reserved[i]));
         snprintf(action, sizeof(action), "ctrl+x %s", layout_vocabulary_test_reserved[i]);
         assert(!layout_vocabulary_test_takes_keys(action));
@@ -173,7 +170,7 @@ static void test_a_reserved_letter(void) {
 }
 
 static void test_every_mark_by_its_name(void) {
-    for(size_t i = 0; i < LAYOUT_VOCABULARY_TEST_COUNT(layout_vocabulary_test_marks); i++) {
+    for(size_t i = 0; i < test_count(layout_vocabulary_test_marks); i++) {
         LayoutMark mark = LayoutMarkNone;
         assert(layout_vocabulary_mark(layout_vocabulary_test_marks[i].name, &mark));
         assert(mark == layout_vocabulary_test_marks[i].mark);
