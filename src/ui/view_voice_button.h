@@ -2,7 +2,7 @@
 
 #include <gui/canvas.h>
 
-#include "../core/keymap_key.h"
+#include "../core/button.h"
 
 typedef struct {
     int32_t ok_x;
@@ -13,10 +13,10 @@ typedef struct {
     int32_t arrow_x;
     /* NULL where nothing follows the arrow. */
     const char* after;
-} ViewVoiceKeyHint;
+} ViewVoiceButtonHint;
 
-void view_voice_key_draw_hint(
+void view_voice_button_draw_hint(
     Canvas* canvas,
     int32_t top,
-    const ViewVoiceKeyHint* hint,
-    KeymapKey key);
+    const ViewVoiceButtonHint* hint,
+    Button button);

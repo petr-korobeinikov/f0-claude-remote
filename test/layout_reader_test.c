@@ -103,11 +103,11 @@ static void
 
 static void assert_keys(
     const Layout* layout,
-    KeymapKey key,
+    Button button,
     LayoutGesture gesture,
     const TransportKey* keys,
     size_t count) {
-    const LayoutCell* cell = &layout->cells[key][gesture];
+    const LayoutCell* cell = &layout->cells[button][gesture];
     assert(cell->action == ActionSend);
     assert(cell->keys.count == count);
 
@@ -117,18 +117,18 @@ static void assert_keys(
 }
 
 static void
-    assert_one_key(const Layout* layout, KeymapKey key, LayoutGesture gesture, TransportKey first) {
-    assert_keys(layout, key, gesture, &first, 1);
+    assert_one_key(const Layout* layout, Button button, LayoutGesture gesture, TransportKey first) {
+    assert_keys(layout, button, gesture, &first, 1);
 }
 
-static void assert_voice(const Layout* layout, KeymapKey key) {
-    const LayoutCell* cell = &layout->cells[key][LayoutGestureHold];
+static void assert_voice(const Layout* layout, Button button) {
+    const LayoutCell* cell = &layout->cells[button][LayoutGestureHold];
     assert(cell->action == ActionVoiceStart);
     assert(cell->keys.count == 0);
 }
 
-static void assert_empty_cell(const Layout* layout, KeymapKey key, LayoutGesture gesture) {
-    const LayoutCell* cell = &layout->cells[key][gesture];
+static void assert_empty_cell(const Layout* layout, Button button, LayoutGesture gesture) {
+    const LayoutCell* cell = &layout->cells[button][gesture];
     assert(cell->action == ActionNone);
     assert(cell->keys.count == 0);
     assert(cell->label.mark == LayoutMarkNone);
@@ -138,11 +138,11 @@ static void assert_empty_cell(const Layout* layout, KeymapKey key, LayoutGesture
 
 static void assert_label(
     const Layout* layout,
-    KeymapKey key,
+    Button button,
     LayoutGesture gesture,
     LayoutMark mark,
     const char* text) {
-    const LayoutLabel* label = &layout->cells[key][gesture].label;
+    const LayoutLabel* label = &layout->cells[button][gesture].label;
     assert(label->mark == mark);
 
     if(text == NULL) {
@@ -169,8 +169,8 @@ static void assert_dropped(const LayoutSourceFakeField* fields, size_t count) {
 
     free(blocks);
     assert(layout != NULL);
-    assert_empty_cell(layout, KeymapKeyUp, LayoutGestureTap);
-    assert_one_key(layout, KeymapKeyDown, LayoutGestureTap, TransportKeyArrowDown);
+    assert_empty_cell(layout, ButtonUp, LayoutGestureTap);
+    assert_one_key(layout, ButtonDown, LayoutGestureTap, TransportKeyArrowDown);
     layout_reader_free(layout_reader);
 }
 
@@ -187,9 +187,9 @@ static void test_the_opening_alone(void) {
         LAYOUT_READER_TEST_COUNT(layout_reader_test_opening));
     assert(layout != NULL);
 
-    for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
+    for(Button button = 0; button < ButtonMAX; button++) {
         for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
-            assert_empty_cell(layout, key, gesture);
+            assert_empty_cell(layout, button, gesture);
         }
     }
 
@@ -251,16 +251,16 @@ static void test_blocks(void) {
         layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
     assert(layout != NULL);
 
-    for(KeymapKey key = 0; key < KeymapKeyMAX; key++) {
+    for(Button button = 0; button < ButtonMAX; button++) {
         for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
-            if(key == KeymapKeyRight && gesture == LayoutGestureHold) {
+            if(button == ButtonRight && gesture == LayoutGestureHold) {
                 const TransportKey keys[] = {
                     TransportKeyControlX, TransportKeyControlP, TransportKeyControlG};
-                assert_keys(layout, key, gesture, keys, LAYOUT_READER_TEST_COUNT(keys));
-            } else if(key == KeymapKeyOk && gesture == LayoutGestureTap) {
-                assert_one_key(layout, key, gesture, TransportKeyEnter);
+                assert_keys(layout, button, gesture, keys, LAYOUT_READER_TEST_COUNT(keys));
+            } else if(button == ButtonOk && gesture == LayoutGestureTap) {
+                assert_one_key(layout, button, gesture, TransportKeyEnter);
             } else {
-                assert_empty_cell(layout, key, gesture);
+                assert_empty_cell(layout, button, gesture);
             }
         }
     }
@@ -292,13 +292,13 @@ static void test_skipped(void) {
     const Layout* layout =
         layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
     assert(layout != NULL);
-    assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyArrowUp);
-    assert_one_key(layout, KeymapKeyRight, LayoutGestureTap, TransportKeyArrowRight);
+    assert_one_key(layout, ButtonUp, LayoutGestureTap, TransportKeyArrowUp);
+    assert_one_key(layout, ButtonRight, LayoutGestureTap, TransportKeyArrowRight);
 
     for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
-        assert_empty_cell(layout, KeymapKeyBack, gesture);
-        assert_empty_cell(layout, KeymapKeyDown, gesture);
-        assert_empty_cell(layout, KeymapKeyLeft, gesture);
+        assert_empty_cell(layout, ButtonBack, gesture);
+        assert_empty_cell(layout, ButtonDown, gesture);
+        assert_empty_cell(layout, ButtonLeft, gesture);
     }
 
     layout_reader_free(layout_reader);
@@ -319,8 +319,8 @@ static void test_keys(void) {
     assert(layout != NULL);
 
     const TransportKey keys[] = {TransportKeyControlX, TransportKeyControlP, TransportKeyControlG};
-    assert_keys(layout, KeymapKeyRight, LayoutGestureHold, keys, LAYOUT_READER_TEST_COUNT(keys));
-    assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyArrowUp);
+    assert_keys(layout, ButtonRight, LayoutGestureHold, keys, LAYOUT_READER_TEST_COUNT(keys));
+    assert_one_key(layout, ButtonUp, LayoutGestureTap, TransportKeyArrowUp);
     layout_reader_free(layout_reader);
 }
 
@@ -337,8 +337,8 @@ static void test_voice(void) {
     const Layout* layout =
         layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
     assert(layout != NULL);
-    assert_voice(layout, KeymapKeyDown);
-    assert_voice(layout, KeymapKeyUp);
+    assert_voice(layout, ButtonDown);
+    assert_voice(layout, ButtonUp);
     layout_reader_free(layout_reader);
 }
 
@@ -358,9 +358,9 @@ static void test_no_action(void) {
     const Layout* layout =
         layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
     assert(layout != NULL);
-    assert_empty_cell(layout, KeymapKeyUp, LayoutGestureTap);
-    assert_empty_cell(layout, KeymapKeyDown, LayoutGestureTap);
-    assert_one_key(layout, KeymapKeyLeft, LayoutGestureTap, TransportKeyArrowLeft);
+    assert_empty_cell(layout, ButtonUp, LayoutGestureTap);
+    assert_empty_cell(layout, ButtonDown, LayoutGestureTap);
+    assert_one_key(layout, ButtonLeft, LayoutGestureTap, TransportKeyArrowLeft);
     layout_reader_free(layout_reader);
 }
 
@@ -384,9 +384,9 @@ static void test_the_rest_stands(void) {
     const Layout* layout =
         layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
     assert(layout != NULL);
-    assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyArrowUp);
-    assert_empty_cell(layout, KeymapKeyDown, LayoutGestureTap);
-    assert_one_key(layout, KeymapKeyLeft, LayoutGestureTap, TransportKeyArrowLeft);
+    assert_one_key(layout, ButtonUp, LayoutGestureTap, TransportKeyArrowUp);
+    assert_empty_cell(layout, ButtonDown, LayoutGestureTap);
+    assert_one_key(layout, ButtonLeft, LayoutGestureTap, TransportKeyArrowLeft);
     layout_reader_free(layout_reader);
 }
 
@@ -405,8 +405,8 @@ static void test_a_chord(void) {
     assert(layout != NULL);
 
     const TransportKey keys[] = {TransportKeyControlX, TransportKeyControlP, TransportKeyControlG};
-    assert_keys(layout, KeymapKeyRight, LayoutGestureHold, keys, LAYOUT_READER_TEST_COUNT(keys));
-    assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyEsc);
+    assert_keys(layout, ButtonRight, LayoutGestureHold, keys, LAYOUT_READER_TEST_COUNT(keys));
+    assert_one_key(layout, ButtonUp, LayoutGestureTap, TransportKeyEsc);
     layout_reader_free(layout_reader);
 }
 
@@ -496,7 +496,7 @@ static void test_a_long_action(void) {
     free(action);
     assert(layout != NULL);
 
-    const LayoutCell* cell = &layout->cells[KeymapKeyUp][LayoutGestureTap];
+    const LayoutCell* cell = &layout->cells[ButtonUp][LayoutGestureTap];
     assert(cell->action == ActionSend);
     assert(cell->keys.count == layout_reader_test_long_action_keys);
 
@@ -516,8 +516,8 @@ static void test_the_clear_chord(void) {
     assert(layout != NULL);
 
     const TransportKey keys[] = {TransportKeyControlX, TransportKeyControlL};
-    assert_keys(layout, KeymapKeyLeft, LayoutGestureHold, keys, LAYOUT_READER_TEST_COUNT(keys));
-    assert(!layout->cells[KeymapKeyLeft][LayoutGestureHold].clears);
+    assert_keys(layout, ButtonLeft, LayoutGestureHold, keys, LAYOUT_READER_TEST_COUNT(keys));
+    assert(!layout->cells[ButtonLeft][LayoutGestureHold].clears);
     layout_reader_free(layout_reader);
 }
 
@@ -544,10 +544,10 @@ static void test_labels(void) {
     const Layout* layout =
         layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
     assert(layout != NULL);
-    assert_label(layout, KeymapKeyUp, LayoutGestureHold, LayoutMarkCommand, "effort high");
-    assert_label(layout, KeymapKeyRight, LayoutGestureHold, LayoutMarkNone, "Esc");
-    assert_label(layout, KeymapKeyUp, LayoutGestureTap, LayoutMarkArrowUp, NULL);
-    assert_label(layout, KeymapKeyLeft, LayoutGestureTap, LayoutMarkNone, NULL);
+    assert_label(layout, ButtonUp, LayoutGestureHold, LayoutMarkCommand, "effort high");
+    assert_label(layout, ButtonRight, LayoutGestureHold, LayoutMarkNone, "Esc");
+    assert_label(layout, ButtonUp, LayoutGestureTap, LayoutMarkArrowUp, NULL);
+    assert_label(layout, ButtonLeft, LayoutGestureTap, LayoutMarkNone, NULL);
     layout_reader_free(layout_reader);
 }
 
@@ -565,11 +565,11 @@ static void test_next_layout(void) {
     const Layout* layout =
         layout_reader_test_read_blocks(layout_reader, blocks, LAYOUT_READER_TEST_COUNT(blocks));
     assert(layout != NULL);
-    assert(layout->cells[KeymapKeyOk][LayoutGestureTap].action == ActionNextLayout);
-    assert(layout->cells[KeymapKeyOk][LayoutGestureTap].keys.count == 0);
-    assert_label(layout, KeymapKeyOk, LayoutGestureTap, LayoutMarkNone, "next");
-    assert(layout->cells[KeymapKeyOk][LayoutGestureHold].action == ActionNextLayout);
-    assert(layout->cells[KeymapKeyOk][LayoutGestureHold].keys.count == 0);
+    assert(layout->cells[ButtonOk][LayoutGestureTap].action == ActionNextLayout);
+    assert(layout->cells[ButtonOk][LayoutGestureTap].keys.count == 0);
+    assert_label(layout, ButtonOk, LayoutGestureTap, LayoutMarkNone, "next");
+    assert(layout->cells[ButtonOk][LayoutGestureHold].action == ActionNextLayout);
+    assert(layout->cells[ButtonOk][LayoutGestureHold].keys.count == 0);
     layout_reader_free(layout_reader);
 }
 
@@ -593,7 +593,7 @@ static void test_a_long_label(void) {
 
     layout_source_fake_free(source);
     assert(layout != NULL);
-    assert_label(layout, KeymapKeyUp, LayoutGestureTap, LayoutMarkNone, text);
+    assert_label(layout, ButtonUp, LayoutGestureTap, LayoutMarkNone, text);
     free(text);
     layout_reader_free(layout_reader);
 }
@@ -627,9 +627,9 @@ static void test_past_the_room(void) {
     free(action);
     free(text);
     assert(layout != NULL);
-    assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyArrowUp);
-    assert_empty_cell(layout, KeymapKeyDown, LayoutGestureTap);
-    assert_empty_cell(layout, KeymapKeyDown, LayoutGestureHold);
+    assert_one_key(layout, ButtonUp, LayoutGestureTap, TransportKeyArrowUp);
+    assert_empty_cell(layout, ButtonDown, LayoutGestureTap);
+    assert_empty_cell(layout, ButtonDown, LayoutGestureHold);
     layout_reader_free(layout_reader);
 }
 
@@ -687,7 +687,7 @@ static void test_at_the_cap(void) {
 
     layout_source_fake_free(source);
     assert(layout != NULL);
-    assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyArrowUp);
+    assert_one_key(layout, ButtonUp, LayoutGestureTap, TransportKeyArrowUp);
     source = layout_reader_test_source_alloc(blocks, LAYOUT_READER_TEST_COUNT(blocks));
     layout_source_fake_set_size(source, 4097);
     assert(layout_reader_read(layout_reader, source, &rejection) == NULL);
@@ -716,9 +716,9 @@ static void test_read_again(void) {
     const Layout* layout =
         layout_reader_test_read_blocks(layout_reader, second, LAYOUT_READER_TEST_COUNT(second));
     assert(layout != NULL);
-    assert_one_key(layout, KeymapKeyUp, LayoutGestureTap, TransportKeyEsc);
-    assert_label(layout, KeymapKeyUp, LayoutGestureTap, LayoutMarkNone, NULL);
-    assert_empty_cell(layout, KeymapKeyDown, LayoutGestureTap);
+    assert_one_key(layout, ButtonUp, LayoutGestureTap, TransportKeyEsc);
+    assert_label(layout, ButtonUp, LayoutGestureTap, LayoutMarkNone, NULL);
+    assert_empty_cell(layout, ButtonDown, LayoutGestureTap);
     layout_reader_free(layout_reader);
 }
 

@@ -10,11 +10,11 @@ struct Keymap {
 
     Mode mode;
     Overlay overlay;
-    KeymapKey voice_key;
+    Button voice_button;
     Link link;
     bool legend;
 
-    bool pressed[KeymapKeyMAX];
+    bool pressed[ButtonMAX];
 
     KeymapWait wait;
     const LayoutCell* action_cell;
@@ -26,9 +26,9 @@ static const uint32_t keymap_link_wait_ms = 60000;
 
 static const LayoutCell keymap_no_cell = {.action = ActionNone};
 
-static const KeymapKey keymap_no_voice_key = KeymapKeyMAX;
+static const Button keymap_no_voice_button = ButtonMAX;
 
-static const KeymapKey keymap_notice_key = KeymapKeyOk;
+static const Button keymap_notice_button = ButtonOk;
 
 static const Link keymap_other_links[LinkMAX] = {
     [LinkBluetooth] = LinkUsb,
@@ -89,13 +89,13 @@ static void keymap_set_overlay(Keymap* keymap, Overlay overlay) {
 }
 
 static const LayoutCell*
-    keymap_layout_cell(const Keymap* keymap, KeymapKey key, KeymapEvent event) {
-    if(event == KeymapEventShort) {
-        return &keymap->layout->cells[key][LayoutGestureTap];
+    keymap_layout_cell(const Keymap* keymap, Button button, KeymapEvent event) {
+    if(event == KeymapEventTap) {
+        return &keymap->layout->cells[button][LayoutGestureTap];
     }
 
-    if(event == KeymapEventLong) {
-        return &keymap->layout->cells[key][LayoutGestureHold];
+    if(event == KeymapEventHold) {
+        return &keymap->layout->cells[button][LayoutGestureHold];
     }
 
     return &keymap_no_cell;
@@ -106,33 +106,33 @@ static void keymap_forget_answer(Keymap* keymap) {
     keymap->action_cell = &keymap_no_cell;
 }
 
-static Action keymap_tap_options(Keymap* keymap, KeymapKey key) {
-    if(key == KeymapKeyBack) {
+static Action keymap_tap_options(Keymap* keymap, Button button) {
+    if(button == ButtonBack) {
         keymap_set_overlay(keymap, OverlayNone);
 
         return ActionNone;
     }
 
-    return option_choice_tap(keymap->option_choice, key);
+    return option_choice_tap(keymap->option_choice, button);
 }
 
-static bool keymap_ends_notice(KeymapKey key, KeymapEvent event) {
-    return key == keymap_notice_key && event == KeymapEventShort;
+static bool keymap_ends_notice(Button button, KeymapEvent event) {
+    return button == keymap_notice_button && event == KeymapEventTap;
 }
 
 static Action
-    keymap_handle_overlay(Keymap* keymap, KeymapKey key, KeymapEvent event, bool exiting) {
+    keymap_handle_overlay(Keymap* keymap, Button button, KeymapEvent event, bool exiting) {
     switch(keymap->overlay) {
     case OverlayNone:
         break;
     case OverlayOptions:
-        if(event == KeymapEventShort) {
-            return keymap_tap_options(keymap, key);
+        if(event == KeymapEventTap) {
+            return keymap_tap_options(keymap, button);
         }
 
         break;
     case OverlayNotice:
-        if(keymap_ends_notice(key, event)) {
+        if(keymap_ends_notice(button, event)) {
             keymap_set_overlay(keymap, OverlayNone);
         }
 
@@ -142,9 +142,9 @@ static Action
     return exiting ? ActionExit : ActionNone;
 }
 
-static Action keymap_handle_mode(Keymap* keymap, KeymapKey key, KeymapEvent event, bool exiting) {
-    bool voice_key_released = key == keymap->voice_key && event == KeymapEventRelease;
-    const LayoutCell* cell = keymap_layout_cell(keymap, key, event);
+static Action keymap_handle_mode(Keymap* keymap, Button button, KeymapEvent event, bool exiting) {
+    bool voice_button_released = button == keymap->voice_button && event == KeymapEventRelease;
+    const LayoutCell* cell = keymap_layout_cell(keymap, button, event);
 
     switch(keymap->mode) {
     case ModeMain:
@@ -152,8 +152,8 @@ static Action keymap_handle_mode(Keymap* keymap, KeymapKey key, KeymapEvent even
             keymap->legend = false;
         }
 
-        if(key == KeymapKeyBack) {
-            if(event == KeymapEventShort) {
+        if(button == ButtonBack) {
+            if(event == KeymapEventTap) {
                 keymap_set_overlay(keymap, OverlayOptions);
             }
 
@@ -161,7 +161,7 @@ static Action keymap_handle_mode(Keymap* keymap, KeymapKey key, KeymapEvent even
         }
 
         if(cell->action == ActionVoiceStart) {
-            keymap->voice_key = key;
+            keymap->voice_button = button;
             keymap_set_mode(keymap, ModeVoice);
         }
 
@@ -169,7 +169,7 @@ static Action keymap_handle_mode(Keymap* keymap, KeymapKey key, KeymapEvent even
 
         return cell->action;
     case ModeVoice:
-        if(!voice_key_released) {
+        if(!voice_button_released) {
             return ActionNone;
         }
 
@@ -177,13 +177,13 @@ static Action keymap_handle_mode(Keymap* keymap, KeymapKey key, KeymapEvent even
 
         return ActionVoiceStop;
     case ModeVoiceCut:
-        if(voice_key_released) {
+        if(voice_button_released) {
             keymap_set_mode(keymap, ModeNoLink);
         }
 
         break;
     case ModeNoLink:
-        if(key == KeymapKeyRight && event == KeymapEventLong) {
+        if(button == ButtonRight && event == KeymapEventHold) {
             keymap_set_screen(keymap, ModeNoLink, keymap_other_link(keymap));
         }
 
@@ -193,7 +193,7 @@ static Action keymap_handle_mode(Keymap* keymap, KeymapKey key, KeymapEvent even
             break;
         }
 
-        if(key == KeymapKeyBack) {
+        if(button == ButtonBack) {
             return ActionExit;
         }
 
@@ -211,7 +211,7 @@ Keymap* keymap_alloc(const Layout* layout, bool notice, OptionChoice* option_cho
     keymap->option_choice = option_choice;
     keymap->mode = ModeNoLink;
     keymap->overlay = notice ? OverlayNotice : OverlayNone;
-    keymap->voice_key = keymap_no_voice_key;
+    keymap->voice_button = keymap_no_voice_button;
     keymap->link = LinkBluetooth;
     keymap->legend = true;
     keymap_forget_presses(keymap);
@@ -225,31 +225,31 @@ void keymap_free(Keymap* keymap) {
     free(keymap);
 }
 
-Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event) {
+Action keymap_handle(Keymap* keymap, Button button, KeymapEvent event) {
     keymap_forget_answer(keymap);
 
-    bool gesture = event == KeymapEventShort || event == KeymapEventLong;
-    bool exiting = key == KeymapKeyBack && event == KeymapEventLong;
+    bool gesture = event == KeymapEventTap || event == KeymapEventHold;
+    bool exiting = button == ButtonBack && event == KeymapEventHold;
 
     if(event == KeymapEventPress) {
-        keymap->pressed[key] = true;
+        keymap->pressed[button] = true;
     } else if(event == KeymapEventRelease) {
-        keymap->pressed[key] = false;
+        keymap->pressed[button] = false;
     }
 
     /* The long press fires 300 ms after the press and the tap comes with the release, so a gesture
      * begun on another screen would act here on a press meant for that one: starting over, then
      * Enter or voice on the main screen. Back's hold only exits, which every screen but voice
      * allows. */
-    if(gesture && !keymap->pressed[key] && !exiting) {
+    if(gesture && !keymap->pressed[button] && !exiting) {
         return ActionNone;
     }
 
     if(keymap->overlay != OverlayNone) {
-        return keymap_handle_overlay(keymap, key, event, exiting);
+        return keymap_handle_overlay(keymap, button, event, exiting);
     }
 
-    return keymap_handle_mode(keymap, key, event, exiting);
+    return keymap_handle_mode(keymap, button, event, exiting);
 }
 
 /* ModeStopped stays: stopping waits for the radio to go idle (furi_hal_bt.c:261-267), and stopping
@@ -329,8 +329,8 @@ Overlay keymap_overlay(const Keymap* keymap) {
     return keymap->overlay;
 }
 
-KeymapKey keymap_voice_key(const Keymap* keymap) {
-    return keymap->voice_key;
+Button keymap_voice_button(const Keymap* keymap) {
+    return keymap->voice_button;
 }
 
 Link keymap_link(const Keymap* keymap) {

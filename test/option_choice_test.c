@@ -65,11 +65,11 @@ static void test_choice_takes_a_saved_value_past_two(void) {
     option_choice_free(option_choice);
 }
 
-static void assert_side_taps_step_the_option(KeymapKey key, const size_t* values, size_t count) {
+static void assert_side_taps_step_the_option(Button button, const size_t* values, size_t count) {
     OptionChoice* option_choice = option_choice_alloc(option_list_fake_long());
 
     for(size_t k = 0; k < count; k++) {
-        assert(option_choice_tap(option_choice, key) == ActionNone);
+        assert(option_choice_tap(option_choice, button) == ActionNone);
         assert(option_choice_value(option_choice, OptionVibration) == values[k]);
         assert(option_choice_value(option_choice, OptionBacklight) == 2);
         assert(option_choice_cursor(option_choice) == 0);
@@ -80,18 +80,18 @@ static void assert_side_taps_step_the_option(KeymapKey key, const size_t* values
 
 static void test_right_tap_steps_round_the_option_values(void) {
     const size_t values[] = {1, 2, 0};
-    assert_side_taps_step_the_option(KeymapKeyRight, values, sizeof(values) / sizeof(values[0]));
+    assert_side_taps_step_the_option(ButtonRight, values, sizeof(values) / sizeof(values[0]));
 }
 
 static void test_left_tap_steps_round_the_option_values_back(void) {
     const size_t values[] = {2, 1, 0};
-    assert_side_taps_step_the_option(KeymapKeyLeft, values, sizeof(values) / sizeof(values[0]));
+    assert_side_taps_step_the_option(ButtonLeft, values, sizeof(values) / sizeof(values[0]));
 }
 
 static void test_side_tap_steps_the_option_its_row_names(void) {
     OptionChoice* option_choice = option_choice_alloc(option_list_fake_long());
-    option_choice_tap(option_choice, KeymapKeyDown);
-    assert(option_choice_tap(option_choice, KeymapKeyRight) == ActionNone);
+    option_choice_tap(option_choice, ButtonDown);
+    assert(option_choice_tap(option_choice, ButtonRight) == ActionNone);
     assert(option_choice_value(option_choice, OptionVibration) == 1);
     assert(option_choice_value(option_choice, OptionBacklight) == 2);
     option_choice_free(option_choice);
@@ -99,8 +99,8 @@ static void test_side_tap_steps_the_option_its_row_names(void) {
 
 static void test_side_tap_on_the_layout_row_answers_its_step(void) {
     OptionChoice* option_choice = option_choice_alloc(option_list_fake_layout());
-    assert(option_choice_tap(option_choice, KeymapKeyRight) == ActionNextLayout);
-    assert(option_choice_tap(option_choice, KeymapKeyLeft) == ActionPreviousLayout);
+    assert(option_choice_tap(option_choice, ButtonRight) == ActionNextLayout);
+    assert(option_choice_tap(option_choice, ButtonLeft) == ActionPreviousLayout);
     assert(option_choice_value(option_choice, OptionVibration));
     assert(option_choice_value(option_choice, OptionBacklight));
     assert(option_choice_cursor(option_choice) == 0);
@@ -109,20 +109,20 @@ static void test_side_tap_on_the_layout_row_answers_its_step(void) {
 
 static void test_up_or_down_tap_steps_round_the_rows(void) {
     OptionChoice* option_choice = option_choice_alloc(option_list_fake_long());
-    const KeymapKey keys[] = {
-        KeymapKeyDown,
-        KeymapKeyDown,
-        KeymapKeyDown,
-        KeymapKeyDown,
-        KeymapKeyUp,
-        KeymapKeyUp,
-        KeymapKeyUp,
-        KeymapKeyUp,
+    const Button buttons[] = {
+        ButtonDown,
+        ButtonDown,
+        ButtonDown,
+        ButtonDown,
+        ButtonUp,
+        ButtonUp,
+        ButtonUp,
+        ButtonUp,
     };
     const size_t rows[] = {1, 2, 3, 0, 3, 2, 1, 0};
 
-    for(size_t k = 0; k < sizeof(keys) / sizeof(keys[0]); k++) {
-        assert(option_choice_tap(option_choice, keys[k]) == ActionNone);
+    for(size_t k = 0; k < sizeof(buttons) / sizeof(buttons[0]); k++) {
+        assert(option_choice_tap(option_choice, buttons[k]) == ActionNone);
         assert(option_choice_cursor(option_choice) == rows[k]);
         assert(option_choice_value(option_choice, OptionVibration) == 0);
         assert(option_choice_value(option_choice, OptionBacklight) == 2);
@@ -132,33 +132,33 @@ static void test_up_or_down_tap_steps_round_the_rows(void) {
 }
 
 static void test_the_rows_shown_follow_the_cursor(void) {
-    const KeymapKey keys[] = {
-        KeymapKeyDown,
-        KeymapKeyDown,
-        KeymapKeyDown,
-        KeymapKeyDown,
-        KeymapKeyUp,
-        KeymapKeyUp,
-        KeymapKeyUp,
-        KeymapKeyUp,
+    const Button buttons[] = {
+        ButtonDown,
+        ButtonDown,
+        ButtonDown,
+        ButtonDown,
+        ButtonUp,
+        ButtonUp,
+        ButtonUp,
+        ButtonUp,
     };
     const size_t long_list_first_shown_rows[] = {0, 0, 1, 0, 1, 1, 1, 0};
     OptionChoice* option_choice = option_choice_alloc(option_list_fake_long());
     assert(option_choice_first_shown_row(option_choice) == 0);
 
-    for(size_t k = 0; k < sizeof(keys) / sizeof(keys[0]); k++) {
-        assert(option_choice_tap(option_choice, keys[k]) == ActionNone);
+    for(size_t k = 0; k < sizeof(buttons) / sizeof(buttons[0]); k++) {
+        assert(option_choice_tap(option_choice, buttons[k]) == ActionNone);
         assert(option_choice_first_shown_row(option_choice) == long_list_first_shown_rows[k]);
     }
 
     option_choice_free(option_choice);
 
-    const KeymapKey short_list_keys[] = {KeymapKeyDown, KeymapKeyDown, KeymapKeyUp, KeymapKeyUp};
+    const Button short_list_buttons[] = {ButtonDown, ButtonDown, ButtonUp, ButtonUp};
 
     option_choice = option_choice_alloc(option_list_fake_short());
 
-    for(size_t k = 0; k < sizeof(short_list_keys) / sizeof(short_list_keys[0]); k++) {
-        assert(option_choice_tap(option_choice, short_list_keys[k]) == ActionNone);
+    for(size_t k = 0; k < sizeof(short_list_buttons) / sizeof(short_list_buttons[0]); k++) {
+        assert(option_choice_tap(option_choice, short_list_buttons[k]) == ActionNone);
         assert(option_choice_first_shown_row(option_choice) == 0);
     }
 

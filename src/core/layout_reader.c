@@ -8,7 +8,7 @@
 
 struct LayoutReader {
     Layout layout;
-    bool named[KeymapKeyMAX][LayoutGestureMAX];
+    bool named[ButtonMAX][LayoutGestureMAX];
 
     TransportKey* keys;
     size_t key_count;
@@ -25,7 +25,7 @@ static const size_t layout_reader_size_max = 4096;
 /* A key's name is a byte at least, with a space before the next. */
 static const size_t layout_reader_key_size_min = 2;
 
-static const KeymapKey layout_reader_no_button = KeymapKeyMAX;
+static const Button layout_reader_no_button = ButtonMAX;
 
 static const LayoutGesture layout_reader_no_gesture = LayoutGestureMAX;
 
@@ -96,7 +96,7 @@ static void layout_reader_keep_text(LayoutReader* layout_reader, const char* tex
 
 static void layout_reader_keep_cell(
     LayoutReader* layout_reader,
-    KeymapKey button,
+    Button button,
     LayoutGesture gesture,
     const LayoutCell* cell) {
     layout_reader->layout.cells[button][gesture] = *cell;
@@ -132,7 +132,7 @@ static bool layout_reader_read_block(
     LayoutSource* source,
     const char* value,
     LayoutRejection* rejection) {
-    KeymapKey button = layout_reader_no_button;
+    Button button = layout_reader_no_button;
 
     if(!layout_vocabulary_button(value, &button)) {
         layout_reader_reject_block(source, LayoutRejectionReasonButton, rejection);

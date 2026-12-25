@@ -100,7 +100,7 @@ void view_ring_plate_draw(
     const Layout* layout,
     const LayoutCell* flash,
     UnassignedLook look) {
-    const LayoutCell* cells = layout->cells[plate->key];
+    const LayoutCell* cells = layout->cells[plate->button];
     bool hold_assigned = layout_cell_assigned(&cells[LayoutGestureHold]);
     size_t most = plate_fit_most(&plate->fit);
     PlateFitLabel measured[LayoutGestureMAX];

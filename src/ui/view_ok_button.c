@@ -2,7 +2,7 @@
 
 #include <f0_claude_remote_icons.h>
 
-#include "../core/keymap_key.h"
+#include "../core/button.h"
 #include "../core/layout_cell.h"
 #include "view_mark.h"
 #include "view_point.h"
@@ -79,7 +79,7 @@ static void view_ok_button_draw_mark(
     LayoutGesture gesture,
     Color color) {
     const Icon* mark =
-        view_ok_button_mark_icon(gesture, layout->cells[KeymapKeyOk][gesture].label.mark);
+        view_ok_button_mark_icon(gesture, layout->cells[ButtonOk][gesture].label.mark);
 
     if(mark == NULL) {
         return;
@@ -110,7 +110,7 @@ void view_ok_button_draw(
     /* Drawn whatever the hold: an assigned hold's rows cover it. */
     view_segment_draw(canvas, &diagonal);
 
-    if(layout_cell_assigned(&layout->cells[KeymapKeyOk][LayoutGestureHold])) {
+    if(layout_cell_assigned(&layout->cells[ButtonOk][LayoutGestureHold])) {
         view_ok_button_draw_half(canvas, LayoutGestureHold, ColorBlack);
     }
 
@@ -118,11 +118,11 @@ void view_ok_button_draw(
     view_ok_button_draw_mark(canvas, layout, LayoutGestureTap, ColorBlack);
 
     for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
-        if(!layout_cell_assigned(&layout->cells[KeymapKeyOk][gesture])) {
+        if(!layout_cell_assigned(&layout->cells[ButtonOk][gesture])) {
             view_ok_button_draw_unassigned(canvas, gesture, look);
         }
 
-        if(&layout->cells[KeymapKeyOk][gesture] == flash) {
+        if(&layout->cells[ButtonOk][gesture] == flash) {
             view_ok_button_draw_half(canvas, gesture, ColorXOR);
         }
     }

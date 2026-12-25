@@ -30,7 +30,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/core/option_list.h` | Names what a list of options holds |
 | `src/core/option_list_builtin.h`, `src/core/option_list_builtin.c` | Holds the built-in lists of options |
 | `src/core/option_choice.h`, `src/core/option_choice.c` | Steps the options' cursor, or the row under it, by an arrow's tap |
-| `src/core/keymap_key.h` | Names the device's buttons |
+| `src/core/button.h` | Names the device's buttons |
 | `src/core/transport_key.h` | Names the keys the core can send |
 | `src/core/key_sequence.h` | Names the keys a tap or a hold sends, in their order |
 | `src/core/layout.h` | Names what a layout holds |
@@ -59,7 +59,7 @@ and the platform supplies it, as `transport_hid.c` does.
 | `src/ui/view.h`, `src/ui/view.c` | Draws the frame a state names |
 | `src/ui/view_status_row.h`, `src/ui/view_status_row.c` | Draws a board's status row |
 | `src/ui/view_voice.h`, `src/ui/view_voice.c` | Draws the voice board |
-| `src/ui/view_voice_key.h`, `src/ui/view_voice_key.c` | Draws the hint naming the button that holds voice |
+| `src/ui/view_voice_button.h`, `src/ui/view_voice_button.c` | Draws the hint naming the button that holds voice |
 | `src/ui/view_no_link.h`, `src/ui/view_no_link.c` | Draws what a board seeking the link shows under its status row |
 | `src/ui/view_stopped.h`, `src/ui/view_stopped.c` | Draws what the stopped board shows under its status row |
 | `src/ui/view_main.h`, `src/ui/view_main.c` | Draws what only the main board shows |

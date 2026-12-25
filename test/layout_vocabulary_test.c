@@ -106,14 +106,14 @@ static size_t layout_vocabulary_test_names(TransportKey key) {
 }
 
 static void test_named_in_either_case(void) {
-    KeymapKey button = KeymapKeyMAX;
+    Button button = ButtonMAX;
     LayoutGesture gesture = LayoutGestureMAX;
     assert(layout_vocabulary_button("right", &button));
-    assert(button == KeymapKeyRight);
+    assert(button == ButtonRight);
     assert(layout_vocabulary_gesture("HOLD", &gesture));
     assert(gesture == LayoutGestureHold);
     assert(layout_vocabulary_button("Ok", &button));
-    assert(button == KeymapKeyOk);
+    assert(button == ButtonOk);
     assert(layout_vocabulary_gesture("Tap", &gesture));
     assert(gesture == LayoutGestureTap);
 }

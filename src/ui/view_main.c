@@ -71,7 +71,7 @@ static const PlateFitRange view_main_right_widths[] = {
 };
 
 static const ViewRingPlate view_main_up_plate = {
-    .key = KeymapKeyUp,
+    .button = ButtonUp,
     .y = 14,
     .edge = 67,
     .edge_left = false,
@@ -85,7 +85,7 @@ static const ViewRingPlate view_main_up_plate = {
 };
 
 static const ViewRingPlate view_main_down_plate = {
-    .key = KeymapKeyDown,
+    .button = ButtonDown,
     .y = 52,
     .edge = 67,
     .edge_left = false,
@@ -99,7 +99,7 @@ static const ViewRingPlate view_main_down_plate = {
 };
 
 static const ViewRingPlate view_main_left_plate = {
-    .key = KeymapKeyLeft,
+    .button = ButtonLeft,
     .y = 33,
     .edge = 42,
     .edge_left = false,
@@ -113,7 +113,7 @@ static const ViewRingPlate view_main_left_plate = {
 };
 
 static const ViewRingPlate view_main_right_plate = {
-    .key = KeymapKeyRight,
+    .button = ButtonRight,
     .y = 33,
     .edge = 80,
     .edge_left = true,
