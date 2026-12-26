@@ -1,3 +1,10 @@
+v1.1:
+
+- Mark the options with sliders
+- Center each row inside the cursor
+- Even out the look of unassigned halves
+- Line up every value in one column
+
 v1.0:
 
 - Name the sent action in the status row
